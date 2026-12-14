@@ -13,6 +13,7 @@ const errors = []
 try {
   for (const mobile of [false,true]) {
     const size = mobile ? 'mobile' : 'desktop'
+    const messages = []
     const page = await browser.newPage({
       viewport: mobile ? {width:390,height:844} : {width:1440,height:900},
       isMobile:mobile, hasTouch:mobile, locale:'ko-KR'
@@ -20,6 +21,8 @@ try {
     page.setDefaultTimeout(15000)
     page.on('pageerror',e => errors.push(e.message))
     page.on('console',m => {
+      if (messages.length === 100) messages.shift()
+      messages.push(m.type()+' '+m.text().slice(0,600))
       if (m.type()==='error' || m.text().includes('평면 감상 모드')) errors.push(m.text())
     })
     const loaded = new Set()
@@ -133,6 +136,9 @@ try {
       assert.deepEqual(errors,[])
     } catch (error) {
       console.error(errors)
+      const report = {engine,size,errors,files:[...loaded],messages}
+      await writeFile(output+'/'+size+'-failure.json',JSON.stringify(report,null,2))
+      console.error(messages.join('\n'))
       await page.screenshot({path:output+'/'+size+'-failure.png'}).catch(()=>{})
       throw error
     } finally { await page.close() }
