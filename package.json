@@ -10,7 +10,9 @@
     "build:unity": "vite build --base=./ --mode unity && node tools/package-unity.js",
     "stage:unity": "node tools/package-unity.js --stage",
     "build:release": "vite build --base=./ --mode unity && node tools/package-unity.js --published",
-    "test": "node --test"
+    "test": "node --test",
+    "test:browser": "node tools/check-browser.js",
+    "verify:unity": "node tools/verify-local.js"
   },
   "dependencies": {
     "three": "0.187.0"

@@ -1,3 +1,5 @@
+import {installation} from './display.js'
+
 function byId(items) {
   const map = new Map()
   for (const item of items) {
@@ -26,6 +28,11 @@ export function planTour(exhibition, spaces, collection) {
     }
     if (![art.widthCm, art.heightCm].every(n => Number.isFinite(n) && n >= 1 && n <= 300)) {
       throw new Error(art.title + '의 가로와 세로를 1~300 cm 사이로 입력하세요.')
+    }
+    const mat = art.matCm ?? 0
+    const {outerW,outerH,center} = installation(art)
+    if (!Number.isFinite(mat) || mat<0 || center+outerH/2>=4.3 || outerW/2+.555>2.5) {
+      throw new Error(art.title + '의 매트 폭과 액자 외곽 크기를 확인하세요.')
     }
     return { room: location, wall, art }
   })

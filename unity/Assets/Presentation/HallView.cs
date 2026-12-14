@@ -73,7 +73,8 @@ namespace Gallery.Presentation
 
         void Ceiling(float w, float d)
         {
-            Box(w,.12f,d,0,7.06f,0,"#202026");
+            var ceiling = Shape(PrimitiveType.Cube,"Ceiling",w,.12f,d,0,7.06f,0,0,"#202026");
+            finishes[ceiling.name].SetFloat("_Ceiling",1);
             for (float z=d/2-1; z>-d/2; z-=3.05f)
             {
                 Box(w,.035f,.03f,0,6.97f,z,"#4a494e");
@@ -88,15 +89,66 @@ namespace Gallery.Presentation
                 Box(.075f,.085f,d,lane*4.3f,6.92f,0,"#424144");
         }
 
+        // Sweep a rectangular section around a vertical axis. Each edge has its
+        // own normals so the top stays flat while the sides reflect a smooth arc.
+        void Arc(string name, float x,float z,float radius,float thickness,float bottom,float height,
+                 float start,float end,int side,string color)
+        {
+            const int segments = 40;
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var indices = new List<int>();
+            void Face(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 n1,Vector3 n2)
+            {
+                int i = vertices.Count;
+                vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
+                normals.Add(n1); normals.Add(n2); normals.Add(n2); normals.Add(n1);
+                indices.Add(i); indices.Add(i+1); indices.Add(i+2);
+                indices.Add(i); indices.Add(i+2); indices.Add(i+3);
+            }
+            Vector3 Radial(float angle) => new Vector3(Mathf.Sin(angle),0,Mathf.Cos(angle));
+            float inner = radius-thickness*.5f, outer = radius+thickness*.5f;
+            Vector3 up = Vector3.up*height;
+            // Reversing the interval on the left keeps the triangle winding outward.
+            float first = side>0 ? start : -end;
+            Vector3 u = Radial(first);
+            for (int i=0;i<segments;i++)
+            {
+                Vector3 v = Radial(first+(end-start)*(i+1)/segments);
+                Vector3 a = u*inner, b = u*outer, c = v*inner, d = v*outer;
+                Face(a,c,d,b,Vector3.down,Vector3.down);
+                Face(b,d,d+up,b+up,u,v);
+                Face(b+up,d+up,c+up,a+up,Vector3.up,Vector3.up);
+                Face(a+up,c+up,c,a,-u,-v);
+                if (i==0)
+                {
+                    var n = Vector3.Cross(u,Vector3.up);
+                    Face(a,b,b+up,a+up,n,n);
+                }
+                if (i==segments-1)
+                {
+                    var n = Vector3.Cross(Vector3.up,v);
+                    Face(d,c,c+up,d+up,n,n);
+                }
+                u = v;
+            }
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(indices,0);
+            var obj = new GameObject(name);
+            obj.transform.SetParent(root,false);
+            obj.transform.localPosition = new Vector3(x,bottom,-z);
+            obj.AddComponent<MeshFilter>().sharedMesh = mesh;
+            obj.AddComponent<MeshRenderer>().sharedMaterial = Finish(color,color,true);
+            obj.AddComponent<MeshCollider>().sharedMesh = mesh;
+        }
+
         void Bench(Fixture b)
         {
-            for (int n=0;n<20;n++)
-            {
-                float a = (n-9.5f)*Mathf.PI/50;
-                float x = b.x+3.2f*Mathf.Sin(a), z = b.z+2.65f-3.2f*Mathf.Cos(a);
-                Box(.23f,.38f,.55f,x,.21f,z,"#745f48",a*Mathf.Rad2Deg);
-                Box(.23f,.07f,.65f,x,.435f,z,"#c7b599",a*Mathf.Rad2Deg);
-            }
+            float span = Mathf.PI*.2f;
+            Arc("Plinth",b.x,b.z+2.65f,3.2f,.48f,.02f,.38f,-span,span,1,"#745f48");
+            Arc("Seat",b.x,b.z+2.65f,3.2f,.65f,.4f,.07f,-span,span,1,"#c7b599");
         }
 
         void Partition(Bay bay)
@@ -117,12 +169,7 @@ namespace Gallery.Presentation
                         wall.GetComponent<MeshRenderer>().SetPropertyBlock(properties);
                     }
                 }
-                for (int n=0;n<24;n++)
-                {
-                    float a = (n+.5f)*Mathf.PI/72;
-                    Box(.135f,4.3f,.36f,side*(8.6f+2.45f*Mathf.Sin(a)),2.15f,
-                        z+2.45f*(1-Mathf.Cos(a)),bay.paint,side*a*Mathf.Rad2Deg);
-                }
+                Arc("Return",side*8.6f,z+2.45f,2.45f,.36f,0,4.3f,0,Mathf.PI/3,side,bay.paint);
             }
             if (bay.offset==0) Box(3.6f,.64f,.36f,0,3.98f,bay.z,"#bcb5ae");
             Panel("Name"+bay.number,1.4f,.55f,-6.62f,1.88f,bay.z+.22f,0);
@@ -135,7 +182,10 @@ namespace Gallery.Presentation
             float face = art.facing, z = art.z-face*.095f, angle = face>0 ? 0 : 180;
             foreach (Layer layer in Installation.Frame(art))
                 Box(layer.Width,layer.Height,layer.Depth,art.x,art.center,z+face*layer.Offset,layer.Finish);
-            var lamp = Box(.16f,.16f,.32f,art.x,6.67f,art.z+face*2.9f,"#252529");
+            float track = Mathf.Round(art.x/4.3f)*4.3f;
+            float lampZ = art.z+face*2.9f;
+            Box(.065f,.23f,.065f,track,6.8f,lampZ,"#38373a");
+            var lamp = Box(.16f,.16f,.32f,track,6.67f,lampZ,"#252529");
             lamp.LookAt(new Vector3(art.x,art.center,-art.z));
             var lens = Box(.13f,.13f,.012f,0,0,0,"#fff5d6");
             lens.SetPositionAndRotation(lamp.position+lamp.forward*.165f,lamp.rotation);

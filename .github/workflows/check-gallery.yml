@@ -1,0 +1,94 @@
+name: Check gallery
+on:
+  push:
+    branches: ['unity/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  windows-launcher:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check installed WebGL Editor selection without installing Unity
+        shell: powershell
+        run: ./tools/check-editor-selection.ps1
+      - name: Check Windows launcher from another working directory
+        shell: cmd
+        run: |
+          cd /d "%TEMP%"
+          call "%GITHUB_WORKSPACE%\Start-Gallery.cmd" --check
+          if errorlevel 1 exit /b 1
+      - name: Check UNC source when the runner has a local share
+        shell: powershell
+        run: |
+          $root = $env:GITHUB_WORKSPACE
+          $unc = '\\localhost\' + $root.Substring(0,1) + '$' + $root.Substring(2)
+          $launcher = Join-Path $unc 'Start-Gallery.cmd'
+          if (!(Test-Path -LiteralPath $launcher)) {
+            Write-Host 'Local share unavailable on this runner. UNC check skipped.'
+            return
+          }
+          & $launcher --check
+          if ($LASTEXITCODE -ne 0) { throw 'UNC launch failed' }
+      - uses: actions/setup-node@v7
+        if: hashFiles('release/Unity/sha256.json') != ''
+        with:
+          node-version: 22.16.0
+          cache: npm
+      - name: Test packaged player with Windows launcher
+        if: hashFiles('release/Unity/sha256.json') != ''
+        shell: cmd
+        env:
+          GALLERY_CHECK_ONLY: '1'
+        run: call Start-Gallery.cmd --open
+      - uses: actions/upload-artifact@v6
+        if: always() && hashFiles('release/Unity/sha256.json') != ''
+        with:
+          name: windows-unity-screenshots
+          path: ~/AppData/Local/RiverGallery/run-*/build/screenshots/unity/
+          retention-days: 7
+  gallery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Check Windows build script and pinned Editor version
+        shell: pwsh
+        run: ./tools/verify-windows.ps1 -CheckOnly
+      - run: npm ci
+      - run: npm test
+      - run: npm run prepare:unity && git diff --exit-code unity/Exhibition.json
+      - run: dotnet run --project tools/GalleryChecks
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - name: Check browser preview or staged Unity player
+        run: |
+          engine=preview
+          if [ -d release/Unity ]; then
+            engine=unity
+            npm run build:release
+          else
+            npm run build
+          fi
+          node tools/verify-local.js "$engine"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: gallery-screenshots
+          path: build/screenshots/
+          retention-days: 7

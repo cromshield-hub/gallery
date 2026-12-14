@@ -17,6 +17,8 @@
 
 ## Unity Web 빌드
 
+[Windows 실빌드 기록과 실행 절차](unity-validation.md)를 먼저 확인합니다. 저장된 플레이어는 Unity 6000.7.0f1에서 빌드했습니다. <code>Start-Gallery.cmd</code>는 이 플레이어를 재사용하고 <code>Start-Gallery.cmd --verify</code>는 설치된 Editor로 복사본을 다시 빌드합니다. 아래는 저장소의 기준 버전을 직접 사용하는 절차입니다.
+
 [전시 설계와 치수표](gallery.md)에서 각 계층의 책임을 확인할 수 있습니다. Unity는 홀의 메시와 재질, 카메라, 광선 선택을 처리합니다. 도슨트, 한국어 라벨, 전시 편집과 관람 경로는 브라우저에서 실행됩니다. 두 렌더러는 한 번에 하나만 빌드합니다.
 
 1. 프로젝트 루트에서 `npm ci`, `npm run prepare:unity`를 실행합니다. `unity/Exhibition.json`은 Unity 편집기용 도면입니다. 공개 웹은 접속할 때 JSON에서 도면을 생성하므로 편집실의 변경 사항도 즉시 보입니다.

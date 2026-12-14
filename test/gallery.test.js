@@ -131,3 +131,30 @@ test('크기가 없거나 유효 범위를 벗어난 초안은 거부한다', ()
     assert.throws(()=>planTour(exhibition,rooms,bad),/가로와 세로/)
   }
 })
+
+test('뒷면에 건 작품과 라벨까지 세로 화면에 들어오고 카메라와 설치 도면이 일치한다', () => {
+  for (const wall of ['front','right','back']) {
+    for (const art of works) {
+      const tour = planTour({tour:[{room:rooms[0].id,wall,work:art.id}]},rooms,works)
+      const hall = layoutHall(rooms,tour)
+      const plan = scenePlan(hall,tour,exhibition.title)
+      assert.equal(plan.eyeHeight,1.58)
+      assert.equal(plan.clearance,.35)
+      const mount = hall.mounts[0]
+      const point = viewpoint(hall,0,390/844,86)
+      const range = Math.abs(mount.z-point.z)*Math.tan(43*Math.PI/180)*390/844
+      const labelEdge = mount.x+mount.facing*(mount.display.outerW/2+.555)
+      assert.ok(Math.abs(labelEdge-point.x)<range)
+      assert.ok(Math.abs(mount.x-point.x)<mount.display.w/2)
+      assert.ok(walkable(hall,point.x,point.z))
+      assert.equal(nearby(hall,point,{x:0,z:-mount.facing}),0)
+    }
+  }
+})
+
+test('설치할 수 없는 매트는 Unity에 보내기 전에 거부한다', () => {
+  for (const matCm of [-1, Infinity, 160]) {
+    const bad = [{...works[0],matCm},...works.slice(1)]
+    assert.throws(()=>planTour(exhibition,rooms,bad),/매트/)
+  }
+})

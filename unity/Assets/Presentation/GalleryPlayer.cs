@@ -5,6 +5,8 @@ using Gallery.Model;
 using UnityEngine;
 using UnityEngine.Scripting;
 
+[assembly: AlwaysLinkAssembly]
+
 namespace Gallery.Presentation
 {
     [Preserve]
@@ -118,12 +120,13 @@ namespace Gallery.Presentation
                 if (texture.LoadImage(System.IO.File.ReadAllBytes(path),true))
                     view.Paint("Art"+i,texture,false);
             }
-            pose = new VisitorPose {x=-1.5f,y=1.58f,z=hall.depth/2-1.1f,yaw=-.11f,pitch=.035f,fov=61};
+            pose = new VisitorPose {x=-1.5f,y=hall.eyeHeight,z=hall.depth/2-1.1f,yaw=-.11f,pitch=.035f,fov=61};
             SetPose(pose);
         }
 
         void Update()
         {
+            if (pose == null) return;
             Vector3 delta = Input.mousePosition-previous;
             previous = Input.mousePosition;
             if (Input.GetMouseButton(0))

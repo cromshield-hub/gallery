@@ -2,6 +2,8 @@
   "title": "샤갈, 한 화면에 사는 두 도시",
   "width": 25.5,
   "depth": 55,
+  "eyeHeight": 1.58,
+  "clearance": 0.35,
   "blocks": [
     {
       "x": -5.2,
