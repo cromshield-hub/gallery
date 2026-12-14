@@ -10,6 +10,15 @@ export async function mount(stage,hall,tour,pictures,title,onPick) {
   const status = document.querySelector('#status')
   status.hidden = false
   const base = new URL('./Unity/Build/Unity',document.baseURI).href
+  // viewer.js owns touch gestures through Pointer Events. Passing the same
+  // gesture to Unity 6.7's native TouchEvent callback also tries to suspend WASM.
+  const touchTypes = ['touchstart','touchmove','touchend','touchcancel']
+  const keepPointerInput = event => {
+    if (stage.parentElement?.contains(event.target)) event.stopImmediatePropagation()
+  }
+  for (const type of touchTypes) {
+    window.addEventListener(type,keepPointerInput,{capture:true,passive:true})
+  }
   let instance
   try {
     await new Promise((resolve,reject) => {
@@ -56,6 +65,7 @@ export async function mount(stage,hall,tour,pictures,title,onPick) {
       pick:(x,y) => send('Pick',{x,y})
     }
   } catch (error) {
+    for (const type of touchTypes) window.removeEventListener(type,keepPointerInput,true)
     delete window.galleryPick
     await instance?.Quit()
     throw error

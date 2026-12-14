@@ -11,7 +11,7 @@ await mkdir(output,{recursive:true})
 const browser = await chromium.launch({executablePath:process.env.GALLERY_BROWSER,args:['--enable-unsafe-swiftshader']})
 const errors = []
 try {
-  for (const mobile of [false,true]) {
+  for (const mobile of [true,false]) {
     const size = mobile ? 'mobile' : 'desktop'
     const messages = []
     const page = await browser.newPage({
