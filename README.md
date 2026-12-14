@@ -9,3 +9,5 @@
 `npm ci` 이후 `npm start`로 미리보기를 열 수 있습니다. `npm run prepare:unity`는 편집기에서 확인할 설치 도면을 갱신합니다. Unity에서 웹 빌드를 만든 뒤 `npm run build:unity`로 배포 파일을 만듭니다. 세부 절차와 빌드 설정은 [운영 안내](doc/project/prototype.md)를 참조하세요.
 
 [Windows에서 Codex CLI로 Unity 작업 이어가기](doc/project/cli-handoff.md)
+
+[Unity 전환 상태와 Windows 검증 절차](doc/project/unity-validation.md)

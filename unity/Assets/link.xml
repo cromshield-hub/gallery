@@ -1,4 +1,6 @@
 <linker>
+  <!-- The fields in the browser JSON are read through JsonUtility in IL2CPP. -->
+  <assembly fullname="Gallery.Model" preserve="all" />
   <assembly fullname="UnityEngine.CoreModule">
     <type fullname="UnityEngine.MeshFilter" preserve="all" />
     <type fullname="UnityEngine.MeshRenderer" preserve="all" />

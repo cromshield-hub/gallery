@@ -34,6 +34,44 @@ namespace Gallery.Editor
                 throw new Exception("Hidden or reversed " + target.name + " from " + origin);
         }
 
+        static void CaptureEntrance(Camera eye)
+        {
+            const int width = 1440, height = 900;
+            var target = RenderTexture.GetTemporary(width,height,24);
+            var previous = RenderTexture.active;
+            var original = eye.targetTexture;
+            var pixels = new Texture2D(width,height,TextureFormat.RGB24,false);
+            try
+            {
+                eye.targetTexture = target;
+                eye.Render();
+                RenderTexture.active = target;
+                pixels.ReadPixels(new Rect(0,0,width,height),0,0);
+                pixels.Apply();
+                string dir = Path.Combine(Application.dataPath,"../../build/screenshots/editor");
+                Directory.CreateDirectory(dir);
+                File.WriteAllBytes(Path.Combine(dir,"entrance.png"),pixels.EncodeToPNG());
+                var colors = new System.Collections.Generic.HashSet<int>();
+                int pink = 0;
+                for (int y=0;y<height;y+=10)
+                    for (int x=0;x<width;x+=10)
+                    {
+                        Color32 c = pixels.GetPixel(x,y);
+                        colors.Add((c.r>>4)*256+(c.g>>4)*16+(c.b>>4));
+                        if (c.r>245 && c.b>245 && c.g<10) pink++;
+                    }
+                if (colors.Count<12 || pink>width*height/10000)
+                    throw new Exception("Check blank frame or shader errors in entrance.png");
+            }
+            finally
+            {
+                eye.targetTexture = original;
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(pixels);
+            }
+        }
+
         static void Check()
         {
             try
@@ -71,6 +109,7 @@ namespace Gallery.Editor
                     CheckSelection(art,origin);
                     CheckSelection(root.Find("Label"+i),origin);
                 }
+                CaptureEntrance(eye);
                 File.WriteAllText(Path.Combine(Application.dataPath,"../../build/PlayCheck.txt"),
                     "Unity "+Application.unityVersion+" Play Mode: camera, "+count+" textures, dimensions, art and label rays passed.");
                 Finish(0);
