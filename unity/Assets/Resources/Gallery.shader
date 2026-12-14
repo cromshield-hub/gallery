@@ -4,6 +4,7 @@ Shader "Gallery/Exhibit" {
         _Color ("Finish", Color) = (1,1,1,1)
         _Frame ("Frame bounds", Vector) = (0,0,0,0)
         _FloorDepth ("Floor depth", Float) = 0
+        _Ceiling ("Ceiling grid", Float) = 0
         _Shade ("Shading", Float) = 0
     }
     SubShader {
@@ -16,7 +17,7 @@ Shader "Gallery/Exhibit" {
             sampler2D _MainTex;
             float4 _MainTex_ST;
             half4 _Color;
-            half _Shade;
+            half _Shade, _Ceiling;
             float4 _Frame;
             float _FloorDepth;
             Out vert(appdata_base v) {
@@ -28,10 +29,22 @@ Shader "Gallery/Exhibit" {
                 o.shade = lerp(1.0, .76 + .18*abs(n.z) + .16*n.x + .23*n.y, _Shade);
                 return o;
             }
+            // Anti-aliased joints in world metres. Fade subpixel lines in the distance.
+            float joints(float2 pos,float spacing,float width) {
+                float2 dist = abs(frac(pos/spacing+.5)-.5)*spacing;
+                float2 aa = max(fwidth(pos),.0001);
+                float2 coverage = saturate((width-dist)/aa+.5)*saturate(width*2/aa);
+                return max(coverage.x,coverage.y);
+            }
             fixed4 frag(Out i) : SV_Target {
                 fixed4 col = tex2D(_MainTex,i.uv) * _Color;
                 clip(col.a - .35);
                 float3 rgb = col.rgb * i.shade;
+                if (_Ceiling > 0) {
+                    float grid = joints(i.world.xz,.14,.007);
+                    float rim = joints(i.world.xz,2.1,.018);
+                    rgb *= .68 + grid*.6 + rim*.75;
+                }
                 if (_Frame.z > 0) {
                     float2 p = i.world.xy - _Frame.xy;
                     float2 cone = (p-float2(0,.35))/(_Frame.zw+float2(.62,.86));
@@ -40,6 +53,7 @@ Shader "Gallery/Exhibit" {
                     rgb *= (.84 + float3(.23,.21,.17)*exp2(-dot(cone,cone))) * (1-.34*shadow);
                 }
                 if (_FloorDepth > 0) {
+                    rgb *= 1-.14*joints(i.world.xz,1.5,.003);
                     // Mirror the ceiling grid analytically. No second camera on mobile.
                     float3 ray = i.world - _WorldSpaceCameraPos;
                     float2 hit = i.world.xz + ray.xz * (6.64/max(.1,-ray.y));

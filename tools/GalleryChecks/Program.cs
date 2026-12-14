@@ -11,6 +11,12 @@ void Require(bool condition,string message)
     if (!condition) throw new Exception(message);
 }
 Require(plan.works.Length>0 && plan.bays.Length>0,"Exhibition must have a hall and works");
+Require(plan.eyeHeight>0 && plan.clearance>0,"Missing visitor dimensions");
+foreach (var block in plan.blocks)
+{
+    Require(!Installation.Walkable(plan,block.x+block.w/2+plan.clearance*.95f,block.z),
+        "Visitor clearance " + block.type);
+}
 foreach (var art in plan.works)
 {
     var layers = Installation.Frame(art);

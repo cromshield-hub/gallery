@@ -94,7 +94,8 @@ export function labelCanvas(art) {
   ctx.fillStyle = '#625c55'
   ctx.font = '30px sans-serif'
   if (art.reference) {
-    ctx.fillText('크기 참고    마르크 샤갈, '+art.date,44,272,680)
+    const byline = [art.referenceArtist,art.date].filter(Boolean).join(', ')
+    ctx.fillText('크기 참고    '+byline,44,272,680)
     ctx.fillText('〈'+art.reference+'〉',32,326,700)
   }
   return canvas

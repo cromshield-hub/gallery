@@ -10,7 +10,7 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
   const view = await mount(stage,hall,visit.tour,pictures,title,onPick)
   stage.dataset.engine = unity ? 'unity' : 'preview'
   const {canvas} = view
-  const position = {x:0,y:1.58,z:0}
+  const position = {x:0,y:hall.eyeHeight,z:0}
   let yaw=0, aspect, fov
   const center = document.querySelector('#center')
   const stick = document.querySelector('#stick')

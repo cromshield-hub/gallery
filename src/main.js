@@ -191,6 +191,7 @@ async function start() {
   }
   $('#gallery').hidden = false
   const stage = $('#stage')
+  $('#gallery').inert = true
   try {
     await createViewer(stage,visit,pictures,rooms,exhibition.title,() => $('#zoom').click())
   } catch (error) {
@@ -206,6 +207,8 @@ async function start() {
     }
     visit.addEventListener('change', flat)
     flat()
+  } finally {
+    $('#gallery').inert = false
   }
   $('#status').hidden = true
   window.addEventListener('pagehide', () => visit.closeGuide())

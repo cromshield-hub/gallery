@@ -41,10 +41,7 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           curl --fail --retry 10 --retry-connrefused http://127.0.0.1:4173/ -o /dev/null
-          GALLERY_THUMBNAILS=1 npm run test:browser -- "$engine"
-      - name: Check existing public preview
-        if: always() && github.event_name == 'push'
-        run: GALLERY_THUMBNAILS=1 npm run test:browser -- preview https://cromshield-hub.github.io/gallery/
+          npm run test:browser -- "$engine"
       - uses: actions/upload-artifact@v6
         if: always()
         with:

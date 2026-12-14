@@ -52,12 +52,6 @@ try {
       },png.toString('base64'))
       assert.ok(colors>12,'Blank or nearly uniform scene: '+path)
       console.log(path,colors,'colors')
-      if (process.env.GALLERY_THUMBNAILS && ['entrance','art-1'].includes(name)) {
-        const jpg = await page.screenshot({type:'jpeg',quality:68})
-        console.log('::group::'+path)
-        for (const chunk of jpg.toString('base64').match(/.{1,5000}/g)) console.log('JPEG '+size+'-'+name+' '+chunk)
-        console.log('::endgroup::')
-      }
     }
     try {
       await page.goto(url.href,{waitUntil:'domcontentloaded'})

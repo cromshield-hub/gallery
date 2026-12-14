@@ -6,7 +6,7 @@ namespace Gallery.Model
     [Serializable] public sealed class Exhibition
     {
         public string title;
-        public float width, depth;
+        public float width, depth, eyeHeight, clearance;
         public Bay[] bays;
         public Fixture[] blocks;
         public Work[] works;

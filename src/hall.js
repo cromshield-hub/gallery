@@ -1,6 +1,7 @@
 import { installation } from './display.js'
 // Metres, Y up. Each former room occupies one bay along a single central aisle.
 export function layoutHall(rooms, tour) {
+  const eyeHeight = 1.58, clearance = .35
   const width = 25.5
   const pitch = 55 / 3
   const depth = rooms.length * pitch
@@ -37,11 +38,11 @@ export function layoutHall(rooms, tour) {
       z:bay.z - (wall==='front' ? 0 : bay.offset) + (back ? -.3 : .3), facing:back ? -1 : 1
     })
   }
-  return {width,depth,bays,blocks,mounts}
+  return {width,depth,eyeHeight,clearance,bays,blocks,mounts}
 }
 
 export function walkable(hall,x,z) {
-  const buffer = .35
+  const buffer = hall.clearance
   if (Math.abs(x) > hall.width/2-buffer || Math.abs(z) > hall.depth/2-buffer) return false
   return !hall.blocks.some(b => Math.abs(b.x-x)<b.w/2+buffer && Math.abs(b.z-z)<b.d/2+buffer)
 }
@@ -78,7 +79,7 @@ function clearPath(hall, from, to) {
   for (const b of hall.blocks) {
     let enter = 0, leave = 1
     for (const [distance, delta, half] of [
-      [from.x-b.x,dx,b.w/2+.35], [from.z-b.z,dz,b.d/2+.35]
+      [from.x-b.x,dx,b.w/2+hall.clearance], [from.z-b.z,dz,b.d/2+hall.clearance]
     ]) {
       if (delta === 0) {
         if (Math.abs(distance)>=half) leave = -1
@@ -100,8 +101,8 @@ export function walkingRoute(hall, from, to) {
   const nodes = [from,to]
   for (const b of hall.blocks) {
     for (const sx of [-1,1]) for (const sz of [-1,1]) {
-      const x = b.x + sx*(b.w/2+.48)
-      const z = b.z + sz*(b.d/2+.48)
+      const x = b.x + sx*(b.w/2+hall.clearance+.13)
+      const z = b.z + sz*(b.d/2+hall.clearance+.13)
       if (walkable(hall,x,z)) nodes.push({x,z})
     }
   }

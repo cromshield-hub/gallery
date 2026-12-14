@@ -44,7 +44,7 @@ namespace Gallery.Logic
 
         public static bool Walkable(Exhibition hall, float x, float z)
         {
-            const float margin = .35f;
+            float margin = hall.clearance;
             if (Math.Abs(x) > hall.width/2-margin || Math.Abs(z) > hall.depth/2-margin) return false;
             foreach (Fixture block in hall.blocks)
                 if (Math.Abs(block.x-x) < block.w/2+margin && Math.Abs(block.z-z) < block.d/2+margin)

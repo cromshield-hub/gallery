@@ -5,6 +5,7 @@
     "image": "art/violin.png",
     "widthCm": 158,
     "heightCm": 188,
+    "referenceArtist": "마르크 샤갈",
     "reference": "바이올린 연주자",
     "date": "1912–1913",
     "sizeSource": "https://www.boe.es/boe/dias/2011/12/02/pdfs/BOE-A-2011-19021.pdf#page=6",
@@ -54,6 +55,7 @@
     "image": "art/night.png",
     "widthCm": 136.5,
     "heightCm": 150,
+    "referenceArtist": "마르크 샤갈",
     "reference": "에펠탑의 신랑 신부",
     "date": "1938–1939",
     "sizeSource": "https://www.centrepompidou.fr/fr/ressources/oeuvre/ckXbAp",
@@ -100,6 +102,7 @@
     "image": "art/leap.png",
     "widthCm": 48.2,
     "heightCm": 63,
+    "referenceArtist": "마르크 샤갈",
     "reference": "볼라르 서커스, 백마와 광대",
     "date": "1927",
     "sizeSource": "https://www.marcchagall.com/fr/decouverte/themes/cirque/cirque-vollard-le-clown-au-cheval-blanc-1927",
@@ -147,6 +150,7 @@
     "image": "art/cello.png",
     "widthCm": 137,
     "heightCm": 235,
+    "referenceArtist": "마르크 샤갈",
     "reference": "포도주 잔을 든 이중 초상화",
     "date": "1917–1918",
     "sizeSource": "https://www.centrepompidou.fr/fr/ressources/oeuvre/3dyrFo3",
@@ -158,7 +162,7 @@
       "샤갈의 〈포도주 잔을 든 이중 초상화〉에서는 아내 벨라가 남편을 어깨에 올려놓았어요.",
       "샤갈은 그 위에서 잔을 들고 있죠.",
       "두 사람을 그린 초상화 맨 위에 조그만 세 번째 인물이 등장하는데요.",
-      "두 사람의 딸 이다입니다."
+      "샤갈의 작품 자료는 이 작은 천사를 부부의 딸 이다라고 소개합니다."
     ],
     "question": "가장 작은 소리는 어디에 있을까요?",
     "answer": [
@@ -195,6 +199,7 @@
     "image": "art/window.png",
     "widthCm": 117,
     "heightCm": 135.5,
+    "referenceArtist": "마르크 샤갈",
     "reference": "손가락이 일곱 개인 자화상",
     "date": "1912–1913",
     "sizeSource": "https://www.marcchagall.com/fr/decouverte/themes/autoportrait/autoportrait-aux-sept-doigts-1913",
@@ -239,6 +244,7 @@
     "image": "art/dove.png",
     "widthCm": 175.8,
     "heightCm": 232.5,
+    "referenceArtist": "마르크 샤갈",
     "reference": "푸른 서커스",
     "date": "1950–1952",
     "sizeSource": "https://www.centrepompidou.fr/en/ressources/oeuvre/cXbzog9",
@@ -249,7 +255,7 @@
       "천막 꼭대기에서 비둘기 날개까지 고개를 조금 들어 보세요.",
       "샤갈은 실제로 수많은 관객이 공연 도중 고개를 들게 만드는 그림을 남겼습니다.",
       "천구백육십사 년에 공개한 파리 오페라 극장의 천장화예요.",
-      "이번에는 무대 위로 시선을 옮겨 볼까요?"
+      "여기 걸린 습작은 크기를 샤갈의 〈푸른 서커스〉에서 빌렸어요. 비둘기 날개를 따라 무대 위로 시선을 옮겨 볼까요?"
     ],
     "question": "어느 빛을 기억하고 싶으세요?",
     "answer": [
