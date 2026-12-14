@@ -21,7 +21,7 @@ export function planTour(exhibition, spaces, collection) {
     }
     if (occupied.has(slot)) throw new Error('작품이 겹칩니다 — ' + slot)
     occupied.add(slot)
-    if (!art?.image || !art.title || !art.guide?.length || !art.answer?.length || !art.question) {
+    if (!art?.image || !art.title || !art.guide?.length || art.story?.length === 0 || !art.answer?.length || !art.question) {
       throw new Error('작품과 해설을 확인하세요 — ' + work)
     }
     return { room: location, wall, art }
@@ -35,11 +35,15 @@ export class Visit extends EventTarget {
     this.voice = voice
     this.saved = new Set()
     this.index = 0
+    this.atWork = true
+    this.version = 'guide'
     this.resetGuide()
   }
 
   get stop() { return this.tour[this.index] }
-  get caption() { return this.stop.art[this.track][this.line] }
+  get script() { return this.stop.art[this.track] }
+  get caption() { return this.script[this.line] }
+  get trackName() { return {guide:'짧은 해설', story:'긴 이야기', answer:'질문과 답'}[this.track] }
   get playing() { return this.state === 'playing' }
   get playLabel() {
     if (this.playing) return '일시정지'
@@ -51,9 +55,28 @@ export class Visit extends EventTarget {
   notify() { this.dispatchEvent(new Event('change')) }
 
   select(index) {
+    const next = (index + this.tour.length) % this.tour.length
+    this.approach(next)
+    this.dispatchEvent(new Event('navigate'))
+  }
+
+  approach(index) {
+    if (index < 0 && !this.atWork) return
+    if (index === this.index && this.atWork) return
+    this.atWork = index >= 0
+    if (this.atWork) this.index = index
+    if (!this.stop.art.story?.length) this.version = 'guide'
     this.resetGuide()
-    this.index = (index + this.tour.length) % this.tour.length
     this.notify()
+  }
+
+  choose(version) {
+    if (!this.stop.art[version]?.length || this.track === version) return
+    const resume = this.playing
+    this.version = version
+    this.resetGuide()
+    if (resume) this.play()
+    else this.notify()
   }
 
   bookmark() {
@@ -65,7 +88,8 @@ export class Visit extends EventTarget {
 
   resetGuide() {
     this.voice.stop()
-    this.track = 'guide'
+    this.returnLine = 0
+    this.track = this.version
     this.line = 0
     this.state = 'idle'
     this.textOnly = false
@@ -88,16 +112,32 @@ export class Visit extends EventTarget {
   }
 
   switchTrack() {
-    this.track = this.track === 'guide' ? 'answer' : 'guide'
-    this.line = 0
+    if (this.track === 'answer') {
+      this.track = this.version
+      this.line = this.returnLine
+    } else {
+      this.returnLine = this.line
+      this.track = 'answer'
+      this.line = 0
+    }
     this.play()
   }
 
+  seek(line) {
+    this.line = Math.max(0, Math.min(line,this.script.length-1))
+    if (this.playing) this.play()
+    else {
+      this.state = 'paused'
+      this.notify()
+    }
+  }
+
   play() {
+    this.voice.stop()
     this.state = 'playing'
     this.notify()
     this.voice.speak(this.caption, () => {
-      if (this.line + 1 < this.stop.art[this.track].length) {
+      if (this.line + 1 < this.script.length) {
         this.line++
         this.play()
       } else {

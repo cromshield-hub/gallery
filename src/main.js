@@ -113,25 +113,37 @@ function bindUI(visit, pictures, exhibition) {
   $('#prev').onclick = () => visit.select(visit.index-1)
   $('#next').onclick = () => visit.select(visit.index+1)
   $('#save').onclick = () => visit.bookmark()
+  $('#short').onclick = () => visit.choose('guide')
+  $('#long').onclick = () => visit.choose('story')
+  $('#progress').oninput = event => visit.seek(Number(event.target.value))
   $('#listen').onclick = () => visit.toggle()
   $('#stop').onclick = () => visit.closeGuide()
   $('#question').onclick = () => visit.switchTrack()
   document.addEventListener('keydown', event => {
-    if ($('dialog[open]')) return
+    if ($('dialog[open]') || event.target === $('#progress')) return
     if (event.key === 'ArrowRight') $('#next').click()
     if (event.key === 'ArrowLeft') $('#prev').click()
     if (event.key === 'Escape') visit.closeGuide()
   })
   function update() {
     const {art,room} = visit.stop
+    $('footer').hidden = !visit.atWork
+    $('#gallery').classList.toggle('near',visit.atWork)
+    $('#versions').hidden = !art.story?.length
+    $('#short').setAttribute('aria-pressed',visit.version==='guide')
+    $('#long').setAttribute('aria-pressed',visit.version==='story')
     $('h1').textContent = art.title
     $('#meta').textContent = room.name + '  ·  ' + art.credit
     $('#save').setAttribute('aria-pressed', visit.saved.has(art.id))
     $('#count').textContent = number(visit.index+1) + ' / ' + number(visit.tour.length)
     $('#docent').hidden = visit.state === 'idle'
-    $('#mode').textContent = visit.textOnly ? '도슨트 · 자막으로 보기' : '도슨트'
+    $('#mode').textContent = visit.trackName + ' · ' + (visit.line+1) + ' / ' + visit.script.length + (visit.textOnly ? ' · 자막' : '')
+    $('#source').hidden = !art.source?.startsWith('https://')
+    if (!$('#source').hidden) $('#source').href = art.source
+    $('#progress').max = visit.script.length-1
+    $('#progress').value = visit.line
     $('#caption').textContent = visit.caption
-    $('#question').textContent = visit.track === 'guide' ? art.question : '기본 해설로 돌아가기'
+    $('#question').textContent = visit.track === 'answer' ? '해설로 돌아가기' : art.question
     $('#listen span').textContent = visit.playLabel
     $('#listen path').setAttribute('d',visit.playing ? icons.pause : icons.headphones)
   }
@@ -145,7 +157,7 @@ async function start() {
   const original = await read('gallery.json')
   const [spaces, works] = await Promise.all([read(original.space),read(original.collection)])
   const project = {exhibition: original, rooms: spaces, collection: works}
-  const {exhibition, rooms, collection} = preview ? (await import('./studio.js')).readDraft() : project
+  const {exhibition, rooms, collection} = preview ? (await import('./studio.js')).readDraft(project) : project
   const tour = planTour(exhibition, rooms, collection)
   const pictures = new Map(await Promise.all(tour.map(stop => picture(stop.art))))
   if (query.has('edit') && !preview) {
@@ -153,7 +165,6 @@ async function start() {
     return showStudio(project, pictures)
   }
   const visit = new Visit(tour, new KoreanVoice())
-  const river = await loadImage('art/river.png')
   bindUI(visit, pictures, exhibition)
   if (preview) {
     const link = document.createElement('a')
@@ -166,9 +177,12 @@ async function start() {
   const stage = $('#stage')
   let enter
   try {
-    enter = createViewer(stage,visit,pictures,river,() => $('#zoom').click())
+    enter = createViewer(stage,visit,pictures,rooms,exhibition.title,() => $('#zoom').click())
   } catch (error) {
     console.warn('평면 감상 모드',error)
+    $('#walk').hidden = true
+    $('#gallery').classList.add('flat-mode')
+    visit.approach(0)
     const flat = () => {
       const canvas = copy(pictures.get(visit.stop.art.id))
       canvas.className = 'flat'

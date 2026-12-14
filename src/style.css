@@ -52,7 +52,7 @@ button {
 button[aria-label] { padding:0 }
 button:hover { background:#fffcf030 }
 button:focus-visible { outline:3px solid #ffbb58; outline-offset:3px }
-#center { position:absolute; top:15%; left:50%; transform:translateX(-50%); background:#211c17b0; white-space:nowrap }
+#center { position:absolute; top:4vh; left:50%; transform:translateX(-50%); background:#211c17b0; white-space:nowrap }
 footer { bottom:0; padding-top:18vh; padding-bottom:max(5.8vh,env(safe-area-inset-bottom)); background:linear-gradient(transparent, #15110f91 50%, #110f0dea) }
 .bar { display:grid; grid-template-columns:1fr auto 1fr; gap:24px }
 #meta { color:#fff2de; font-size:14px; margin-bottom:7px }
@@ -122,4 +122,80 @@ h2 { font:600 24px var(--serif); margin-top:16px; letter-spacing:-.06em }
   #center { top:6% }
   footer { padding-bottom:10px }
   header { padding-top:9px }
+}
+
+#walk { position:absolute; z-index:1; bottom:max(4vh,env(safe-area-inset-bottom)); left:var(--gutter); display:flex; align-items:center; gap:22px; pointer-events:none }
+#stick {
+  width:100px; height:100px; display:grid; place-items:center; pointer-events:auto; cursor:move;
+  touch-action:none; border:1px solid #fff9; border-radius:50%; background:#16151782;
+  box-shadow:0 2px 9px #0003; user-select:none;
+}
+#stick span { width:42px; height:42px; border-radius:50%; background:#fffbedeb; box-shadow:0 2px 8px #0004; pointer-events:none }
+#stick::before { content:''; position:absolute; width:9px; height:9px; border:solid #fffe; border-width:1.5px 0 0 1.5px; transform:translateY(-36px) rotate(45deg) }
+#hint { font-size:15px; line-height:1.8; text-shadow:0 1px 5px #000,0 1px 12px #000 }
+.near #hint { display:none }
+#versions { display:flex; padding:3px; background:#191917a8; border-radius:26px; border:1px solid #fff6; pointer-events:auto }
+#versions button { min-height:38px; padding:0 12px; border:none; font-size:14px; background:transparent; backdrop-filter:none }
+#versions [aria-pressed=true] { color:#2c251a; background:#efd6a8 }
+#source { margin-left:auto; color:#eee7d8; font-size:12px }
+#versions button { transition:none }
+#progress { display:block; width:100%; margin:0 0 6px; accent-color:#f5d697; height:14px }
+footer { padding-bottom:max(4vh,env(safe-area-inset-bottom)); padding-top:8vh }
+.near:not(.flat-mode) footer { padding-left:calc(var(--gutter) + 120px) }
+h1 { font-size:clamp(24px,2.2vw,35px) }
+#docent { padding:4px 18px 12px; margin-bottom:12px }
+#docent .row { height:36px }
+#caption { font-size:16px }
+#question { min-height:33px; font-size:13px; margin-top:7px }
+@media (max-width:1100px) {
+  .bar { display:grid; grid-template-columns:1fr auto; gap:10px }
+  .actions { grid-row:2; grid-column:1/-1; justify-self:center }
+  #meta { font-size:12px; margin-bottom:0 }
+  .info { width:auto }
+  nav { gap:8px }
+  #count { font-size:12px }
+  .near:not(.flat-mode) footer { padding-left:var(--gutter) }
+  .near #walk { bottom:calc(80px + 4vh) }
+  .near #stick { width:68px; height:68px }
+  .near #stick span { width:28px; height:28px }
+  .near #stick::before { display:none }
+  .near:not(.flat-mode) .info { padding-left:80px }
+  #docent:not([hidden]) + .bar .info, #docent:not([hidden]) + .bar nav { display:none }
+  #gallery:has(#docent:not([hidden])).near #walk { display:none }
+}
+@media (max-width:680px) {
+  #center { right:var(--gutter); top:calc(50px + max(env(safe-area-inset-top),3.7vh)); left:auto; transform:none; min-height:35px; font-size:12px }
+  #center svg { width:15px }
+  #walk { gap:14px; right:var(--gutter) }
+  #hint { font-size:13px; line-height:1.6 }
+  .bar { gap:8px }
+  #versions button { font-size:12px; padding:0 9px }
+  .primary { padding:0 11px }
+  .actions { gap:6px }
+  #zoom { width:42px; height:42px }
+  #count { display:none }
+  h1 { font-size:19px }
+  #save { min-width:30px }
+  .info .row { gap:4px }
+  #caption { font-size:14px }
+  .near #walk { bottom:calc(52px + 4vh) }
+}
+@media (max-width:380px) {
+  #listen svg { display:none }
+  nav button { min-width:36px; min-height:36px }
+  h1 { font-size:16px }
+  #versions button { padding:0 7px }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  #gallery .bar { display:flex; flex-wrap:nowrap }
+  .near #walk { bottom:12px }
+  #stick,.near #stick { width:62px;height:62px }
+  #stick span { width:28px; height:28px }
+  #stick::before, .near nav, #listen svg { display:none }
+  #gallery .actions { margin-left:auto }
+  #gallery #docent { max-width:480px; margin:0 0 0 auto }
+  #gallery footer { padding-bottom:10px }
+  #gallery h1 { font-size:16px }
+  #center { top:9px; right:auto; left:50%; transform:translateX(-50%) }
+  #gallery:has(#docent:not([hidden])).near #walk { display:flex }
 }

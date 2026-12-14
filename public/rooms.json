@@ -1,5 +1,5 @@
 [
-  { "id": "memory", "name": "두 사람", "paint": "#d8cab6", "size": 6.8 },
-  { "id": "cities", "name": "두 도시", "paint": "#8c9ba1", "size": 7.4 },
-  { "id": "light", "name": "남은 빛", "paint": "#56637c", "size": 6.4 }
+  { "id": "memory", "name": "두 사람", "paint": "#e7dfd6", "size": 6.8 },
+  { "id": "cities", "name": "두 도시", "paint": "#d2dadd", "size": 7.4 },
+  { "id": "light", "name": "남은 빛", "paint": "#dddde5", "size": 6.4 }
 ]

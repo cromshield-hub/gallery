@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 // A world-space control surface remains reachable without a DOM overlay.
-export function attachControls(renderer, rig, visit) {
+export function attachControls(renderer, rig, visit, selectHall) {
   const surface = document.createElement('canvas')
   surface.width = 1440
   surface.height = 360
@@ -15,8 +15,9 @@ export function attachControls(renderer, rig, visit) {
   rig.add(controls)
   const actions = [
     () => visit.select(visit.index-1),
-    () => visit.toggle(),
-    () => visit.switchTrack(),
+    () => visit.atWork ? visit.choose(visit.version === 'guide' ? 'story' : 'guide') : visit.select(0),
+    () => visit.atWork ? visit.toggle() : visit.select(visit.index),
+    () => visit.atWork ? visit.switchTrack() : visit.select(visit.tour.length-1),
     () => visit.select(visit.index+1),
     () => renderer.xr.getSession()?.end()
   ]
@@ -27,18 +28,22 @@ export function attachControls(renderer, rig, visit) {
     ctx.textAlign = 'center'
     ctx.fillStyle = '#eac887'
     ctx.font = '35px sans-serif'
-    ctx.fillText(visit.stop.art.title + '  ·  ' + visit.stop.art.credit,720,55)
+    ctx.fillText(visit.atWork ? visit.stop.art.title + '  ·  ' + visit.trackName : '전시 홀',720,55)
     ctx.fillStyle = '#ffffff'
     ctx.font = '40px sans-serif'
-    const line = visit.state === 'idle' ? visit.stop.art.question : visit.caption
+    const line = visit.atWork
+      ? (visit.state === 'idle' ? visit.stop.art.question : visit.caption)
+      : '왼쪽 스틱으로 걷고 오른쪽으로 회전합니다. 바닥이나 작품을 선택해 이동하세요.'
     ctx.fillText(line.slice(0,36),720,125,1370)
     ctx.fillText(line.slice(36),720,180,1370)
-    const labels = ['이전',visit.playLabel,visit.track === 'guide' ? '질문 듣기' : '기본 해설','다음','나가기']
+    const labels = visit.atWork
+      ? ['이전',visit.version==='guide' ? '긴 이야기' : '짧은 해설',visit.playLabel,visit.track === 'answer' ? '돌아가기' : '질문 듣기','다음','나가기']
+      : ['이전','첫 작품','최근 작품','마지막','다음','나가기']
     labels.forEach((label,i) => {
       ctx.fillStyle = '#514a3e'
-      ctx.fillRect(i*288+7,209,274,140)
+      ctx.fillRect(i*240+7,209,226,140)
       ctx.fillStyle = 'white'
-      ctx.fillText(label,i*288+144,291,264)
+      ctx.fillText(label,i*240+120,291,215)
     })
     map.needsUpdate = true
   }
@@ -59,9 +64,18 @@ export function attachControls(renderer, rig, visit) {
     }
     hand.addEventListener('select', () => {
       const uv = hit()?.uv
-      if (uv && uv.y < .42) actions[Math.min(4, Math.floor(uv.x*5))]()
+      if (!uv) selectHall(ray)
+      else if (uv.y < .42) actions[Math.min(5, Math.floor(uv.x*6))]()
     })
-    return () => { if (hand.visible) line.scale.z = hit()?.distance ?? 1 }
+    return () => { if (hand.visible) line.scale.z = hit()?.distance ?? 8 }
   })
-  return { point() { for (const point of pointers) point() } }
+  const forward = new THREE.Vector3()
+  return { point() {
+    renderer.xr.getCamera().getWorldDirection(forward)
+    forward.applyQuaternion(rig.quaternion.clone().invert())
+    const yaw = Math.atan2(-forward.x,-forward.z)
+    controls.rotation.set(-.35,yaw,0,'YXZ')
+    controls.position.set(-Math.sin(yaw)*1.4,-.7,-Math.cos(yaw)*1.4)
+    for (const point of pointers) point()
+  } }
 }

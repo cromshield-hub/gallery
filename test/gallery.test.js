@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { planTour, Visit } from '../src/gallery.js'
+import { layoutHall, move, nearby, walkable, walkingRoute } from '../src/hall.js'
 import { KoreanVoice } from '../src/voice.js'
 
 const read = path => JSON.parse(readFileSync('public/' + path))
@@ -59,4 +60,43 @@ test('재생 중의 작품 전환과 일시정지가 늦게 도착한 음성 이
   visit.select(-1)
   visit.select(visit.index+1)
   assert.ok(visit.saved.has(visit.stop.art.id))
+})
+
+test('한 홀의 입구에서 모든 작품에 도달하고, 뒤편과 가벽 안에서는 선택하지 않는다', () => {
+  const hall = layoutHall(rooms,planTour(exhibition,rooms,works))
+  const entrance = {x:-1.5,z:hall.depth/2-1.1}
+  assert.equal(nearby(hall,entrance,{x:0,z:-1}),-1)
+  for (const [i,mount] of hall.mounts.entries()) {
+    const target = {x:mount.x,z:mount.z+3.65}
+    const route = walkingRoute(hall, entrance, target)
+    assert.ok(route.length)
+    const position = {...entrance}
+    for (const waypoint of route) {
+      move(hall,position,waypoint.x-position.x,waypoint.z-position.z)
+      assert.ok(Math.hypot(waypoint.x-position.x,waypoint.z-position.z)<.001)
+      assert.ok(walkable(hall,position.x,position.z))
+    }
+    assert.equal(nearby(hall,position,{x:0,z:-1}),i)
+    assert.equal(nearby(hall,position,{x:0,z:1}),-1)
+    move(hall,position,0,-10)
+    assert.ok(position.z>mount.z)
+    assert.equal(nearby(hall,{x:mount.x,z:mount.z-1},{x:0,z:1}),-1)
+  }
+})
+
+test('긴 해설에서 질문을 들은 후 같은 문장으로 돌아가고, 다음 작품까지 길이 설정을 유지한다', () => {
+  const visit = new Visit(planTour(exhibition,rooms,works),{stop(){},speak(){}})
+  visit.choose('story')
+  visit.toggle()
+  visit.seek(6)
+  const caption = visit.caption
+  visit.switchTrack()
+  visit.switchTrack()
+  assert.equal(visit.caption,caption)
+  visit.approach(-1)
+  assert.equal(visit.state,'idle')
+  visit.approach(1)
+  assert.equal(visit.caption,visit.stop.art.story[0])
+  visit.choose('guide')
+  assert.equal(visit.caption,visit.stop.art.guide[0])
 })

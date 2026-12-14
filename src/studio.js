@@ -2,10 +2,16 @@ import { planTour } from './gallery.js'
 
 const storageKey = 'river-gallery.draft.v1'
 
-export function readDraft() {
+export function readDraft(original) {
   const raw = localStorage.getItem(storageKey)
   if (!raw) throw new Error('저장한 초안이 없습니다. 편집실에서 먼저 시사본을 만드세요.')
   const draft = JSON.parse(raw)
+  for (const art of draft.collection) {
+    if (!art.story) {
+      const source = original.collection.find(item => item.id === art.id)
+      art.story = source?.story ?? [...art.guide]
+    }
+  }
   planTour(draft.exhibition, draft.rooms, draft.collection)
   return draft
 }
@@ -30,11 +36,12 @@ export function showStudio(original, pictures) {
       </div>
       <p>작품이 있는 벽을 선택하면 두 작품의 위치가 바뀝니다.</p>
       <div class="row">
-        <label>전시실 이름<input id="room"></label>
+        <label>홀 구역 이름<input id="room"></label>
         <label>벽 색상<input type="color" id="paint"></label>
       </div>
       <label>작품명<input id="art"></label>
-      <label>도슨트 해설 · 한 줄에 한 문장<textarea id="guide" rows="6"></textarea></label>
+      <label>짧은 해설 · 한 줄에 한 문장<textarea id="guide" rows="5"></textarea></label>
+      <label>긴 이야기 · 한 줄에 한 문장<textarea id="story" rows="10"></textarea></label>
       <label>질문<input id="prompt"></label>
       <label>답변<textarea id="answer" rows="3"></textarea></label>
       <p role="alert" id="warning"></p>
@@ -43,7 +50,7 @@ export function showStudio(original, pictures) {
   const field = id => studio.querySelector('#' + id)
   let draft = structuredClone(original)
   if (localStorage.getItem(storageKey)) {
-    const saved = readDraft()
+    const saved = readDraft(original)
     if (saved.exhibition.tour.every(stop => pictures.has(stop.work))) {
       draft = saved
     } else {
@@ -77,7 +84,7 @@ export function showStudio(original, pictures) {
       button.onclick = () => select(i)
       sequence.append(button)
     })
-    const sides = {front:'정면', right:'오른쪽', back:'뒤쪽'}
+    const sides = {front:'왼쪽', right:'오른쪽', back:'뒷면'}
     const current = exhibition.tour[selected]
     field('slot').replaceChildren()
     rooms.forEach((room,i) => {
@@ -117,6 +124,7 @@ export function showStudio(original, pictures) {
     bind('paint',room,'paint')
     bind('art',art,'title')
     bind('guide',art,'guide',true)
+    bind('story',art,'story',true)
     bind('prompt',art,'question')
     bind('answer',art,'answer',true)
   }
