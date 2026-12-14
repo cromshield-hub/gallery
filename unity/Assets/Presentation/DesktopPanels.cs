@@ -21,6 +21,7 @@ namespace Gallery.Presentation
         static readonly Color gold=new Color(.944f,.80f,.61f);
         Font sans,serif;
         GUIStyle type;
+        const float HeaderHeight=148;
         Texture2D shade;
         int page;
         string mode="guide";
@@ -34,9 +35,16 @@ namespace Gallery.Presentation
             sans=Font.CreateDynamicFontFromOSFont(new[]{"Malgun Gothic","Arial"},22);
             serif=Font.CreateDynamicFontFromOSFont(new[]{"Batang","Malgun Gothic","Georgia"},32);
             type=new GUIStyle { wordWrap=false,clipping=TextClipping.Clip,richText=false };
-            shade=new Texture2D(1,128,TextureFormat.RGBA32,false);
-            for(int i=0;i<128;i++) shade.SetPixel(0,i,new Color(.035f,.03f,.025f,Mathf.Pow(i/127f,2)*.62f));
-            shade.Apply();
+            // At fractional DPI the last bilinear sample straddles the texture edge.
+            // Never wrap into the opaque top of the gradient at the transparent end.
+            shade=new Texture2D(1,128,TextureFormat.RGBA32,false)
+                { wrapMode=TextureWrapMode.Clamp, filterMode=FilterMode.Bilinear };
+            for(int i=0;i<shade.height;i++)
+            {
+                float t=Mathf.InverseLerp(3,shade.height-1,i);
+                shade.SetPixel(0,i,new Color(.035f,.03f,.025f,t*t*.62f));
+            }
+            shade.Apply(false,true);
         }
 
         static void Fill(Rect r,Color color,float radius=0)
@@ -107,7 +115,7 @@ namespace Gallery.Presentation
         }
         void GalleryStrip()
         {
-            GUI.DrawTexture(new Rect(0,0,Width,148),shade);
+            GUI.DrawTexture(new Rect(0,0,Width,HeaderHeight),shade);
             Text(new Rect(40,22,295,42),"강 위의 미술관",26,paper,TextAnchor.MiddleLeft,true);
             Text(new Rect(41,65,280,23),"M A R C   C H A G A L L",13,gold);
             var list=new Rect(Width-186,29,147,46);
@@ -157,7 +165,7 @@ namespace Gallery.Presentation
                 if(Control(new Rect(x+42,y+583,114,35),"이전 목록")) page=(page+pages-1)%pages;
                 if(Control(new Rect(x+821,y+583,114,35),"다음 목록")) page=(page+1)%pages;
             }
-            else Text(new Rect(x+42,y+582,888,31),"마우스 휠  확대      ·      F1  안내 숨기기      ·      F2  화질      ·      F3  FPS      ·      Home  입구",15,dim);
+            else Text(new Rect(x+42,y+582,888,31),"마우스 휠  확대      ·      F1  안내 숨기기      ·      F2  화질      ·      F3  FPS      ·      F4  수직 동기화      ·      Home  입구",15,dim);
             Fill(new Rect(x+40,y+631,898,1),sep);
             if(Control(new Rect(x+39,y+660,140,46),"입구로")) Home();
             if(Control(new Rect(x+192,y+660,170,46),reflection.enabledMirror?"화질   ·   고화질":"화질   ·   성능")) SetQuality();
@@ -275,13 +283,14 @@ namespace Gallery.Presentation
                 if(Time.unscaledTime<toastUntil) Text(new Rect(36,32,310,42),toast,17,ink);
                 return;
             }
+            if(menu && current>=0) Fill(new Rect(Width-PanelWidth,0,PanelWidth,Height),paper);
             if(menu) { if(compare) SizeChart(); else Catalogue(); return; }
             if(current<0) GalleryStrip(); else ListeningRoom();
             if(stats || Time.unscaledTime<toastUntil)
             {
-                var r=new Rect(34,Height-135,275,43);
+                var r=new Rect(34,Height-135,stats?438:275,43);
                 Fill(r,glass,20);
-                Text(r,stats?Mathf.RoundToInt(fps)+" FPS    ·    "+Screen.width+" × "+Screen.height:toast,15,paper,TextAnchor.MiddleCenter);
+                Text(r,stats?summary:toast,15,paper,TextAnchor.MiddleCenter);
             }
         }
     }

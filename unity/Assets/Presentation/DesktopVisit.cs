@@ -23,7 +23,7 @@ namespace Gallery.Presentation
         Vector2 velocity;
         Vector3 down,previous;
         bool dragging,menu,hidden,stats,checking;
-        float fps;
+        Vector2 lookDelta;
         int frames;
         float startTime;
         Material[] prints;
@@ -66,8 +66,7 @@ namespace Gallery.Presentation
             eye.allowHDR=false;
             eye.allowMSAA=true;
             QualitySettings.antiAliasing=4;
-            QualitySettings.vSyncCount=0;
-            Application.targetFrameRate=120;
+            SetSync(PlayerPrefs.GetInt(SyncPreference,1)==1);
             reflection=eye.gameObject.AddComponent<FloorMirror>();
             Home();
             startTime=Time.realtimeSinceStartup;
@@ -118,7 +117,7 @@ namespace Gallery.Presentation
             narration.Stop();
             current=hoverWork=-1;
             hidden=compare=walking=menu=pauseForMenu=dragging=false;
-            velocity=Vector2.zero;
+            velocity=lookDelta=Vector2.zero;
             eye.rect=new Rect(0,0,1,1);
             toastUntil=0;
         }
@@ -168,9 +167,8 @@ namespace Gallery.Presentation
         void Update()
         {
             if(checking) return;
-            frames++;
-            float elapsed=Time.realtimeSinceStartup-startTime;
-            if(elapsed>.75f) { fps=frames/elapsed; frames=0; startTime=Time.realtimeSinceStartup; }
+            ObserveFrames();
+            if(Input.GetKeyDown(KeyCode.F4)) SetSync(!sync,true);
             if(Input.GetKeyDown(KeyCode.Tab)) { if(menu) CloseMenu(); else OpenMenu(); }
             if(Input.GetKeyDown(KeyCode.Escape))
             {
@@ -217,8 +215,7 @@ namespace Gallery.Presentation
                 var delta=cursor-previous;
                 previous=cursor;
                 float sensitivity=pose.fov/Screen.height*Mathf.Deg2Rad*1.15f;
-                pose.yaw-=delta.x*sensitivity;
-                pose.pitch=Mathf.Clamp(pose.pitch+delta.y*sensitivity,-1.2f,1.2f);
+                lookDelta+=new Vector2(-delta.x,delta.y)*sensitivity;
                 if(Input.GetMouseButtonUp(0) && (cursor-down).sqrMagnitude<25)
                 {
                     if(hidden) hidden=false;
@@ -233,6 +230,11 @@ namespace Gallery.Presentation
                 }
                 dragging=Input.GetMouseButton(0)||Input.GetMouseButton(1);
             }
+            // Smooth uneven mouse events without changing distance per pixel.
+            Vector2 turn=lookDelta*(1-Mathf.Exp(-dt*72));
+            lookDelta-=turn;
+            pose.yaw+=turn.x;
+            pose.pitch=Mathf.Clamp(pose.pitch+turn.y,-1.2f,1.2f);
             int Key(KeyCode k) => Input.GetKey(k)?1:0;
             var move=new Vector2(Key(KeyCode.D)-Key(KeyCode.A),Key(KeyCode.W)-Key(KeyCode.S)).normalized;
             if(move.sqrMagnitude>0)
@@ -295,9 +297,30 @@ namespace Gallery.Presentation
             remaining=clip.length+.35f;
         }
 
+        void CheckHeader(Texture2D frame)
+        {
+            int edge=frame.height-1-Mathf.FloorToInt(HeaderHeight*UiScale);
+            if(edge<2 || edge>=frame.height-2) return;
+            int worst=0;
+            for(int row=edge-1;row<=edge+1;row++)
+            {
+                int dark=0;
+                for(int x=0;x<frame.width;x+=4)
+                {
+                    float adjacent=Mathf.Min(frame.GetPixel(x,row-1).g,frame.GetPixel(x,row+1).g);
+                    if(adjacent-frame.GetPixel(x,row).g>10f/255f) dark++;
+                }
+                worst=Mathf.Max(worst,dark);
+            }
+            float fraction=4f*worst/frame.width;
+            Debug.Log("Header edge isolated dark pixels: "+fraction.ToString("P2"));
+            if(fraction>.15f) Debug.LogError("Check header seam in Entrance.png");
+        }
+
         void Capture(string name)
         {
             var frame=ScreenCapture.CaptureScreenshotAsTexture();
+            if(name=="Entrance") CheckHeader(frame);
             File.WriteAllBytes(Path.Combine(dir,"../"+name+".png"),frame.EncodeToPNG());
             Destroy(frame);
         }
@@ -310,18 +333,9 @@ namespace Gallery.Presentation
                 yield return new WaitForSecondsRealtime(.8f);
                 yield return new WaitForEndOfFrame();
                 Capture("Entrance");
-                float begin=Time.realtimeSinceStartup;
-                int count=0;
-                while(Time.realtimeSinceStartup-begin<3)
-                {
-                    float t=(Time.realtimeSinceStartup-begin)/3;
-                    pose.z=hall.depth/2-.93f-t*3.3f;
-                    pose.yaw=-.085f+.56f*(1-Mathf.Cos(t*Mathf.PI))*.5f;
-                    look(pose);
-                    count++;
-                    yield return null;
-                }
-                Debug.Log("Gallery walking sample "+Screen.width+"x"+Screen.height+" "+(count/(Time.realtimeSinceStartup-begin)).ToString("F1")+" FPS, MSAA "+QualitySettings.antiAliasing);
+                yield return MeasureWalk(false);
+                yield return MeasureWalk(true);
+                SetSync(PlayerPrefs.GetInt(SyncPreference,1)==1);
                 for(int i=0;i<hall.works.Length;i++)
                 {
                     Focus(i);
@@ -347,6 +361,7 @@ namespace Gallery.Presentation
             }
             finally
             {
+                SetSync(PlayerPrefs.GetInt(SyncPreference,1)==1);
                 Home();
                 checking=false;
                 startTime=Time.realtimeSinceStartup;
