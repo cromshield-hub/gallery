@@ -19,6 +19,14 @@
 
 [휴대폰 비율에서 첫 작품을 선택한 화면](screenshots/three-mobile.jpg)
 
+## Windows에서 바로 관람하기
+
+Windows 파일 탐색기에서 저장소 루트의 [Start-Gallery.cmd](../../Start-Gallery.cmd)를 두 번 클릭한다. 소스 ZIP을 받았다면 먼저 압축을 푼다. 로그인 또는 약관 동의 화면이 나오면 Hub에서 처리한다. 실행 중에는 명령 창을 열어 둔다.
+
+Play Mode와 WebGL 빌드 및 브라우저 검사가 모두 통과하면 기본 브라우저에 [내 PC의 전시실](http://127.0.0.1:4173/)이 열린다. WASD나 조이스틱으로 걷고 드래그로 시선을 돌린다. 작품을 누르면 다가가고, 다시 누르면 확대한다. 명령 창에서 Ctrl+C로 서버를 종료한다. 이 실행은 내 PC에서만 볼 수 있으며 공개 서비스는 바뀌지 않는다.
+
+실패하면 창에 표시되는 단계와 실행 폴더를 확인한다. 아래는 자동으로 브라우저를 열지 않고 검증만 하는 방법이다.
+
 ## Windows에서 독립 실행
 
 [Unity CLI 공식 안내](https://docs.unity.com/en-us/unity-cli/use-unity-cli)에 따라 Hub와 함께 설치된 CLI로 지정 버전과 webgl 모듈을 설치한다. Windows PowerShell에서 이 브랜치의 루트를 기준으로 실행한다. 로그인과 약관 확인은 Hub에서 본인이 진행한다.

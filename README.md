@@ -10,4 +10,4 @@
 
 [Windows에서 Codex CLI로 Unity 작업 이어가기](doc/project/cli-handoff.md)
 
-[Unity 전환 상태와 Windows 검증 절차](doc/project/unity-validation.md)
+Windows에서 [Start-Gallery.cmd](Start-Gallery.cmd)를 실행하면 지정 버전 설치와 검사를 거쳐 성공 시 로컬 Unity 전시가 열립니다. [Unity 전환 상태와 Windows 검증 절차](doc/project/unity-validation.md)

@@ -1,6 +1,6 @@
 # Run from Windows PowerShell. No credentials, auto-accept flags or deployment.
 [CmdletBinding()]
-param([switch]$CheckOnly)
+param([switch]$CheckOnly, [switch]$OpenGallery)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $root 'unity'
@@ -85,6 +85,12 @@ try {
     Invoke-GalleryCommand npx.cmd @('playwright','install','chromium')
     Invoke-GalleryCommand npm.cmd @('run','verify:unity')
     Write-Host "Inspect $run\build\screenshots\unity before staging. Nothing has been published."
+    if ($OpenGallery) {
+        Write-Host 'Unity WebGL checks passed. Opening http://127.0.0.1:4173/'
+        Write-Host 'Walk with W A S D, drag to look around, click artwork to approach.'
+        Write-Host 'Keep this window open. Press Ctrl+C to stop the server.'
+        Invoke-GalleryCommand node.exe @('node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4173','--strictPort','--open')
+    }
 } finally {
     $env:PATH = $originalPath
     Pop-Location
