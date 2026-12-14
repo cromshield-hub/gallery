@@ -9,7 +9,7 @@ export function desktopPlan(plan,collection,docent,sources,available) {
     const text=docent[art.id]
     const original=!!text && available(art.id)
     const {guide,story,question,answer}=original?text:art
-    return {...mount,original,guide,story,question,answer,
+    return {...mount,original,guide,story,question,answer,date:art.date,museum:original?text.museum:art.credit,
       image:original?art.id+'.png':art.image,
       title:original?art.reference:art.title,
       source:original?sources[art.id].page:art.sizeSource,

@@ -26,7 +26,13 @@ namespace Gallery.Presentation
         float fps;
         int frames;
         float startTime;
-        float UiScale => Mathf.Min(Screen.width/1440f,Screen.height/850f);
+        Material[] prints;
+        VisitorPose beforeFocus;
+        bool compare,walking;
+        int hoverWork=-1;
+        Vector2 target;
+        float lastAspect;
+        bool pauseForMenu;
         readonly Narration narration=new Narration();
         AudioSource voice;
         float remaining;
@@ -40,6 +46,7 @@ namespace Gallery.Presentation
             hall=JsonUtility.FromJson<Exhibition>(json);
             install(json);
             view=installed();
+            prints=new Material[hall.works.Length];
             string cache=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "RiverGallery","Chagall");
             for(int i=0;i<hall.works.Length;i++)
@@ -48,6 +55,7 @@ namespace Gallery.Presentation
                 Paint("Art"+i,Path.Combine(w.original?cache:dir,w.image));
                 if(w.imageRect!=null && w.imageRect.Length==4)
                     view.PrintArea(i,w,w.imageRect);
+                prints[i]=transform.Find("Art"+i).GetComponent<MeshRenderer>().sharedMaterial;
                 Paint("Label"+i,Path.Combine(dir,"Label"+i+".png"));
             }
             Paint("Entrance",Path.Combine(dir,"Entrance.png"));
@@ -79,58 +87,104 @@ namespace Gallery.Presentation
             Leave();
             pose=new VisitorPose{x=-1.85f,y=hall.eyeHeight,z=hall.depth/2-.93f,yaw=-.085f,pitch=.024f,fov=60};
             fov=60;
+            intro=Time.unscaledTime+9;
+            look(pose);
+        }
+
+        void OpenMenu()
+        {
+            menu=true;
+            hidden=compare=dragging=walking=false;
+            page=Mathf.Max(0,current)/6;
+            pauseForMenu=narration.Playing;
+            if(pauseForMenu) Toggle();
+        }
+        void CloseMenu()
+        {
+            compare=menu=false;
+            if(pauseForMenu && !narration.Playing && current>=0) Toggle();
+            pauseForMenu=false;
+        }
+        void ReturnToHall()
+        {
+            Leave();
+            if(beforeFocus!=null) pose=beforeFocus;
+            fov=pose.fov;
             look(pose);
         }
         void Leave()
         {
             voice.Stop();
             narration.Stop();
-            current=-1;
-            menu=false;
+            current=hoverWork=-1;
+            hidden=compare=walking=menu=pauseForMenu=dragging=false;
             velocity=Vector2.zero;
+            eye.rect=new Rect(0,0,1,1);
+            toastUntil=0;
+        }
+        void Viewport()
+        {
+            float part=current>=0 && !hidden ? 1-PanelWidth/Width : 1;
+            if(Mathf.Abs(eye.rect.width-part)>.0001f)
+                eye.rect=new Rect(0,0,part,1);
+            if(current>=0 && Mathf.Abs(lastAspect-eye.aspect)>.001f)
+            {
+                lastAspect=eye.aspect;
+                FrameArt();
+            }
         }
 
         void Focus(int index)
         {
+            if(current<0) beforeFocus=pose;
             Leave();
+            pose=new VisitorPose{y=hall.eyeHeight};
             current=(index+hall.works.Length)%hall.works.Length;
+            mode="guide";
+            lastAspect=-1;
+            Viewport();
+        }
+        void FrameArt()
+        {
             var w=Selected;
             float half=Mathf.Tan(28*Mathf.Deg2Rad);
-            float d=Mathf.Max(1.4f,w.outerH/(1.27f*half),(w.outerW*.5f+.58f)/(.91f*half*eye.aspect));
+            float d=Mathf.Max(1.3f,w.outerH/(1.39f*half),w.outerW/(1.42f*half*eye.aspect));
             d=Mathf.Min(4.65f,d);
             while (d>.75f && !Installation.Walkable(hall,w.x,w.z+w.facing*d)) d-=.1f;
             pose.x=w.x;
             pose.z=w.z+w.facing*d;
             pose.yaw=w.facing==1?0:Mathf.PI;
-            pose.pitch=Mathf.Atan2(w.center-hall.eyeHeight,d)-.042f;
+            pose.pitch=Mathf.Atan2(w.center-hall.eyeHeight,d);
             pose.fov=fov=56;
             look(pose);
         }
-
         bool OnControls(Vector3 cursor)
         {
             if(hidden) return false;
-            return menu || cursor.y>Screen.height-92*UiScale ||
-                cursor.y<(current>=0 ? 184:84)*UiScale;
+            float x=cursor.x/UiScale,y=(Screen.height-cursor.y)/UiScale;
+            if(current>=0) return x>=Width-PanelWidth || y<86 && (x<195 || x>Width-PanelWidth-185);
+            return x>Width-204 && y<94;
         }
-
         void Update()
         {
             if(checking) return;
             frames++;
             float elapsed=Time.realtimeSinceStartup-startTime;
             if(elapsed>.75f) { fps=frames/elapsed; frames=0; startTime=Time.realtimeSinceStartup; }
+            if(Input.GetKeyDown(KeyCode.Tab)) { if(menu) CloseMenu(); else OpenMenu(); }
+            if(Input.GetKeyDown(KeyCode.Escape))
+            {
+                if(hidden) hidden=false;
+                else if(compare) compare=false;
+                else if(menu) CloseMenu();
+                else if(current>=0) ReturnToHall();
+                else OpenMenu();
+            }
+            if(Input.GetKeyDown(KeyCode.Home)) Home();
+            if(menu) { dragging=false; return; }
             if(Input.GetKeyDown(KeyCode.F1)) hidden=!hidden;
             if(Input.GetKeyDown(KeyCode.F2)) SetQuality();
             if(Input.GetKeyDown(KeyCode.F3)) stats=!stats;
-            if(Input.GetKeyDown(KeyCode.Tab)) { hidden=false; menu=!menu; }
-            if(Input.GetKeyDown(KeyCode.Escape))
-            {
-                if(menu) menu=false;
-                else if(current>=0) { Leave(); fov=56; }
-                else { hidden=false; menu=true; }
-            }
-            if(Input.GetKeyDown(KeyCode.Home)) Home();
             if(Input.GetKeyDown(KeyCode.RightArrow)) Focus(current+1);
             if(Input.GetKeyDown(KeyCode.LeftArrow)) Focus(current<0?-1:current-1);
             if(current>=0 && Input.GetKeyDown(KeyCode.Space)) Toggle();
@@ -139,12 +193,23 @@ namespace Gallery.Presentation
                 remaining-=Time.unscaledDeltaTime;
                 if(remaining<=0 && !voice.isPlaying && narration.Advance()) Speak();
             }
-            if(menu) { dragging=false; return; }
+            Viewport();
             float dt=Mathf.Min(.06f,Time.deltaTime);
             var cursor=Input.mousePosition;
+            bool over=OnControls(cursor);
+            hoverWork=-1;
+            Vector3 point=default;
+            bool floor=false;
+            if(!over && Physics.Raycast(eye.ScreenPointToRay(cursor),out var hit,eye.farClipPlane) &&
+                view.Target(hit.collider,out int idx))
+            {
+                hoverWork=idx;
+                floor=idx<0;
+                point=hit.point;
+            }
             if(Input.GetMouseButtonDown(0)||Input.GetMouseButtonDown(1))
             {
-                dragging=!OnControls(cursor);
+                dragging=!over;
                 down=previous=cursor;
             }
             if(dragging)
@@ -154,21 +219,43 @@ namespace Gallery.Presentation
                 float sensitivity=pose.fov/Screen.height*Mathf.Deg2Rad*1.15f;
                 pose.yaw-=delta.x*sensitivity;
                 pose.pitch=Mathf.Clamp(pose.pitch+delta.y*sensitivity,-1.2f,1.2f);
-                if(Input.GetMouseButtonUp(0) && (cursor-down).sqrMagnitude<25 &&
-                    Physics.Raycast(eye.ScreenPointToRay(cursor),out var hit,eye.farClipPlane) &&
-                    view.Target(hit.collider,out int idx) && idx>=0) Focus(idx);
+                if(Input.GetMouseButtonUp(0) && (cursor-down).sqrMagnitude<25)
+                {
+                    if(hidden) hidden=false;
+                    else if(hoverWork>=0 && current!=hoverWork) Focus(hoverWork);
+                    else if(current>=0) { hidden=true; toast="클릭하거나 Esc로 해설 열기"; toastUntil=Time.unscaledTime+2; }
+                    else if(floor)
+                    {
+                        walking=!walking;
+                        target=new Vector2(point.x,-point.z);
+                        intro=0;
+                    }
+                }
                 dragging=Input.GetMouseButton(0)||Input.GetMouseButton(1);
             }
             int Key(KeyCode k) => Input.GetKey(k)?1:0;
             var move=new Vector2(Key(KeyCode.D)-Key(KeyCode.A),Key(KeyCode.W)-Key(KeyCode.S)).normalized;
-            if(move.sqrMagnitude>0 && current>=0) { Leave(); fov=56; }
+            if(move.sqrMagnitude>0)
+            {
+                walking=false;
+                intro=0;
+                if(current>=0) { Leave(); fov=56; }
+            }
             velocity=Vector2.MoveTowards(velocity,move*(Key(KeyCode.LeftShift)>0?4.5f:2.55f),dt*14);
             float s=Mathf.Sin(pose.yaw),c=Mathf.Cos(pose.yaw);
             float x=pose.x+(velocity.x*c-velocity.y*s)*dt;
             float z=pose.z-(velocity.x*s+velocity.y*c)*dt;
+            if(walking)
+            {
+                var prior=new Vector2(pose.x,pose.z);
+                var next=Vector2.MoveTowards(prior,target,dt*2.55f);
+                if(!Installation.Walkable(hall,next.x,next.y)) { next=prior; walking=false; }
+                if(next==target) walking=false;
+                x=next.x; z=next.y;
+            }
             if(Installation.Walkable(hall,x,pose.z)) pose.x=x;
             if(Installation.Walkable(hall,pose.x,z)) pose.z=z;
-            fov=Mathf.Clamp(fov-Input.mouseScrollDelta.y*4,12,76);
+            if(!over) fov=Mathf.Clamp(fov-Input.mouseScrollDelta.y*4,12,76);
             pose.fov=Mathf.MoveTowards(pose.fov,fov,dt*124);
             look(pose);
         }
@@ -177,12 +264,14 @@ namespace Gallery.Presentation
         {
             reflection.enabledMirror=!reflection.enabledMirror;
             QualitySettings.antiAliasing=reflection.enabledMirror?4:2;
+            toast=reflection.enabledMirror?"고화질 모드":"성능 모드";
+            toastUntil=Time.unscaledTime+2;
         }
 
-        void Play(string track) { narration.Start(Selected,track); Speak(); }
+        void Play(string track) { mode=track; narration.Start(Selected,track); Speak(); }
         void Toggle()
         {
-            if(narration.Lines==null) { Play("guide"); return; }
+            if(narration.Lines==null) { Play(mode); return; }
             if(!narration.Playing && remaining<=0) { Play(narration.Track); return; }
             narration.Pause();
             if(narration.Playing) voice.UnPause(); else voice.Pause();
@@ -242,11 +331,18 @@ namespace Gallery.Presentation
                        !Physics.Raycast(eye.transform.position,direction,out var hit,6) ||
                        !view.Target(hit.collider,out int picked) || picked!=i)
                         Debug.LogError("Selection check failed: "+w.id);
-                    narration.Start(w,"story");
+                    mode="story";
+                    narration.Start(w,mode);
                     narration.Pause();
                     yield return new WaitForEndOfFrame();
                     Capture("Work"+(i+1));
                 }
+                OpenMenu();
+                yield return new WaitForEndOfFrame();
+                Capture("Collection");
+                compare=true;
+                yield return new WaitForEndOfFrame();
+                Capture("Scale");
                 Debug.Log("Gallery artwork checks finished: "+hall.works.Length);
             }
             finally

@@ -39,6 +39,7 @@ namespace Gallery.Presentation
             mirror.CopyFrom(eye);
             mirror.enabled=false;
             mirror.targetTexture=surface;
+            mirror.rect=new Rect(0,0,1,1);
             mirror.allowMSAA=false;
             mirror.cullingMask=eye.cullingMask & ~(1<<4);
             mirror.transform.position=Vector3.Scale(transform.position,new Vector3(1,-1,1));

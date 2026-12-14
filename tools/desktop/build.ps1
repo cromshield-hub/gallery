@@ -18,13 +18,14 @@ if ($player.ExitCode -ne 0 -or !(Test-Path $exe)) {
 & node.exe tools/desktop/catalogue.mjs
 if ($LASTEXITCODE) { throw 'Invalid catalogue' }
 & ./tools/desktop/signs.ps1
-if ($env:useNeural -eq '1' -or (Test-Path "$env:LOCALAPPDATA\RiverGallery\Supertonic3\onnx\vector_estimator.onnx")) {
-    try { & ./tools/desktop/voice.ps1 -Exhibition (Join-Path $PWD 'Windows\Exhibition') }
-    catch { Write-Warning $_.Exception.Message }
-}
 $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut("$env:LOCALAPPDATA\RiverGallery\RiverGallery.lnk")
 $shortcut.TargetPath=$exe
 $shortcut.WorkingDirectory=Split-Path $exe
 $shortcut.Save()
 Write-Host "Starting $exe"
 Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -ArgumentList "-logFile `"$PWD\Player.log`" -galleryCheck"
+
+if ($env:useNeural -eq '1' -or (Test-Path "$env:LOCALAPPDATA\RiverGallery\Supertonic3\onnx\vector_estimator.onnx")) {
+    try { & ./tools/desktop/voice.ps1 -Exhibition (Join-Path $PWD 'Windows\Exhibition') }
+    catch { Write-Warning $_.Exception.Message }
+}

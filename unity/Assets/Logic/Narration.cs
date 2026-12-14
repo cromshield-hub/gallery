@@ -19,6 +19,11 @@ namespace Gallery.Logic
             if(!Playing) Lines=null;
         }
 
+        public void Seek(int index)
+        {
+            if (Lines!=null && index>=0 && index<Lines.Length) Index=index;
+        }
+
         public void Pause() => Playing=!Playing && Lines!=null;
         public void Stop() { Playing=false; Lines=null; }
         public bool Advance()
