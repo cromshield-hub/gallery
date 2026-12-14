@@ -3,6 +3,8 @@ import {scenePlan} from './scene.js'
 
 export async function mount(stage,hall,tour,pictures,title,onPick) {
   const canvas = document.createElement('canvas')
+  // Unity 6.7 uses document.querySelector('#' + canvas.id) during startup.
+  canvas.id = 'unity-canvas'
   canvas.tabIndex = -1
   stage.append(canvas)
   const status = document.querySelector('#status')

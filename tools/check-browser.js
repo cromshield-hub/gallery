@@ -59,6 +59,7 @@ try {
     try {
       await page.goto(url.href,{waitUntil:'domcontentloaded'})
       await ready()
+      if (engine==='unity') assert.equal(await page.locator('#stage canvas').getAttribute('id'),'unity-canvas')
       if (engine==='unity') for (const ext of ['loader.js','framework.js','wasm','data']) {
         assert.ok(loaded.has('Unity.'+ext),'Missing Unity.'+ext)
       }
