@@ -69,6 +69,16 @@ jobs:
             npm run build
           fi
           node tools/verify-local.js "$engine"
+      - name: Inspect candidate entrance and mobile label
+        if: always() && github.event_name == 'push'
+        run: |
+          for img in build/screenshots/unity/{desktop-entrance,mobile-art-1}.png; do
+            if [ -f "$img" ]; then
+              echo "::group::$img"
+              base64 -w 5000 "$img" | sed "s|^|PNG $(basename "$img") |"
+              echo "::endgroup::"
+            fi
+          done
       - uses: actions/upload-artifact@v6
         if: always()
         with:

@@ -12,6 +12,11 @@ set "galleryRun=%LOCALAPPDATA%\RiverGallery\run-%RANDOM%-%RANDOM%"
 echo Copying gallery to "%galleryRun%"
 powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $src=$env:gallerySource; $dst=$env:galleryRun; New-Item -ItemType Directory -Path $dst | Out-Null; foreach($name in 'src','public','test','tools','index.html','package.json','package-lock.json'){Copy-Item -LiteralPath (Join-Path $src $name) -Destination $dst -Recurse}; $project=Join-Path $dst 'unity'; New-Item -ItemType Directory -Path $project | Out-Null; foreach($name in 'Assets','Packages','ProjectSettings'){Copy-Item -LiteralPath (Join-Path (Join-Path $src 'unity') $name) -Destination $project -Recurse}"
 if errorlevel 1 goto failed
+if /I "%galleryMode%"=="-OpenGallery" if exist "%gallerySource%release\Unity\sha256.json" (
+  echo Using the existing Unity WebGL build. No Editor installation or rebuild.
+  powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $dst=Join-Path $env:galleryRun 'release'; New-Item -ItemType Directory -Path $dst | Out-Null; Copy-Item -LiteralPath (Join-Path $env:gallerySource 'release\Unity') -Destination $dst -Recurse"
+  if errorlevel 1 goto failed
+)
 cd /d "%galleryRun%" || goto failed
 echo Local working directory: "%CD%"
 powershell.exe -NoProfile -File ".\tools\verify-windows.ps1" -PreparedCopy %galleryMode%

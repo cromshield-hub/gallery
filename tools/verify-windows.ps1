@@ -36,14 +36,23 @@ function Invoke-GalleryCommand {
 }
 
 . (Join-Path $PSScriptRoot 'select-editor.ps1')
-$selected = Find-GalleryEditor $version "$env:ProgramFiles\Unity\Hub\Editor" $env:UNITY_EDITOR
-$env:UNITY_EDITOR = $selected.Path
-Write-Host "Installed Unity with Web Build Support: $env:UNITY_EDITOR"
-if ($selected.Version -ne $version) {
-    # This minimal project only has a version stamp. Never edit the checkout.
-    $stamp = Join-Path $project 'ProjectSettings/ProjectVersion.txt'
-    Write-Host "Using Unity $($selected.Version) for this local copy only (source $version)."
-    Set-Content -LiteralPath $stamp -Encoding Ascii -Value "m_EditorVersion: $($selected.Version)"
+$prebuilt = $OpenGallery -and (Test-Path -LiteralPath 'release/Unity/sha256.json')
+$selected = $null
+try {
+    $selected = Find-GalleryEditor $version "$env:ProgramFiles\Unity\Hub\Editor" $env:UNITY_EDITOR
+} catch {
+    if (!$prebuilt) { throw }
+    Write-Host "Using the packaged player without an installed Editor."
+}
+if (!$prebuilt) {
+    $env:UNITY_EDITOR = $selected.Path
+    Write-Host "Installed Unity with Web Build Support: $env:UNITY_EDITOR"
+    if ($selected.Version -ne $version) {
+        # This minimal project only has a version stamp. Never edit the checkout.
+        $stamp = Join-Path $project 'ProjectSettings/ProjectVersion.txt'
+        Write-Host "Using Unity $($selected.Version) for this local copy only (source $version)."
+        Set-Content -LiteralPath $stamp -Encoding Ascii -Value "m_EditorVersion: $($selected.Version)"
+    }
 }
 
 function Test-GalleryNode([string]$Executable) {
@@ -60,8 +69,8 @@ $originalPath = $env:PATH
 Push-Location $run
 try {
     $node = Get-Command node.exe -ErrorAction SilentlyContinue
-    $bundled = Join-Path $selected.BuildTools 'Emscripten\node'
-    if ((Test-GalleryNode (Join-Path $bundled 'node.exe')) -and (Test-Path -LiteralPath "$bundled\npm.cmd")) {
+    $bundled = if ($selected) { Join-Path $selected.BuildTools 'Emscripten\node' }
+    if ($bundled -and (Test-GalleryNode (Join-Path $bundled 'node.exe')) -and (Test-Path -LiteralPath "$bundled\npm.cmd")) {
         $env:PATH = "$bundled;$originalPath"
         Write-Host "Using Node.js bundled with Unity Web Build Support."
     } elseif (!$node -or !(Test-GalleryNode $node.Source) -or !(Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
@@ -79,12 +88,15 @@ try {
         Expand-Archive -LiteralPath $archive -DestinationPath $run
         $env:PATH = "$run\node-$release-win-x64;$originalPath"
     }
-    # Scene preparation and Editor checks only use built-in Node modules.
-    Invoke-GalleryCommand node.exe @('tools/prepare-unity.js')
-    Invoke-GalleryCommand node.exe @('tools/unity-local.js')
+    if (!$prebuilt) {
+        # Scene preparation and Editor checks only use built-in Node modules.
+        Invoke-GalleryCommand node.exe @('tools/prepare-unity.js')
+        Invoke-GalleryCommand node.exe @('tools/unity-local.js')
+    }
     Invoke-GalleryCommand npm.cmd @('ci')
     Invoke-GalleryCommand npm.cmd @('test')
-    Invoke-GalleryCommand npm.cmd @('run','build:unity')
+    $build = if ($prebuilt) { 'build:release' } else { 'build:unity' }
+    Invoke-GalleryCommand npm.cmd @('run',$build)
     Invoke-GalleryCommand npm.cmd @('install','--no-save','--package-lock=false','playwright@1.56.1')
     $edge = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
     if (Test-Path -LiteralPath $edge -PathType Leaf) {

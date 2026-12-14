@@ -23,7 +23,7 @@ try {
     page.on('console',m => {
       if (messages.length === 100) messages.shift()
       messages.push(m.type()+' '+m.text().slice(0,600))
-      if (m.type()==='error' || m.text().includes('평면 감상 모드')) errors.push(m.text())
+      if (m.type()==='error' || m.text().includes('평면 감상 모드')) errors.push(m.text()+' '+m.location().url)
     })
     const loaded = new Set()
     page.on('response',r => {
@@ -36,8 +36,7 @@ try {
       await page.waitForSelector('#status',{state:'hidden'})
       await page.waitForTimeout(1200)
     }
-    const capture = async name => {
-      const path = output+'/'+size+'-'+name+'.png'
+    const sample = async path => {
       const png = await page.screenshot({path,timeout:30000})
       // Read pixels from the browser screenshot, excluding the header and controls.
       const colors = await page.evaluate(async data => {
@@ -53,7 +52,20 @@ try {
         for (let i=0;i<rgba.length;i+=4) palette.add((rgba[i]>>4)*256+(rgba[i+1]>>4)*16+(rgba[i+2]>>4))
         return palette.size
       },png.toString('base64'))
-      assert.ok(colors>12,'Blank or nearly uniform scene: '+path)
+      return colors
+    }
+    const capture = async name => {
+      const path = output+'/'+size+'-'+name+'.png'
+      // createUnityInstance can resolve before the monochrome splash fades out.
+      // Wait for the hall itself, including on software-rendered CI runners.
+      const deadline = Date.now()+30000
+      let colors
+      do {
+        colors = await sample(path)
+        if (colors>32) break
+        await page.waitForTimeout(500)
+      } while (Date.now()<deadline)
+      assert.ok(colors>32,'Blank or nearly uniform scene: '+path)
       console.log(path,colors,'colors')
     }
     try {
@@ -125,6 +137,7 @@ try {
         await page.click('#preview')
         await page.waitForURL('**/?preview')
         await ready()
+        await capture('draft-entrance')
         await page.click('#list')
         await page.locator('#items button').first().click()
         await page.locator('footer').waitFor()
