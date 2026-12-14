@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      gameci:
+        description: Build with previously configured GameCI credentials
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,9 +35,12 @@ jobs:
           dotnet-version: '10.0.x'
       - run: npm run prepare:unity
       - run: dotnet run --project tools/GalleryChecks
+      - name: Package locally tested Unity player
+        if: hashFiles('release/Unity/**') != ''
+        run: npm run build:release
       - name: Select renderer
         env:
-          UNITY_READY: ${{ secrets.UNITY_LICENSE != '' && secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+          UNITY_READY: ${{ inputs.gameci && hashFiles('release/Unity/**') == '' && secrets.UNITY_LICENSE != '' && secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
         run: echo "UNITY_READY=$UNITY_READY" >> "$GITHUB_ENV"
       - name: Build Unity Web
         if: env.UNITY_READY == 'true'
@@ -50,7 +58,7 @@ jobs:
       - if: env.UNITY_READY == 'true'
         run: npm run build:unity
       - name: Publish browser preview when Unity is not configured
-        if: env.UNITY_READY != 'true'
+        if: env.UNITY_READY != 'true' && hashFiles('release/Unity/**') == ''
         run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:

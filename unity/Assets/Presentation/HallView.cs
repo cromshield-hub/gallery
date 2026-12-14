@@ -23,6 +23,7 @@ namespace Gallery.Presentation
             float w = hall.width, d = hall.depth;
             var floor = Panel("Floor", w, d, 0, 0, 0, 0, "#373337");
             floor.localRotation = Quaternion.Euler(90, 0, 0);
+            finishes["Floor"].SetFloat("_FloorDepth",d);
             picks.Add(floor.GetComponent<Collider>(), -1);
             Ceiling(w,d);
             foreach (int side in new[] {-1,1})
@@ -105,7 +106,17 @@ namespace Gallery.Presentation
                 float z = bay.z - (side>0 ? bay.offset : 0);
                 Box(6.8f,4.3f,.36f,side*5.2f,2.15f,z,"#afa69a");
                 foreach (int face in new[] {-1,1})
-                    Panel("Wall"+bay.number,6.8f,4.3f,side*5.2f,2.15f,z+face*.19f,face>0?0:180,bay.paint);
+                {
+                    var wall = Panel("Wall"+bay.number,6.8f,4.3f,side*5.2f,2.15f,z+face*.19f,face>0?0:180,bay.paint);
+                    foreach (Work art in hall.works)
+                    {
+                        if (art.facing != face || art.x*side <= 0 || Mathf.Abs(art.z-z) > .5f) continue;
+                        // Each face shares plaster but has its own light and frame silhouette.
+                        var properties = new MaterialPropertyBlock();
+                        properties.SetVector("_Frame",new Vector4(art.x,art.center,art.outerW/2,art.outerH/2));
+                        wall.GetComponent<MeshRenderer>().SetPropertyBlock(properties);
+                    }
+                }
                 for (int n=0;n<24;n++)
                 {
                     float a = (n+.5f)*Mathf.PI/72;
@@ -124,6 +135,10 @@ namespace Gallery.Presentation
             float face = art.facing, z = art.z-face*.095f, angle = face>0 ? 0 : 180;
             foreach (Layer layer in Installation.Frame(art))
                 Box(layer.Width,layer.Height,layer.Depth,art.x,art.center,z+face*layer.Offset,layer.Finish);
+            var lamp = Box(.16f,.16f,.32f,art.x,6.67f,art.z+face*2.9f,"#252529");
+            lamp.LookAt(new Vector3(art.x,art.center,-art.z));
+            var lens = Box(.13f,.13f,.012f,0,0,0,"#fff5d6");
+            lens.SetPositionAndRotation(lamp.position+lamp.forward*.165f,lamp.rotation);
             string key = "Art"+index;
             var canvas = Panel(key,art.w,art.h,art.x,art.center,z+face*.098f,angle,"#eee8df");
             images.Add(key,canvas);

@@ -8,6 +8,7 @@ export async function mount(stage,hall,tour,pictures,title,onPick) {
   const status = document.querySelector('#status')
   status.hidden = false
   const base = new URL('./Unity/Build/Unity',document.baseURI).href
+  let instance
   try {
     await new Promise((resolve,reject) => {
       const loader = document.createElement('script')
@@ -16,7 +17,7 @@ export async function mount(stage,hall,tour,pictures,title,onPick) {
       loader.onerror = () => reject(new Error('Unity 로더를 읽지 못했습니다.'))
       document.head.append(loader)
     })
-    const instance = await window.createUnityInstance(canvas,{
+    instance = await window.createUnityInstance(canvas,{
       dataUrl:base+'.data', frameworkUrl:base+'.framework.js', codeUrl:base+'.wasm',
       devicePixelRatio:Math.min(devicePixelRatio,1.75),
       companyName:'River Gallery',productName:'River Gallery',productVersion:'1.0'
@@ -42,10 +43,19 @@ export async function mount(stage,hall,tour,pictures,title,onPick) {
       paint('Art'+i,pictures.get(art.id))
       paint('Label'+i,labelCanvas(art))
     })
+    let ready = false
+    window.galleryReady = () => { ready = true }
+    try { send('Confirm',{}) }
+    finally { delete window.galleryReady }
+    if (!ready) throw new Error('Unity 작품과 재질 설치를 확인하지 못했습니다.')
     return {
       canvas, resize() {}, // Unity matches the drawing buffer to the canvas CSS size.
       draw:pose => send('Look',pose),
       pick:(x,y) => send('Pick',{x,y})
     }
+  } catch (error) {
+    delete window.galleryPick
+    await instance?.Quit()
+    throw error
   } finally { status.hidden = true }
 }

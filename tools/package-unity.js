@@ -1,5 +1,29 @@
-import {accessSync,cpSync} from 'node:fs'
-for (const ext of ['loader.js','framework.js','wasm','data']) {
-  accessSync('build/Unity/Build/Unity.'+ext)
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {join,resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
+
+export function packageUnity(root,mode) {
+  const stage = mode === '--stage'
+  const published = mode === '--published'
+  const source = join(root,published ? 'release/Unity' : 'build/Unity/Build')
+  const target = join(root,stage ? 'release/Unity' : 'dist/Unity/Build')
+  const files = ['loader.js','framework.js','wasm','data'].map(ext => 'Unity.'+ext)
+  const hashes = {}
+  const expected = published && JSON.parse(readFileSync(join(source,'sha256.json'),'utf8'))
+  for (const file of files) {
+    const data = readFileSync(join(source,file))
+    if (!data.length || (file.endsWith('.wasm') && !WebAssembly.validate(data))) {
+      throw new Error('Invalid Unity player file: '+file)
+    }
+    hashes[file] = createHash('sha256').update(data).digest('hex')
+    if (published && hashes[file] !== expected[file]) throw new Error('Checksum mismatch: '+file)
+  }
+  mkdirSync(target,{recursive:true})
+  for (const file of files) writeFileSync(join(target,file),readFileSync(join(source,file)))
+  if (stage) writeFileSync(join(target,'sha256.json'),JSON.stringify(hashes,null,2)+'\n')
 }
-cpSync('build/Unity/Build','dist/Unity/Build',{recursive:true})
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  packageUnity(process.cwd(),process.argv[2])
+}

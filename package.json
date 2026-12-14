@@ -7,6 +7,8 @@
     "build": "vite build --base=./",
     "prepare:unity": "node tools/prepare-unity.js",
     "build:unity": "vite build --base=./ --mode unity && node tools/package-unity.js",
+    "stage:unity": "node tools/package-unity.js --stage",
+    "build:release": "vite build --base=./ --mode unity && node tools/package-unity.js --published",
     "test": "node --test"
   },
   "dependencies": {

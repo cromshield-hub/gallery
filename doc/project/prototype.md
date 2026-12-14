@@ -27,7 +27,14 @@
 
 ### 공개 배포
 
-[GitHub Actions 비밀 설정](https://github.com/cromshield-hub/gallery/settings/secrets/actions)에 [GameCI 활성화 안내](https://game.ci/docs/github/activation/)에 따른 `UNITY_LICENSE` 파일 내용, `UNITY_EMAIL`, `UNITY_PASSWORD`를 등록합니다. 자격 정보는 코드에 저장하지 않습니다. 세 값이 모두 있으면 main 갱신 또는 [Publish gallery 실행](https://github.com/cromshield-hub/gallery/actions/workflows/pages.yml) 시 Unity Web 빌드를 게시합니다. Unity 빌드가 실패하면 기존 배포를 유지합니다. 설정 전에는 같은 작품과 동선을 사용하는 Three.js 미리보기를 게시합니다.
+기본 배포 경로에는 Unity 비밀번호나 라이선스 파일이 필요하지 않습니다. Hub 로그인과 Personal 사용 자격 확인은 로컬 빌드 PC에서만 진행합니다.
+
+1. 위 절차로 Play Mode와 로컬 WebGL 화면을 먼저 확인합니다. 브라우저의 Unity 표시에는 C#이 작품, 라벨, 바닥, 구역별 텍스처를 모두 수신했다는 확인이 필요합니다. 평면 모드로 전환되거나 콘솔에 오류가 있으면 공개하지 않습니다.
+2. 검증한 빌드에만 `npm run stage:unity`를 실행합니다. 이 명령은 `release/Unity/`에 로더, 프레임워크, WASM, 데이터 파일과 SHA-256 목록만 복사합니다. 파일별 GitHub 일반 저장소 한도(100 MiB)를 확인합니다. Unity 계정 파일과 디버그 로그는 추가하지 않습니다.
+3. `npm run build:release` 후 `npx vite preview`로 최종 결과를 확인합니다. 같은 커밋에 플레이어와 연동 코드를 담아 main에 올립니다. Actions에서 파일이 일부 누락되거나 해시가 맞지 않으면 게시 전에 실패합니다. 해시는 파일 일관성 검사이며 실제 렌더링은 별도로 확인합니다.
+4. 공개 주소에서 다시 로드한 뒤 `#stage[data-engine="unity"]`, 작품 선택, 한글 라벨, 터치, 음성 및 자막을 점검합니다. 장애가 발생하면 전환 커밋을 revert해 이전 버전을 복구합니다.
+
+플레이어 파일이 전혀 없으면 main은 기존 Three.js 미리보기를 게시합니다. 기존 GameCI 경로는 이미 자격 정보를 설정한 운영자가 수동 실행에서 gameci를 선택하는 경우에만 사용합니다. 로컬 플레이어가 있으면 그 파일을 우선합니다. Unity 코드나 플러그인을 수정하면 재빌드와 재검증이 필요합니다. 전시 JSON과 웹 UI는 기존 플레이어와 데이터 형식이 호환되는 한 독립적으로 게시할 수 있습니다.
 
 ## 전시 홀과 해설의 근거
 

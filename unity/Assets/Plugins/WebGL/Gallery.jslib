@@ -1,4 +1,7 @@
 mergeInto(LibraryManager.library, {
+  GalleryReady: function() {
+    window.galleryReady();
+  },
   GalleryPick: function(index, x, z) {
     window.galleryPick(index, x, z);
   },

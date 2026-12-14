@@ -17,6 +17,7 @@ namespace Gallery.Presentation
         Camera eye;
         Exhibition hall;
 #if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")] static extern void GalleryReady();
         [DllImport("__Internal")] static extern void GalleryPick(int index,float x,float z);
         [DllImport("__Internal")] static extern int GalleryRead(IntPtr pointer,int length);
 #endif
@@ -30,6 +31,9 @@ namespace Gallery.Presentation
 
         void Awake()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            WebGLInput.captureAllKeyboardInput = false;
+#endif
             eye = new GameObject("Visitor").AddComponent<Camera>();
             eye.clearFlags = CameraClearFlags.SolidColor;
             eye.backgroundColor = new Color(.14f,.13f,.13f);
@@ -44,8 +48,20 @@ namespace Gallery.Presentation
         {
             hall = JsonUtility.FromJson<Exhibition>(json);
             view = new HallView(transform,hall);
+            Physics.SyncTransforms();
         }
 
+        [Preserve] public void Confirm(string unused)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (view != null && painted.Count == hall.works.Length*2 + hall.bays.Length*2 + 2)
+                GalleryReady();
+#endif
+        }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        readonly System.Collections.Generic.HashSet<string> painted = new System.Collections.Generic.HashSet<string>();
+#endif
         [Preserve] public void Look(string json) => SetPose(JsonUtility.FromJson<VisitorPose>(json));
 
         void SetPose(VisitorPose p)
@@ -81,6 +97,7 @@ namespace Gallery.Presentation
                 tex.SetPixelData(data,0);
                 tex.Apply(true,true);
                 view.Paint(info.key,tex,true);
+                painted.Add(info.key);
             }
             finally { buffer.Free(); }
 #endif
