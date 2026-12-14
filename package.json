@@ -1,0 +1,16 @@
+{
+  "name": "river-gallery",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "vite --host 127.0.0.1",
+    "build": "vite build --base=./",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.0"
+  }
+}

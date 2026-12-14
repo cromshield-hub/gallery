@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>강 위의 미술관</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <main id="gallery" hidden>
+    <div id="stage"></div>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 36" aria-hidden="true"><path d="M3 28V14a10 10 0 0 1 20 0v12M10 27V14a10 10 0 0 1 20 0v11M17 26V14a10 10 0 0 1 20 0v12M2 32c12-6 22 5 36-1"/></svg>
+        <span>강 위의 미술관<small id="title"></small></span>
+      </div>
+      <div class="tools">
+        <button id="list" data-icon="grid">작품 목록</button>
+        <button id="vr" data-icon="vr">VR 입장</button>
+      </div>
+    </header>
+    <button id="center" hidden data-icon="target">작품으로 돌아가기</button>
+    <footer>
+      <section id="docent" hidden>
+        <div class="row">
+          <strong id="mode"></strong>
+          <button data-icon="close" aria-label="해설 닫기" id="stop"></button>
+        </div>
+        <p id="caption" aria-live="polite"></p>
+        <button id="question"></button>
+      </section>
+      <div class="bar">
+        <div class="info">
+          <div id="meta"></div>
+          <div class="row"><h1></h1><button id="save" data-icon="save" aria-label="작품 저장"></button></div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="listen" data-icon="headphones"><span></span></button>
+          <button id="zoom" data-icon="zoom" aria-label="작품 확대"></button>
+        </div>
+        <nav aria-label="작품 이동">
+          <button id="prev" data-icon="left" aria-label="이전 작품"></button>
+          <span id="count"></span>
+          <button id="next" data-icon="right" aria-label="다음 작품"></button>
+        </nav>
+      </div>
+    </footer>
+  </main>
+  <div id="status" role="status">전시실을 준비하고 있습니다</div>
+  <dialog id="catalog">
+    <div class="row"><strong>작품 목록</strong><button aria-label="목록 닫기" data-icon="close"></button></div>
+    <h2></h2>
+    <p id="description"></p>
+    <div id="items"></div>
+    <p>드래그로 주위를 둘러보고, 그림을 눌러 가까이 감상하세요. 저장한 작품은 이번 관람 동안 표시됩니다.</p>
+  </dialog>
+  <dialog id="detail">
+    <button aria-label="확대 닫기" data-icon="close"></button>
+    <div id="scroll"></div>
+    <button id="magnify" data-icon="zoom">두 배로 보기</button>
+  </dialog>
+  <dialog id="message"><div class="row"><strong>VR 입장</strong><button data-icon="close" aria-label="안내 닫기"></button></div><p></p></dialog>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
