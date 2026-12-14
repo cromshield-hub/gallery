@@ -11,3 +11,5 @@
 [Windows에서 Codex CLI로 Unity 작업 이어가기](doc/project/cli-handoff.md)
 
 Windows에서 [Start-Gallery.cmd](Start-Gallery.cmd)를 실행하면 저장된 WebGL 플레이어의 무결성과 브라우저 동작을 검사한 뒤 로컬 전시가 열립니다. 다시 빌드할 때는 <code>Start-Gallery.cmd --verify</code>로 설치된 Unity 6 에디터에서 별도 복사본을 사용합니다. Unity 설치 프로그램은 호출하지 않습니다. [Unity 전환 상태와 Windows 검증 절차](doc/project/unity-validation.md)
+
+[Windows x64 독립 실행판과 한국어 음성 설치 방법](doc/project/windows.md) · 개인 감상용 원작 도판은 PC에만 저장합니다. 공개 WebGL 전시는 AI 습작을 유지합니다.

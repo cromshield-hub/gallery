@@ -11,3 +11,7 @@ unity/*.sln*
 tools/**/bin/
 tools/**/obj/
 *.ulf
+
+# Private Windows builds and local test captures
+/Windows/
+/Chagall/

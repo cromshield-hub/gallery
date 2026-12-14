@@ -41,7 +41,9 @@ namespace Gallery.Presentation
             eye.backgroundColor = new Color(.14f,.13f,.13f);
             eye.nearClipPlane = .08f;
             eye.farClipPlane = 180;
-#if UNITY_EDITOR
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            gameObject.AddComponent<DesktopVisit>().Begin(eye, Install, SetPose, () => view);
+#elif UNITY_EDITOR
             LoadPreview();
 #endif
         }

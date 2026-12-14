@@ -8,6 +8,23 @@ namespace Gallery.Editor
 {
     public static class GalleryBuild
     {
+        [MenuItem("Gallery/Build Windows x64")]
+        public static void Windows()
+        {
+            string dir = Path.GetFullPath(Path.Combine(Application.dataPath,"..","..","Windows"));
+            Directory.CreateDirectory(dir);
+            PlayerSettings.productName = "River Gallery";
+            PlayerSettings.companyName = "River Gallery";
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.resizableWindow = true;
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);
+            var report = BuildPipeline.BuildPlayer(new[] {"Assets/Hall.unity"},Path.Combine(dir,"RiverGallery.exe"),
+                BuildTarget.StandaloneWindows64,BuildOptions.None);
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new BuildFailedException(report.summary.result.ToString());
+        }
+
         [MenuItem("Gallery/Build Web")]
         public static void Web()
         {

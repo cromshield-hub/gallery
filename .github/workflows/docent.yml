@@ -1,0 +1,31 @@
+name: Render Korean docent
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/desktop/docent.json'
+      - 'tools/desktop/speech.mjs'
+      - 'tools/desktop/pack.mjs'
+      - 'tools/desktop/install-voice.ps1'
+      - '.github/workflows/docent.yml'
+permissions:
+  contents: read
+jobs:
+  voices:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund onnxruntime-node@1.22.0
+      - run: node tools/desktop/pack.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Korean-Docent
+          path: build/docent/
+          retention-days: 14

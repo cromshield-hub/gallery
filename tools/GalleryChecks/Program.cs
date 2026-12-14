@@ -28,3 +28,16 @@ foreach (var art in plan.works)
     Require(File.Exists("public/"+art.image),"Missing artwork "+art.id);
 }
 Console.WriteLine($"Gallery.Logic passed for {plan.works.Length} installations.");
+
+var narration = new Narration();
+var sample = new Work { guide = new[] { "A", "B" }, story = new[] { "C" }, answer = new[] { "D" } };
+narration.Start(sample,"guide");
+narration.Pause();
+Require(!narration.Advance() && narration.Caption=="A","Pause");
+narration.Pause();
+Require(narration.Advance() && narration.Caption=="B","Resume");
+Require(!narration.Advance() && !narration.Playing && narration.Caption=="B","End");
+narration.Start(sample,"answer");
+Require(narration.Caption=="D","Question");
+narration.Stop();
+Require(!narration.Playing && narration.Caption=="","Exit");

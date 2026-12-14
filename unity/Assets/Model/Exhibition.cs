@@ -28,6 +28,10 @@ namespace Gallery.Model
     [Serializable] public sealed class Work
     {
         public string id, title, image;
+        public bool original;
+        public float[] imageRect;
+        public string credit, size, rights, source, question;
+        public string[] guide, story, answer;
         public float x, z, facing, w, h, outerW, outerH, center, mat;
     }
 

@@ -1,0 +1,65 @@
+# 강 위의 미술관 Windows판
+
+## 바로 관람하기
+
+Windows에서 Win + R을 누르고 아래 경로를 연다. 빌드에 성공하면 이 바로가기가 새 버전을 가리킨다.
+
+```text
+%LOCALAPPDATA%\RiverGallery\RiverGallery.lnk
+```
+
+이 바로가기를 바탕 화면에 복사해도 된다. 실행 파일만 옮기면 데이터와 Unity 런타임이 누락된다. Windows판은 브라우저와 웹 서버 없이 실행된다. 작품 정보 링크만 기본 브라우저로 열린다.
+
+| 조작 | 기능 |
+| --- | --- |
+| W A S D, Shift | 걷기, 빠른 걸음 |
+| 마우스 드래그, 휠 | 시점 회전, 확대 |
+| 작품 또는 라벨 클릭, 방향키 좌우 | 감상 거리로 이동, 이전·다음 작품 |
+| Tab, Home | 작품 목록, 입구 |
+| 스페이스 | 짧은 해설 시작, 일시정지, 이어듣기 |
+| F1, F2, F3 | 화면 안내 숨기기, 품질 전환, FPS 표시 |
+| Esc | 감상 종료 또는 종료 메뉴 열기 |
+
+전시 편집은 [웹 편집실](https://cromshield-hub.github.io/gallery/?edit)을 사용한다. 웹 편집실의 브라우저 저장본은 Windows 설치에 자동 동기화되지 않는다.
+
+## 설치와 새 빌드
+
+Windows x64에 Unity Hub의 Unity 6 에디터, Windows Mono 플레이어와 Web Build Support가 설치된 환경을 사용한다. 빌드 도구는 Web Build Support에 포함된 Node.js와 npm을 이용한다. 에디터나 허브를 설치하는 동작은 없다. 저장소의 6000.3.8f1을 유지하고 Windows에서 빌드할 사본에만 선택된 에디터 버전을 기록한다.
+
+1. 소스를 내려받아 압축을 풀고 Windows 명령 프롬프트에서 `Build-Windows.cmd --neural`을 실행한다. 최초에는 도록, 이미지 디코더, 한국어 음성 모델과 ONNX 런타임을 받는다. 기본 명령 `Build-Windows.cmd`는 신경망 모델이 없을 때 설치된 한국어 SAPI 음성을 사용한다. 두 음성이 모두 없으면 자막을 제공한다.
+2. 실행기는 네트워크 경로에서도 로컬 드라이브로 전환한 뒤 입력 파일을 `%LOCALAPPDATA%\RiverGallery\native-*`에 복사한다. 빌드 로그는 이곳의 `Windows.log`이고 첫 실행 로그는 `Player.log`이다.
+3. Unity가 Win64 Mono 릴리스 플레이어를 빌드한 뒤 설치 도면과 라벨, 해설을 `Windows\Exhibition`에 기록한다. 첫 실행 시 `-galleryCheck`를 사용해 입구, 3초간의 이동, 여섯 작품의 시야와 선택을 검사한다. 입구와 각 작품의 PNG가 `Windows`에 남는다. 일반 실행은 자동 검사를 생략한다.
+4. 도록 또는 전시 순서를 바꾸려면 기존 전시 JSON과 `tools/desktop/docent.json`의 ID를 맞춘다. `tools/desktop/catalogue.mjs`는 배치와 도슨트 자료를 결합한다. 현재 전시를 바꿀 때 모델과 배치 로직은 유지할 수 있다. 파일을 교체한 뒤 실행기를 다시 사용한다.
+
+## 한국어 음성 교체
+
+`Update-Voice.cmd`는 Supertonic 3의 F1 프리셋, `Update-Voice.cmd M1`은 M1 프리셋으로 직전에 설치한 전시의 해설을 교체한다. 이때 Unity 빌드는 생략된다. 재생 중인 음성은 트랙을 다시 선택하면 변경된다. 음성은 특정 해설가를 모사하지 않는다.
+
+[Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3/tree/main/onnx)의 약 398MB 모델은 최초 한 번 받는다. [모델 라이선스](https://huggingface.co/supertone-oss-archive/supertonic-3/blob/main/LICENSE)와 파일을 로컬의 RiverGallery 하위 Supertonic3 폴더에 보관한다. [공식 Node.js 예제](https://github.com/supertone-oss-archive/supertonic/tree/1e9799e964ea4c0dad7cde993b65c3c813a7b373/nodejs)의 도우미 파일은 커밋과 SHA-256을 고정했다. 합성은 로컬 CPU에서 수행하고 원고는 전송하지 않는다. 자막의 연도를 한국어 발음으로 변환하고 문장별로 합성한다. 22,050 Hz 모노 PCM으로 변환하고 음량과 양 끝의 파형을 다듬는다. 모든 문장의 합성을 마친 뒤 적용한다. 실패하면 동일 명령으로 생성된 문장을 재사용한다. 최종 음성 정보는 전시 폴더의 `Voice.txt`에 남는다.
+
+## 원작과 개인 감상용 자료
+
+[샤갈의 연보](https://www.marcchagall.com/en/biography)와 다음 도록을 참고해 한국어 대본을 별도로 썼다. 작품의 감정과 의미에 관한 질문은 감상 제안이다. 작품 정보의 순서는 가로 × 세로이며 1 Unity 단위는 1m다.
+
+| 작품 | 크기 | 자료 |
+| --- | --- | --- |
+| 바이올린 연주자 | 158 × 188 cm | [샤갈 공식 도록](https://www.marcchagall.com/en/discovery/materials/pigment/fiddler-1913) · [작품 사진](https://www.washingtonpost.com/entertainment/theater_dance/marc-chagall-the-french-painter-who-inspired-the-title-fiddler-on-the-roof/2014/10/23/0230b382-5480-11e4-ba4b-f6333e2c0453_story.html) |
+| 에펠탑의 신랑 신부 | 136.5 × 150 cm | [Centre Pompidou](https://www.centrepompidou.fr/fr/ressources/oeuvre/ckXbAp) · MNAM-CCI, Hélène Mauri, Dist. GrandPalaisRmn |
+| 볼라르 서커스, 백마와 광대 | 48.2 × 63 cm | [샤갈 공식 도록](https://www.marcchagall.com/fr/decouverte/themes/cirque/cirque-vollard-le-clown-au-cheval-blanc-1927) |
+| 포도주 잔을 든 이중 초상화 | 137 × 235 cm | [Centre Pompidou](https://www.centrepompidou.fr/fr/ressources/oeuvre/3dyrFo3) · Bertrand Prévost, MNAM-CCI |
+| 손가락이 일곱 개인 자화상 | 117 × 135.5 cm | [샤갈 공식 도록](https://www.marcchagall.com/fr/decouverte/themes/autoportrait/autoportrait-aux-sept-doigts-1913) |
+| 푸른 서커스 | 175.8 × 232.5 cm | [샤갈 공식 도록](https://www.marcchagall.com/en/discovery/themes/circus/blue-circus-1952) · [Centre Pompidou](https://www.centrepompidou.fr/en/ressources/oeuvre/cXbzog9) |
+
+작품 © Marc Chagall / ADAGP, Paris. 원작 도판과 출처는 개인 PC의 `%LOCALAPPDATA%\RiverGallery\Chagall`에만 저장한다. 개인 감상 범위와 공개 이용은 구분한다. [저작권법 제30조](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033063043)와 [샤갈 유산 관리처의 복제 및 공개 이용 안내](https://www.marcchagall.com/en/rights-and-reproductions)를 참조한다. 공개 전시와 재배포에 필요한 권리는 확인되지 않았다. 작품 파일과 원작이 보이는 캡처는 GitHub와 Pages에 포함하지 않는다. 공개 WebGL판의 AI 습작은 기존 명칭과 설명을 유지한다.
+
+이미지를 받지 못하면 해당 작품의 습작과 그 습작에 맞는 설명을 함께 사용한다. 소장처가 이미지 파일이나 주소를 바꾸면 `tools/desktop/sources.json`과 원본을 대조한다. 자동 검사는 크기와 비율을 확인하며 작품의 진위를 판정하지 않는다. 바이올린 연주자 사진의 촬영용 색상표는 해당 파일 해시가 일치할 때만 화면에서 제외한다. 퐁피두센터에서 가져온 두 도판은 세로 800픽셀로 확대 선명도에 한계가 있다.
+
+## 렌더링과 측정
+
+고화질은 4배 MSAA, 바닥 반사용 보조 카메라, 표면 거칠기에 따른 밉맵과 1회 계산한 바닥 접촉 그림자를 이용한다. 반사 화면은 긴 쪽 가로 1024픽셀까지이며 시점이 바뀌지 않으면 다시 그리지 않는다. 성능 모드는 반사 카메라를 생략하고 2배 MSAA를 사용한다. 조명과 석재·목재·금속의 표현은 전시 전용 셰이더에서 계산한다. 벽에 비치는 빛과 액자 그림자는 위치와 치수에 맞춰 계산한 근사치다. 공간은 실측 복원이 아니며 기존 전시 도면의 추정치가 유지된다.
+
+2026년 12월 14일 Windows의 Unity 6000.7.0f1, Direct3D 12, RTX 4070 SUPER에서 2560 × 1440 고화질로 여섯 작품을 선택했다. 첫 메뉴 포함 빌드의 3초 이동 구간이 평균 120.2 FPS였다. 120 FPS를 목표로 제한했으며 장시간 측정이나 WebGL과의 동일 조건 비교는 수행하지 않았다.
+
+## 합성 완료된 음성 팩
+
+[Render Korean docent](https://github.com/cromshield-hub/gallery/actions/workflows/docent.yml)는 저장소의 한국어 대본으로 F1과 M1 두 음색을 합성한다. 사용자의 로컬 설치에는 접근하지 않는다. Actions 실행 결과의 Korean-Docent 압축 파일은 14일간 보관한다. 압축을 풀고 Preview-F1.wav와 Preview-M1.wav를 들어 본 뒤 같은 이름의 Apply-F1.cmd 또는 Apply-M1.cmd를 실행한다. 원작 6점이 모두 있고 자막이 일치하는 경우만 설치된다. 모델과 런타임을 다운로드할 필요가 없다.

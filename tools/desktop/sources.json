@@ -1,0 +1,32 @@
+{
+  "violin": {
+    "page": "https://www.marcchagall.com/en/discovery/materials/pigment/fiddler-1913",
+    "match": "violoniste-ou-le-musicien",
+    "printHash": "85d0c52594a4b5b7fd1f4f6c278f38b0856cff924a04683edfd97ebd805b795c",
+    "imageRect": [0.029,0.054,0.942,0.915],
+    "url": "https://www.washingtonpost.com/wp-apps/imrs.php?impolicy=high_res&src=https%3A%2F%2Farc-anglerfish-washpost-prod-washpost.s3.amazonaws.com%2Fpublic%2FYJX2BUSZIMI6JATE33WZRGXJUI&w=1440"
+  },
+  "night": {
+    "page": "https://www.centrepompidou.fr/fr/ressources/oeuvre/ckXbAp",
+    "url": "https://www.centrepompidou.fr/media/picture/d9/3e/d93ed8e86cdc630ab84b75928b50480e/thumb_large.jpg"
+  },
+  "leap": {
+    "page": "https://www.marcchagall.com/fr/decouverte/themes/cirque/cirque-vollard-le-clown-au-cheval-blanc-1927",
+    "match": "le-clown-au-cheval-blanc",
+    "url": "https://www.marcchagall.com/sites/default/files/styles/fullscreen_m_webp/public/media/marc-chagall-cirque-vollard-le-clown-au-cheval-blanc-1937-oeuvre-sur-papier_0.jpg.webp?itok=M7mKwbK9"
+  },
+  "cello": {
+    "page": "https://www.centrepompidou.fr/fr/ressources/oeuvre/3dyrFo3",
+    "url": "https://www.centrepompidou.fr/media/picture/75/b9/75b9b1bdd282f88958a402bf4c94a30c/thumb_large.jpg"
+  },
+  "window": {
+    "page": "https://www.marcchagall.com/fr/decouverte/themes/autoportrait/autoportrait-aux-sept-doigts-1913",
+    "match": "autoportrait-aux-sept-doigts",
+    "url": "https://www.marcchagall.com/sites/default/files/styles/fullscreen_m_webp/public/media/marc-chagall-autoportrait-aux-sept-doigts-1913-oeuvre-sur-toile_0.jpg.webp?itok=N_16Z8ZA"
+  },
+  "dove": {
+    "page": "https://www.marcchagall.com/en/discovery/themes/circus/blue-circus-1952",
+    "match": "le-cirque-bleu",
+    "url": "https://www.marcchagall.com/sites/default/files/styles/fullscreen_m_webp/public/media/marc-chagall-le-cirque-bleu-1952-oeuvre-sur-toile.jpg.webp?itok=9oUdVobS"
+  }
+}

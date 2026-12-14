@@ -6,10 +6,15 @@ using UnityEngine;
 namespace Gallery.Presentation
 {
     // The plan faces -Z at the entrance. Mirror Z once when constructing the Unity scene.
-    internal sealed class HallView
+    internal sealed partial class HallView
     {
         readonly Transform root;
-        readonly Shader shader = Resources.Load<Shader>("Gallery");
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        static readonly bool Desktop = true;
+#else
+        static readonly bool Desktop = false;
+#endif
+        readonly Shader shader = Resources.Load<Shader>(Desktop ? "Interior" : "Gallery");
         readonly Dictionary<string, Material> finishes = new Dictionary<string, Material>();
         readonly Dictionary<string, Transform> images = new Dictionary<string, Transform>();
         readonly Dictionary<Collider, int> picks = new Dictionary<Collider, int>();
@@ -25,7 +30,8 @@ namespace Gallery.Presentation
             floor.localRotation = Quaternion.Euler(90, 0, 0);
             finishes["Floor"].SetFloat("_FloorDepth",d);
             picks.Add(floor.GetComponent<Collider>(), -1);
-            Ceiling(w,d);
+            if (Desktop) Furnish(w,d,floor);
+            else Ceiling(w,d);
             foreach (int side in new[] {-1,1})
             {
                 Box(.12f,7,d,side*(w/2+.06f),3.5f,0,"#c5c1b9");
@@ -47,6 +53,7 @@ namespace Gallery.Presentation
             ColorUtility.TryParseHtmlString(hex, out Color color);
             var material = new Material(shader) { color = color };
             material.SetFloat("_Shade",solid ? 1 : 0);
+            if (Desktop) SetFinish(material,key);
             finishes.Add(key,material);
             return material;
         }
@@ -147,6 +154,15 @@ namespace Gallery.Presentation
         void Bench(Fixture b)
         {
             float span = Mathf.PI*.2f;
+            if (Desktop)
+            {
+                Arc("Shadow gap",b.x,b.z+2.65f,3.2f,.34f,.015f,.135f,-span+.042f,span-.042f,1,"#332820");
+                for(int i=0;i<6;i++)
+                    Arc("Walnut",b.x,b.z+2.65f,3.2f,.51f,.15f+i*.041f,.038f,-span,span,1,"#926445");
+                Arc("Bronze",b.x,b.z+2.65f,3.2f,.55f,.392f,.009f,-span,span,1,"#b59968");
+                Arc("Oak seat",b.x,b.z+2.65f,3.2f,.64f,.401f,.057f,-span,span,1,"#c19568");
+                return;
+            }
             Arc("Plinth",b.x,b.z+2.65f,3.2f,.48f,.02f,.38f,-span,span,1,"#745f48");
             Arc("Seat",b.x,b.z+2.65f,3.2f,.65f,.4f,.07f,-span,span,1,"#c7b599");
         }
@@ -156,7 +172,12 @@ namespace Gallery.Presentation
             foreach (int side in new[] {-1,1})
             {
                 float z = bay.z - (side>0 ? bay.offset : 0);
-                Box(6.8f,4.3f,.36f,side*5.2f,2.15f,z,"#afa69a");
+                Box(6.8f,4.3f,.36f,side*5.2f,2.15f,z,Desktop ? bay.paint : "#afa69a");
+                if (Desktop)
+                {
+                    Box(6.79f,.055f,.382f,side*5.2f,.0275f,z,"#514436");
+                    Box(6.79f,.012f,.386f,side*5.2f,.062f,z,"#b59968");
+                }
                 foreach (int face in new[] {-1,1})
                 {
                     var wall = Panel("Wall"+bay.number,6.8f,4.3f,side*5.2f,2.15f,z+face*.19f,face>0?0:180,bay.paint);
@@ -184,11 +205,15 @@ namespace Gallery.Presentation
                 Box(layer.Width,layer.Height,layer.Depth,art.x,art.center,z+face*layer.Offset,layer.Finish);
             float track = Mathf.Round(art.x/4.3f)*4.3f;
             float lampZ = art.z+face*2.9f;
-            Box(.065f,.23f,.065f,track,6.8f,lampZ,"#38373a");
-            var lamp = Box(.16f,.16f,.32f,track,6.67f,lampZ,"#252529");
-            lamp.LookAt(new Vector3(art.x,art.center,-art.z));
-            var lens = Box(.13f,.13f,.012f,0,0,0,"#fff5d6");
-            lens.SetPositionAndRotation(lamp.position+lamp.forward*.165f,lamp.rotation);
+            if (Desktop) Spot(track,lampZ,art);
+            else
+            {
+                Box(.065f,.23f,.065f,track,6.8f,lampZ,"#38373a");
+                var lamp = Box(.16f,.16f,.32f,track,6.67f,lampZ,"#252529");
+                lamp.LookAt(new Vector3(art.x,art.center,-art.z));
+                var lens = Box(.13f,.13f,.012f,0,0,0,"#fff5d6");
+                lens.SetPositionAndRotation(lamp.position+lamp.forward*.165f,lamp.rotation);
+            }
             string key = "Art"+index;
             var canvas = Panel(key,art.w,art.h,art.x,art.center,z+face*.098f,angle,"#eee8df");
             images.Add(key,canvas);
