@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {packageUnity} from '../tools/package-unity.js'
-import {mkdirSync,mkdtempSync,readdirSync,rmSync,writeFileSync} from 'node:fs'
+import {mkdirSync,mkdtempSync,readdirSync,rmSync,writeFileSync,truncateSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 
@@ -16,6 +16,9 @@ test('Unity 배포는 허용한 파일만 복사하고 변조, 누락, 잘못된
   assert.throws(() => run('--stage'),/Invalid Unity/)
   // An empty WebAssembly module tests the packager only.
   writeFileSync(join(build,'Unity.wasm'),Buffer.from('0061736d01000000','hex'))
+  truncateSync(join(build,'Unity.data'),100*1024*1024+1)
+  assert.throws(() => run('--stage'),/100 MiB/)
+  writeFileSync(join(build,'Unity.data'),'test')
   run('--stage')
   run('--published')
   assert.deepEqual(readdirSync(join(cwd,'dist/Unity/Build')).sort(),files)

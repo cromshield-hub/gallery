@@ -21,6 +21,9 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
+      - name: Check Windows build script and pinned Editor version
+        shell: pwsh
+        run: ./tools/verify-windows.ps1 -CheckOnly
       - run: npm ci
       - run: npm test
       - run: npm run prepare:unity && git diff --exit-code unity/Exhibition.json
@@ -37,11 +40,7 @@ jobs:
           else
             npm run build
           fi
-          npx vite preview --host 127.0.0.1 --port 4173 --strictPort &
-          server=$!
-          trap 'kill "$server"' EXIT
-          curl --fail --retry 10 --retry-connrefused http://127.0.0.1:4173/ -o /dev/null
-          npm run test:browser -- "$engine"
+          node tools/verify-local.js "$engine"
       - uses: actions/upload-artifact@v6
         if: always()
         with:

@@ -1,4 +1,4 @@
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync,statSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -12,7 +12,11 @@ export function packageUnity(root,mode) {
   const hashes = {}
   const expected = published && JSON.parse(readFileSync(join(source,'sha256.json'),'utf8'))
   for (const file of files) {
-    const data = readFileSync(join(source,file))
+    const path = join(source,file)
+    if ((stage || published) && statSync(path).size > 100*1024*1024) {
+      throw new Error('GitHub file limit exceeded (100 MiB): '+file)
+    }
+    const data = readFileSync(path)
     if (!data.length || (file.endsWith('.wasm') && !WebAssembly.validate(data))) {
       throw new Error('Invalid Unity player file: '+file)
     }
