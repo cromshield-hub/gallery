@@ -1,0 +1,2 @@
+# Player files must match the exact bytes in sha256.json on Windows too.
+release/Unity/Unity.* binary
