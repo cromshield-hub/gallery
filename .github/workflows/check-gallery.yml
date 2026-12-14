@@ -1,0 +1,50 @@
+name: Check gallery
+on:
+  push:
+    branches: ['unity/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: npm ci
+      - run: npm test
+      - run: npm run prepare:unity && git diff --exit-code unity/Exhibition.json
+      - run: dotnet run --project tools/GalleryChecks
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - name: Check browser preview or staged Unity player
+        run: |
+          engine=preview
+          if [ -d release/Unity ]; then
+            engine=unity
+            npm run build:release
+          else
+            npm run build
+          fi
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --fail --retry 10 --retry-connrefused http://127.0.0.1:4173/ -o /dev/null
+          npm run test:browser -- "$engine"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gallery-screenshots
+          path: build/screenshots/
+          retention-days: 7
