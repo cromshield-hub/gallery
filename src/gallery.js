@@ -24,6 +24,9 @@ export function planTour(exhibition, spaces, collection) {
     if (!art?.image || !art.title || !art.guide?.length || art.story?.length === 0 || !art.answer?.length || !art.question) {
       throw new Error('작품과 해설을 확인하세요 — ' + work)
     }
+    if (![art.widthCm, art.heightCm].every(n => Number.isFinite(n) && n >= 1 && n <= 300)) {
+      throw new Error(art.title + '의 가로와 세로를 1~300 cm 사이로 입력하세요.')
+    }
     return { room: location, wall, art }
   })
 }

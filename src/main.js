@@ -5,7 +5,6 @@ import { createViewer } from './viewer.js'
 const $ = selector => document.querySelector(selector)
 const icons = {
   grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
-  vr:'M5 5H19Q22 5 22 9V16Q22 19 19 19H16L13 16H11L8 19H5Q2 19 2 16V9Q2 5 5 5Z M9 11a1.5 1.5 0 1 0 0 .1M18 11a1.5 1.5 0 1 0 0 .1',
   save:'M5 4Q5 2.5 7 2.5H17Q19 2.5 19 4V21L12 16L5 21Z',
   zoom:'M18 10.5a7.5 7.5 0 1 0-15 0a7.5 7.5 0 1 0 15 0 M16 16l5 5 M7.5 10.5h6 M10.5 7.5v6',
   headphones:'M3 14V12a9 9 0 0 1 18 0v2M3 14q0-2 2-2h2v9H5q-2 0-2-2z M21 14q0-2-2-2h-2v9h2q2 0 2-2z',
@@ -51,9 +50,12 @@ async function picture(art) {
   return [art.id,canvas]
 }
 
-function copy(canvas) {
+function copy(canvas,limit = Infinity) {
   const clone = canvas.cloneNode()
-  clone.getContext('2d').drawImage(canvas,0,0)
+  const ratio = Math.min(1,limit/Math.max(canvas.width,canvas.height))
+  clone.width = Math.max(1,Math.round(canvas.width*ratio))
+  clone.height = Math.max(1,Math.round(canvas.height*ratio))
+  clone.getContext('2d').drawImage(canvas,0,0,clone.width,clone.height)
   return clone
 }
 
@@ -65,20 +67,31 @@ function bindUI(visit, pictures, exhibition) {
   $('h2').textContent = exhibition.title
   $('#title').textContent = exhibition.title
   $('#description').textContent = exhibition.description
+  const compare = $('#scale')
+  const total = visit.tour.reduce((sum,{art})=>sum+art.widthCm,0)
+  const height = Math.max(...visit.tour.map(({art})=>art.heightCm))
+  const unit = Math.min(85/total,27/height)
   const items = visit.tour.map(({room, art},index) => {
     const item = document.createElement('button')
     const label = document.createElement('span')
     const meta = document.createElement('small')
     label.append(meta,art.title)
-    item.append(copy(pictures.get(art.id)),label)
+    item.append(copy(pictures.get(art.id),256),label)
     item.onclick = () => {
       catalog.close()
       visit.select(index)
     }
+    const scaled = document.createElement('button')
+    scaled.setAttribute('aria-label',art.title+' 앞으로 이동')
+    scaled.style.width = art.widthCm*unit+'%'
+    scaled.style.aspectRatio = art.widthCm+'/'+art.heightCm
+    scaled.append(copy(pictures.get(art.id),256))
+    scaled.onclick = item.onclick
+    compare.append(scaled)
     $('#items').append(item)
     return () => {
       const saved = visit.saved.has(art.id) ? ' · 저장됨' : ''
-      meta.textContent = number(index+1) + '  /  ' + room.name + saved
+      meta.textContent = number(index+1) + '  /  ' + room.name + ' · ' + art.widthCm+' × '+art.heightCm+' cm' + saved
       item.setAttribute('aria-current',index === visit.index)
     }
   })
@@ -133,7 +146,11 @@ function bindUI(visit, pictures, exhibition) {
     $('#short').setAttribute('aria-pressed',visit.version==='guide')
     $('#long').setAttribute('aria-pressed',visit.version==='story')
     $('h1').textContent = art.title
-    $('#meta').textContent = room.name + '  ·  ' + art.credit
+    $('#meta').textContent = art.credit + '  ·  ' + art.widthCm + ' × ' + art.heightCm + ' cm'
+    const source = $('#dimensions')
+    source.textContent = art.reference ? '크기 참고  〈' + art.reference + '〉 ' + art.date + ' ↗' : ''
+    source.hidden = !art.reference || !art.sizeSource?.startsWith('https://')
+    if (!source.hidden) source.href = art.sizeSource
     $('#save').setAttribute('aria-pressed', visit.saved.has(art.id))
     $('#count').textContent = number(visit.index+1) + ' / ' + number(visit.tour.length)
     $('#docent').hidden = visit.state === 'idle'
@@ -173,11 +190,9 @@ async function start() {
     $('.brand').replaceChildren(link)
   }
   $('#gallery').hidden = false
-  $('#status').hidden = true
   const stage = $('#stage')
-  let enter
   try {
-    enter = createViewer(stage,visit,pictures,rooms,exhibition.title,() => $('#zoom').click())
+    await createViewer(stage,visit,pictures,rooms,exhibition.title,() => $('#zoom').click())
   } catch (error) {
     console.warn('평면 감상 모드',error)
     $('#walk').hidden = true
@@ -192,17 +207,7 @@ async function start() {
     visit.addEventListener('change', flat)
     flat()
   }
-  $('#vr').onclick = async () => {
-    let message = 'VR 입장은 WebXR을 지원하는 헤드셋 브라우저의 보안 연결에서 이용할 수 있습니다. 현재 화면에서는 드래그로 전시실을 둘러보세요.'
-    try {
-      if (await enter?.()) return
-    } catch {
-      message = 'VR 세션을 열 수 없습니다. 헤드셋 연결과 브라우저의 VR 권한을 확인해 주세요.'
-    }
-    if (!enter) message = '현재는 평면 감상 모드입니다. 3D 전시실은 WebGL 2를 지원하는 브라우저에서 열어 주세요.'
-    $('#message p').textContent = message
-    $('#message').showModal()
-  }
+  $('#status').hidden = true
   window.addEventListener('pagehide', () => visit.closeGuide())
 }
 start().catch(error => {

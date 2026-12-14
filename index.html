@@ -16,7 +16,6 @@
       </div>
       <div class="tools">
         <button id="list" data-icon="grid">작품 목록</button>
-        <button id="vr" data-icon="vr">VR 입장</button>
       </div>
     </header>
     <button id="center" hidden data-icon="target">입구로</button>
@@ -61,15 +60,16 @@
     <div class="row"><strong>작품 목록</strong><button aria-label="목록 닫기" data-icon="close"></button></div>
     <h2></h2>
     <p id="description"></p>
+    <figure><div id="scale"></div><figcaption>실물 크기 비교 · 액자 제외 · 가로 × 세로</figcaption></figure>
     <div id="items"></div>
     <p>홀에서는 화면의 조이스틱이나 키보드 W A S D로 걷습니다. 목록에서 작품을 고르면 바로 앞으로 이동합니다. 저장한 작품은 이번 관람 동안 표시됩니다.</p>
   </dialog>
   <dialog id="detail">
     <button aria-label="확대 닫기" data-icon="close"></button>
     <div id="scroll"></div>
+    <a id="dimensions" target="_blank" rel="noopener noreferrer"></a>
     <button id="magnify" data-icon="zoom">두 배로 보기</button>
   </dialog>
-  <dialog id="message"><div class="row"><strong>VR 입장</strong><button data-icon="close" aria-label="안내 닫기"></button></div><p></p></dialog>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

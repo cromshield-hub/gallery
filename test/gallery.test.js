@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { planTour, Visit } from '../src/gallery.js'
 import { layoutHall, move, nearby, walkable, walkingRoute } from '../src/hall.js'
+import { viewpoint } from '../src/display.js'
+import { scenePlan } from '../src/scene.js'
 import { KoreanVoice } from '../src/voice.js'
 
 const read = path => JSON.parse(readFileSync('public/' + path))
@@ -99,4 +101,33 @@ test('긴 해설에서 질문을 들은 후 같은 문장으로 돌아가고, �
   assert.equal(visit.caption,visit.stop.art.story[0])
   visit.choose('guide')
   assert.equal(visit.caption,visit.stop.art.guide[0])
+})
+
+test('실측 크기는 액자를 제외하며 크기별 감상 지점은 입구에서 접근할 수 있다', () => {
+  const tour = planTour(exhibition,rooms,works)
+  const hall = layoutHall(rooms,tour)
+  const plan = scenePlan(hall,tour,exhibition.title)
+  for (const [i,work] of plan.works.entries()) {
+    const {art} = tour[i]
+    assert.equal(work.w,art.widthCm/100)
+    assert.equal(work.h,art.heightCm/100)
+    assert.ok(work.center-work.outerH/2 >= .39999)
+    assert.ok(work.outerW>work.w)
+    assert.ok(art.sizeSource.startsWith('https://'))
+    const png = readFileSync('public/'+art.image)
+    const ratio = png.readUInt32BE(16)/png.readUInt32BE(20)
+    assert.ok(Math.abs(ratio*work.h/work.w-1)<.01)
+    for (const [aspect,fov] of [[1.57,61],[.46,86]]) {
+      const point = viewpoint(hall,i,aspect,fov)
+      assert.ok(walkingRoute(hall,{x:-1.5,z:hall.depth/2-1.1},point).length)
+      assert.equal(nearby(hall,point,{x:0,z:-1}),i)
+    }
+  }
+})
+
+test('크기가 없거나 유효 범위를 벗어난 초안은 거부한다', () => {
+  for (const widthCm of [0, -1, undefined, NaN, 301]) {
+    const bad = [{...works[0],widthCm},...works.slice(1)]
+    assert.throws(()=>planTour(exhibition,rooms,bad),/가로와 세로/)
+  }
 })

@@ -1,3 +1,4 @@
+import { labelCanvas, shade, wallLight, floorMap, lettering, surface as makeSurface} from './surfaces.js'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -8,13 +9,7 @@ function texture(canvas) {
   return map
 }
 
-function surface(width, height, draw) {
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  draw(canvas.getContext('2d'), width, height)
-  return texture(canvas)
-}
+const surface = (...args) => texture(makeSurface(...args))
 
 function panel(parent, width, height, x, y, z, material) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial(material))
@@ -28,66 +23,6 @@ function box(parent, width, height, depth, x, y, z, color) {
   mesh.position.set(x, y, z)
   parent.add(mesh)
   return mesh
-}
-
-function shade(ctx, gradient, stops, width, height) {
-  for (const [position, color] of stops) gradient.addColorStop(position, color)
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, 0, width, height)
-}
-
-
-function wallLight(color) {
-  return surface(1024,640,(ctx,w,h) => {
-    ctx.fillStyle = color
-    ctx.fillRect(0,0,w,h)
-    shade(ctx,ctx.createLinearGradient(0,0,0,h),
-      [[0,'#211d2055'],[.42,'#382d271c'],[.94,'#3b312732'],[1,'#2f29266e']],w,h)
-    shade(ctx,ctx.createRadialGradient(w/2,h*.56,15,w/2,h*.56,w*.55),
-      [[0,'#fffcebba'],[.5,'#fffaee69'],[1,'#fff9f000']],w,h)
-    for(let i=0;i<42000;i++){
-      ctx.fillStyle = i%2 ? '#ffffff19' : '#2b252312'
-      ctx.fillRect(Math.random()*w,Math.random()*h,1,1)
-    }
-  })
-}
-
-function floorMap(hall) {
-  return surface(1024,2048,(ctx,w,h) => {
-    ctx.fillStyle = '#363337'
-    ctx.fillRect(0,0,w,h)
-    for(let i=0;i<100000;i++){
-      ctx.fillStyle = i%2 ? '#ffffff0b' : '#00000015'
-      ctx.fillRect(Math.random()*w,Math.random()*h,1,2)
-    }
-    ctx.translate(w/2,h/2)
-    ctx.scale(w/hall.width,h/hall.depth)
-    function pool(x,z,rx,rz,color) {
-      ctx.save()
-      ctx.translate(x,z)
-      ctx.scale(rx,rz)
-      const light = ctx.createRadialGradient(0,0,0,0,0,1)
-      light.addColorStop(0,color)
-      light.addColorStop(1,color.slice(0,7)+'00')
-      ctx.fillStyle = light
-      ctx.fillRect(-1,-1,2,2)
-      ctx.restore()
-    }
-    for (const {z,offset} of hall.bays) {
-      for(const side of [-1,1]){
-        const wallZ = side>0 ? z-offset : z
-        pool(side*5,wallZ+.6,6,6,'#ffefd467')
-        pool(side*4.3,wallZ+1.3,1.9,5,'#ffeccd36')
-        pool(side*12,z-4,3,10,'#fff6e534')
-        pool(side*4,wallZ-1,5,6,'#ffefd42b')
-      }
-    }
-    for (const b of hall.blocks) {
-      pool(b.x,b.z,b.w*.9+.32,b.d*1.2+.32,'#0000009b')
-      ctx.fillStyle = '#14131460'
-      ctx.fillRect(b.x-b.w/2-.03,b.z-b.d/2-.04,b.w+.06,b.d+.08)
-    }
-  })
 }
 
 function ceiling(hall, group) {
@@ -133,14 +68,7 @@ function ceiling(hall, group) {
 }
 
 function sign(group, text, detail, x, y, z, width, angle=0) {
-  const map = surface(1024,400,ctx => {
-    ctx.fillStyle = '#302c2b'
-    ctx.textAlign = 'center'
-    ctx.font = '500 136px serif'
-    ctx.fillText(text,512,186,1000)
-    ctx.font = '54px sans-serif'
-    ctx.fillText(detail,512,317,1000)
-  })
+  const map = texture(lettering(text,detail))
   panel(group,width,width*400/1024,x,y,z,{map,transparent:true}).rotation.y=angle
 }
 
@@ -160,35 +88,23 @@ function arch(group, x, z) {
   group.add(top)
 }
 
-function hang(wall, stop, canvas) {
-  const ratio = canvas.width / canvas.height
-  const h = Math.min(2.06, 2.6 / ratio)
-  const w = h * ratio
-  const center = 1.68
+function hang(wall, stop, canvas, display) {
+  const {w,h,center,outerW,outerH} = display
   const shadow = surface(600, 600, (ctx) => {
     ctx.shadowColor = '#160e09'
     ctx.shadowBlur = 28
     ctx.fillRect(55, 55, 490, 490)
   })
-  panel(wall, (w+.1)*1.22, (h+.1)*1.22, .034, center-.05, .002, {map:shadow, transparent:true, opacity:.6})
-  box(wall, w+.122, h+.122, .072, 0, center, .04, '#493323')
-  box(wall, w+.107, h+.107, .018, 0, center, .083, '#c59e61')
-  box(wall, w+.08, h+.08, .012, 0, center, .095, '#77502c')
-  box(wall, w+.05, h+.05, .012, 0, center, .104, '#edce90')
-  box(wall, w+.022, h+.022, .012, 0, center, .112, '#2f2117')
-  const picture = panel(wall, w, h, 0, center, .12, { map:texture(canvas) })
-  picture.userData.stop = stop
-  const label = surface(512, 252, ctx => {
-    ctx.fillStyle = '#f4eee3'
-    ctx.fillRect(0, 0, 512, 252)
-    ctx.fillStyle = '#372d25'
-    ctx.font = 'bold 36px sans-serif'
-    ctx.fillText(stop.art.title, 35, 79, 440)
-    ctx.font = '26px sans-serif'
-    ctx.fillText(stop.art.credit, 35, 129, 440)
-    ctx.fillText(stop.room.name, 35, 210, 440)
-  })
-  panel(wall, .34, .167, w/2+.33, 1.27, .012, {map:label})
+  panel(wall, outerW*1.22, outerH*1.22, .024, center-.035, .002, {map:shadow, transparent:true, opacity:.6})
+  box(wall,outerW,outerH,.056,0,center,.032,'#402e23')
+  box(wall,outerW-.018,outerH-.018,.01,0,center,.064,'#b59968')
+  box(wall,outerW-.03,outerH-.03,.012,0,center,.074,'#614b37')
+  box(wall,outerW-.072,outerH-.072,.008,0,center,.085,'#ddb87a')
+  box(wall,outerW-.094,outerH-.094,.006,0,center,.091,'#f3eee3')
+  panel(wall,w,h,0,center,.096,{color:'#ebe4d8'})
+  const ratio = canvas.width/canvas.height
+  const picture = panel(wall,Math.min(w,h*ratio),Math.min(h,w/ratio),0,center,.098,{map:texture(canvas)})
+  panel(wall,.39,.195,outerW/2+.36,1.3,.012,{map:texture(labelCanvas(stop.art))})
   return picture
 }
 
@@ -222,10 +138,10 @@ function batchFixtures(group) {
 export function buildHall(hall, tour, pictures, title) {
   const group = new THREE.Group()
   const {width,depth} = hall
-  const floor = panel(group,width,depth,0,0,0,{map:floorMap(hall)})
+  const floor = panel(group,width,depth,0,0,0,{map:texture(floorMap(hall))})
   floor.rotation.x = -Math.PI/2
   ceiling(hall,group)
-  const perimeter = wallLight('#bbb8b4')
+  const perimeter = texture(wallLight('#bbb8b4'))
   for (const side of [-1,1]) {
     panel(group,depth,7,width*side/2,3.5,0,{map:perimeter}).rotation.y = -side*Math.PI/2
     panel(group,width,7,0,3.5,depth*side/2,{map:perimeter}).rotation.y = side===1 ? Math.PI : 0
@@ -240,7 +156,7 @@ export function buildHall(hall, tour, pictures, title) {
     }
   }
   for (const {room,z,number,offset} of hall.bays) {
-    const lit = wallLight(room.paint)
+    const lit = texture(wallLight(room.paint))
     for (const side of [-1,1]) {
       const wallZ = side>0 ? z-offset : z
       box(group,6.8,4.3,.36,side*5.2,2.15,wallZ,'#a9a39b')
@@ -258,14 +174,14 @@ export function buildHall(hall, tour, pictures, title) {
     // Open portal and high lintel preserve a view all the way along the hall.
     if (!offset) box(group,3.6,.64,.36,0,3.98,z,'#bcb5ae')
     sign(group,room.name,String(number).padStart(2,'0'),-6.62,1.88,z+.22,1.4)
-    sign(group,room.name,String(number).padStart(2,'0'),number%2 ? 5.2 : -5.2,1.88,z-.22,2.8,Math.PI)
+    sign(group,room.name,String(number).padStart(2,'0'),number%2 ? 7.1 : -7.1,1.88,z-offset*(number%2)-.22,1.4,Math.PI)
   }
   const artworks = hall.mounts.map((mount,i) => {
     const wall = new THREE.Group()
     wall.position.set(mount.x,0,mount.z-.095*mount.facing)
     if (mount.facing<0) wall.rotation.y=Math.PI
     group.add(wall)
-    return hang(wall,tour[i],pictures.get(tour[i].art.id))
+    return hang(wall,tour[i],pictures.get(tour[i].art.id),mount.display)
   })
   batchFixtures(group)
   return {group,artworks,floor}

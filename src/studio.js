@@ -7,9 +7,11 @@ export function readDraft(original) {
   if (!raw) throw new Error('저장한 초안이 없습니다. 편집실에서 먼저 시사본을 만드세요.')
   const draft = JSON.parse(raw)
   for (const art of draft.collection) {
-    if (!art.story) {
-      const source = original.collection.find(item => item.id === art.id)
-      art.story = source?.story ?? [...art.guide]
+    const source = original.collection.find(item => item.id === art.id)
+    art.story ??= source?.story ?? [...art.guide]
+    if (source && art.widthCm == null) {
+      Object.assign(art, {...source,...art,image:source.image})
+      delete art.panel
     }
   }
   planTour(draft.exhibition, draft.rooms, draft.collection)
@@ -40,6 +42,11 @@ export function showStudio(original, pictures) {
         <label>벽 색상<input type="color" id="paint"></label>
       </div>
       <label>작품명<input id="art"></label>
+      <div class="row">
+        <label>가로 (cm)<input id="widthCm" type="number" step="0.1" min="1" max="300"></label>
+        <label>세로 (cm)<input id="heightCm" type="number" step="0.1" min="1" max="300"></label>
+      </div>
+      <p>액자와 매트를 제외한 크기입니다. 기준 작품과 치수가 달라지면 출처 표시는 생략됩니다.</p>
       <label>짧은 해설 · 한 줄에 한 문장<textarea id="guide" rows="5"></textarea></label>
       <label>긴 이야기 · 한 줄에 한 문장<textarea id="story" rows="10"></textarea></label>
       <label>질문<input id="prompt"></label>
@@ -64,6 +71,7 @@ export function showStudio(original, pictures) {
     input.value = lines ? data[key].join('\n') : data[key]
     input.oninput = () => {
       data[key] = lines ? input.value.split('\n').map(s => s.trim()).filter(Boolean) : input.value
+      if (input.type === 'number') data[key] = input.valueAsNumber
       if (id === 'room' || id === 'art') drawList()
     }
   }
@@ -123,6 +131,8 @@ export function showStudio(original, pictures) {
     bind('room',room,'name')
     bind('paint',room,'paint')
     bind('art',art,'title')
+    bind('widthCm',art,'widthCm')
+    bind('heightCm',art,'heightCm')
     bind('guide',art,'guide',true)
     bind('story',art,'story',true)
     bind('prompt',art,'question')
@@ -140,6 +150,10 @@ export function showStudio(original, pictures) {
         throw new Error('전시명과 방 이름을 입력해 주세요.')
       }
       planTour(draft.exhibition,draft.rooms,draft.collection)
+      for (const art of draft.collection) {
+        const base = original.collection.find(item => item.id === art.id)
+        if (base) art.reference = base.widthCm === art.widthCm && base.heightCm === art.heightCm ? base.reference : ''
+      }
       localStorage.setItem(storageKey, JSON.stringify(draft))
       location.assign('?preview')
     } catch (error) {

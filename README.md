@@ -1,7 +1,9 @@
 # 강 위의 미술관
 
-샤갈의 작품에서 영감을 받은 AI 습작 여섯 점을 한 홀에서 만나는 WebXR 갤러리입니다. 조이스틱이나 W A S D 키로 걷고, 화면을 드래그해 둘러보세요. 그림을 누르면 그 앞까지 걸어갑니다. 작품 앞에서 ‘짧은 해설’이나 ‘긴 이야기’를 고른 뒤 ‘도슨트 듣기’를 누르면 한국어 해설과 자막이 시작됩니다.
+[전시 관람](https://cromshield-hub.github.io/gallery/) · [전시 편집실](https://cromshield-hub.github.io/gallery/?edit) · [기획과 전시 설계](doc/project/gallery.md) · [설치와 운영](doc/project/prototype.md)
 
-[전시 관람](https://cromshield-hub.github.io/gallery/) · [전시 편집실](https://cromshield-hub.github.io/gallery/?edit) · [기획 제안서](doc/project/vr-gallery-proposal.md) · [운영과 확장](doc/project/prototype.md)
+퐁피두센터 한화에서 영감을 받은 가상 전시 홀입니다. 샤갈을 주제로 만든 AI 습작 여섯 점을 샤갈 작품의 기록된 크기에 맞춰 걸었습니다. 목록에서 작품들의 상대적 크기를 비교하고, 조이스틱이나 W A S D로 걷다가 그림 앞에서 한국어 해설을 들을 수 있습니다.
 
-편집실에서 저장한 시사본은 해당 브라우저에 보관됩니다. 공개 전시를 변경하려면 `public/`의 전시 데이터와 이미지를 수정해 `main`에 반영하세요. GitHub Actions가 테스트와 빌드를 마치면 GitHub Pages에 배포합니다.
+**Unity Web** 프로젝트는 [unity/](unity/)에 있습니다. Unity 6.3 LTS의 Web Build Support와 활성화된 에디터가 필요합니다. 웹 화면은 입력, 작품 목록, 도슨트, 편집실을 담당합니다. Unity 빌드를 설정하기 전까지 GitHub Pages에서는 같은 데이터를 사용하는 Three.js 미리보기를 제공합니다.
+
+`npm ci` 이후 `npm start`로 미리보기를 열 수 있습니다. `npm run prepare:unity`는 편집기에서 확인할 설치 도면을 갱신합니다. Unity에서 웹 빌드를 만든 뒤 `npm run build:unity`로 배포 파일을 만듭니다. 세부 절차와 빌드 설정은 [운영 안내](doc/project/prototype.md)를 참조하세요.

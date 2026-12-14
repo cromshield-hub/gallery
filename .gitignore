@@ -1,2 +1,13 @@
 node_modules/
 dist/
+build/
+unity/Library/
+unity/Temp/
+unity/Logs/
+unity/obj/
+unity/UserSettings/
+unity/*.csproj
+unity/*.sln*
+tools/**/bin/
+tools/**/obj/
+*.ulf

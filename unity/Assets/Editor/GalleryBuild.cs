@@ -1,0 +1,25 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace Gallery.Editor
+{
+    public static class GalleryBuild
+    {
+        [MenuItem("Gallery/Build Web")]
+        public static void Web()
+        {
+            const string scene = "Assets/Hall.unity";
+            string output = Path.GetFullPath(Path.Combine(Application.dataPath,"..","..","build","Unity"));
+            Directory.CreateDirectory(output);
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            PlayerSettings.WebGL.nameFilesAsHashes = false;
+            PlayerSettings.productName = "River Gallery";
+            var report = BuildPipeline.BuildPlayer(new[] { scene },output,BuildTarget.WebGL,BuildOptions.None);
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new BuildFailedException(report.summary.result.ToString());
+        }
+    }
+}

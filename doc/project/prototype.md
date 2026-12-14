@@ -2,21 +2,32 @@
 
 ## 관람과 편집
 
-프로젝트 폴더에서 처음 설치할 때 `npm ci`를 실행합니다. `npm start`를 실행하고 같은 기기의 [전시실](http://127.0.0.1:5173/)로 들어가세요. 배포용 파일은 `npm run build`로 만든 `dist`에 있습니다. 헤드셋에서는 이 폴더를 HTTPS로 제공하는 주소와 몰입형 WebXR을 지원하는 브라우저가 필요합니다.
+프로젝트 폴더에서 처음 설치할 때 `npm ci`를 실행합니다. `npm start`를 실행하고 같은 기기의 [전시실](http://127.0.0.1:5173/)로 들어가세요. 배포용 파일은 `npm run build`로 만든 `dist`에 있습니다.
 
 - **전시 홀**에서 조이스틱을 밀거나 W A S D 키로 걷습니다. 화면을 드래그하면 시선이 바뀝니다. 바닥이나 그림을 누르면 걸어서 이동하고, 이동 중 화면을 다시 누르면 걸음을 멈춥니다. 작품 앞에서 그림을 다시 누르면 확대합니다. 작품 목록에서 선택하면 즉시 이동합니다.
-- **헤드셋**의 왼쪽 스틱으로 걷고 오른쪽 스틱으로 30도씩 회전합니다. 컨트롤러로 바닥이나 작품을 가리켜 선택하면 즉시 이동합니다.
 - **도슨트**는 그림 가까이에서 작품을 바라볼 때 나타납니다. ‘짧은 해설’과 ‘긴 이야기’ 중 하나를 고르고 재생합니다. 음성 합성을 지원하지 않는 기기에서는 문장별 자막을 읽을 수 있습니다. 질문에서 돌아오면 듣던 문장부터 재개합니다. 다른 작품으로 이동하면 해설이 끝납니다.
-- **[편집실](http://127.0.0.1:5173/?edit)** 에서 작품을 선택합니다. 순서를 바꾸거나 다른 벽에 설치하고 전시실의 벽 색상, 작품명, 해설을 수정합니다. ‘초안 저장 후 관람’을 눌러 결과를 확인합니다. 새 초안은 같은 주소와 브라우저에 저장된 시사본 한 개를 교체합니다. 기본 전시로 돌아가려면 편집실에서 ‘기본 전시 관람’을 누릅니다.
+- **[편집실](http://127.0.0.1:5173/?edit)** 에서 작품을 선택합니다. 순서를 바꾸거나 다른 벽에 설치하고 전시실의 벽 색상, 작품명, 크기, 해설을 수정합니다. ‘초안 저장 후 관람’을 눌러 결과를 확인합니다. 새 초안은 같은 주소와 브라우저에 저장된 시사본 한 개를 교체합니다. 기본 전시로 돌아가려면 편집실에서 ‘기본 전시 관람’을 누릅니다.
 
 ## 다른 전시로 확장하기
 
 1. `public/rooms.json`의 구역을 복사해 고유한 `id`, 구역 이름 `name`, 벽 색상 `paint`를 지정합니다. 구역마다 전시 홀의 길이가 약 18.3m씩 늘어납니다.
-2. 새 이미지 파일을 `public/art/`에 넣고 `public/collection.json`에 작품 카드를 추가합니다. 단일 이미지에는 `panel`을 생략합니다. 세 폭 그림을 쓸 때는 왼쪽부터 0, 1, 2로 지정합니다. `guide`는 짧은 해설, `story`는 긴 이야기, `answer`는 질문의 답입니다. 배열 하나에 문장별로 저장합니다. `source`에는 자료의 HTTPS 주소를 넣습니다.
+2. 새 이미지 파일을 `public/art/`에 넣고 `public/collection.json`에 작품 카드를 추가합니다. 그림 한 점당 파일 하나를 사용합니다. `widthCm`, `heightCm`는 액자를 제외한 가로, 세로입니다. 현재 가벽의 편집 범위는 1~300cm입니다. `matCm`는 매트의 한쪽 폭입니다. `reference`, `date`, `sizeSource`에 크기를 참고한 원작명, 연도와 근거 링크를 넣습니다. `guide`는 짧은 해설, `story`는 긴 이야기, `answer`는 질문의 답입니다. 배열 하나에 문장별로 저장합니다. `source`에는 자료의 HTTPS 주소를 넣습니다.
 3. `public/gallery.json`의 전시명과 소개를 바꾸고 `tour`에 작품을 관람할 순서대로 놓습니다. 예를 들어 `{"room":"cities","wall":"back","work":"window"}`는 두 도시 구역의 가벽 뒷면에 〈노을을 담은 창〉을 겁니다. 왼쪽 벽은 `front`, 오른쪽 벽은 `right`입니다. 한 벽에 한 점씩 설치합니다.
 4. `npm test`로 방 추가와 재배치, 작품 전환 시 해설 취소를 검증합니다. 실제 편성은 전시실을 열 때 읽어 설치 위치 충돌과 누락된 참조를 검사합니다.
 
-전시 데이터는 JSON으로 관리합니다. `src/gallery.js`에서 편성표를 해석하고 관람 상태와 명령을 관리합니다. 2D 화면과 VR 조작부는 이 상태를 함께 구독합니다. 홀 배치와 보행 경로는 `hall.js`, 공간 생성은 `room.js`, 카메라와 입력은 `viewer.js`, 헤드셋 조작은 `xr.js`, 음성 합성은 `voice.js`가 담당합니다. Unity로 옮길 때는 이 데이터를 읽는 C# 모델과 장면·입력 어댑터가 필요합니다.
+## Unity Web 빌드
+
+[전시 설계와 치수표](gallery.md)에서 각 계층의 책임을 확인할 수 있습니다. Unity는 홀의 메시와 재질, 카메라, 광선 선택을 처리합니다. 도슨트, 한국어 라벨, 전시 편집과 관람 경로는 브라우저에서 실행됩니다. 두 렌더러는 한 번에 하나만 빌드합니다.
+
+1. 프로젝트 루트에서 `npm ci`, `npm run prepare:unity`를 실행합니다. `unity/Exhibition.json`은 Unity 편집기용 도면입니다. 공개 웹은 접속할 때 JSON에서 도면을 생성하므로 편집실의 변경 사항도 즉시 보입니다.
+2. [Unity 6000.3.8f1](https://unity.com/releases/editor/whats-new/6000.3.8f1)과 Web Build Support를 설치하고 Unity Hub에서 `unity/`를 엽니다. `Assets/Hall.unity`는 실행할 때 오브젝트를 생성합니다. Play로 벽, 작품, 충돌, W A S D 이동과 마우스 드래그를 점검합니다. 한글 벽 라벨과 바닥 조명 텍스처, 도슨트는 웹 통합 화면에서 확인합니다.
+3. Web 플랫폼으로 전환해 **Gallery → Build Web**을 실행합니다. 활성화된 에디터를 명령줄로 사용할 때는 저장소 루트에서 `Unity -batchmode -quit -projectPath "$PWD/unity" -buildTarget WebGL -executeMethod Gallery.Editor.GalleryBuild.Web`을 사용합니다.
+4. `npm run build:unity`로 웹 화면과 `build/Unity/Build` 파일을 `dist/`에 합칩니다. `npx vite preview`로 열고 개발자 도구에서 `#stage`의 `data-engine` 값이 `unity`인지 확인합니다. Unity 플레이어 자체의 기본 HTML은 전시 데이터를 전달하는 화면이 없어 단독으로 관람에 쓸 수 없습니다.
+5. `npm test`와 .NET 10 SDK의 `dotnet run --project tools/GalleryChecks`로 편성, 거리, 액자, 이미지 비율과 보행을 검사합니다. 실제 웹 빌드에서는 입구와 여섯 작품의 방향, 라벨, 걸어가기, 확대, 도슨트와 시사본을 확인합니다.
+
+### 공개 배포
+
+[GitHub Actions 비밀 설정](https://github.com/cromshield-hub/gallery/settings/secrets/actions)에 [GameCI 활성화 안내](https://game.ci/docs/github/activation/)에 따른 `UNITY_LICENSE` 파일 내용, `UNITY_EMAIL`, `UNITY_PASSWORD`를 등록합니다. 자격 정보는 코드에 저장하지 않습니다. 세 값이 모두 있으면 main 갱신 또는 [Publish gallery 실행](https://github.com/cromshield-hub/gallery/actions/workflows/pages.yml) 시 Unity Web 빌드를 게시합니다. Unity 빌드가 실패하면 기존 배포를 유지합니다. 설정 전에는 같은 작품과 동선을 사용하는 Three.js 미리보기를 게시합니다.
 
 ## 전시 홀과 해설의 근거
 
@@ -41,3 +52,32 @@
 ### [river.png](../../public/art/river.png)
 
 > Ultra realistic panoramic architectural backdrop photograph of Seoul seen across the Han river from an elevated riverside vantage point at late golden hour in spring. Calm glowing pale blue water with ripples, sunset light on textured water, a long low concrete bridge receding across the middle, layers of hazy delicate blue mountains and soft clusters of distant modern city towers in muted grey blues, warm light coming from the left, clear hazy warm ivory pale sky with delicate peach cloud streaks. Horizon exactly in middle. Full bleed landscape panorama 3:1. For use as a background texture. Only the landscape, no foreground, no frames or windows or walls, no text.
+
+
+## 전시용 세로형 이미지
+
+기존 세 폭의 각 패널을 독립적인 습작으로 확장했습니다. 다음은 내장 이미지 도구에 전달한 편집 지시입니다.
+
+### [violin.png](../../public/art/violin.png)
+
+> Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 1056x1248, by extracting and extending the LEFT panel only: giant tilted face with closed eyes, red sun, violinist with hat at lower left and small green village. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.
+
+### [night.png](../../public/art/night.png)
+
+> Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 1088x1200, by extracting and extending the CENTER panel only: two faces with eyes closed floating over Paris, with the Eiffel tower to the right, a village directly above the tower, yellow moon in blue. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.
+
+### [leap.png](../../public/art/leap.png)
+
+> Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 976x1280, by extracting and extending the RIGHT panel only: white horse through the vermilion hoop, trapeze acrobat upper left, red striped big top below. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.
+
+### [cello.png](../../public/art/cello.png)
+
+> Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 896x1536, by extracting and extending the LEFT panel only: keep the golden cello in full from scroll to endpin, red bird on cello, two adult lovers at its base, distant green hills and small village with bell tower. Extend the sky and the valley foreground. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.
+
+### [window.png](../../public/art/window.png)
+
+> Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 1104x1280, by extracting and extending the CENTER panel only: azure shutters flanking sunset over a river and poppies in green vase. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.
+
+### [dove.png](../../public/art/dove.png)
+
+> Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 976x1296, by extracting and extending the RIGHT panel only: white dove, yellow drapes and moon, blue tent with little people below. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.

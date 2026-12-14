@@ -1,3 +1,4 @@
+import { installation } from './display.js'
 // Metres, Y up. Each former room occupies one bay along a single central aisle.
 export function layoutHall(rooms, tour) {
   const width = 25.5
@@ -23,14 +24,15 @@ export function layoutHall(rooms, tour) {
       }
     }
     if (i===0) {
-      addBlock(5.9,z+1.75,.92,.92,'column')
-      addBlock(3.9,z+.55,4.2,1.8,'bench')
-    } else addBlock(i%2 ? 5.2 : -5.2,z-4.3,4.2,1.8,'bench')
+      addBlock(7.4,z+1.75,.92,.92,'column')
+      addBlock(4.6,z+2.35,4.2,1.8,'bench')
+    } else addBlock(i%2 ? 5.2 : -5.2,z-7,4.2,1.8,'bench')
   })
-  for (const {room,wall} of tour) {
+  for (const {room,wall,art} of tour) {
     const bay = bays.find(b => b.room.id === room.id)
     const back = wall === 'back'
     mounts.push({
+      display:installation(art),
       x:wall === 'front' ? -4.3 : wall === 'right' ? 4.3 : (bay.number%2 ? 5.2 : -5.2),
       z:bay.z - (wall==='front' ? 0 : bay.offset) + (back ? -.3 : .3), facing:back ? -1 : 1
     })

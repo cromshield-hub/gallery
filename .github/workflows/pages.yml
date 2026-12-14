@@ -25,7 +25,33 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: npm run prepare:unity
+      - run: dotnet run --project tools/GalleryChecks
+      - name: Select renderer
+        env:
+          UNITY_READY: ${{ secrets.UNITY_LICENSE != '' && secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+        run: echo "UNITY_READY=$UNITY_READY" >> "$GITHUB_ENV"
+      - name: Build Unity Web
+        if: env.UNITY_READY == 'true'
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: unity
+          targetPlatform: WebGL
+          versioning: None
+          buildMethod: Gallery.Editor.GalleryBuild.Web
+          allowDirtyBuild: true
+      - if: env.UNITY_READY == 'true'
+        run: npm run build:unity
+      - name: Publish browser preview when Unity is not configured
+        if: env.UNITY_READY != 'true'
+        run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
