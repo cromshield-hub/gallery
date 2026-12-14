@@ -7,3 +7,5 @@
 **Unity Web** 프로젝트는 [unity/](unity/)에 있습니다. Unity 6.3 LTS의 Web Build Support와 활성화된 에디터가 필요합니다. 웹 화면은 입력, 작품 목록, 도슨트, 편집실을 담당합니다. Unity 빌드를 설정하기 전까지 GitHub Pages에서는 같은 데이터를 사용하는 Three.js 미리보기를 제공합니다.
 
 `npm ci` 이후 `npm start`로 미리보기를 열 수 있습니다. `npm run prepare:unity`는 편집기에서 확인할 설치 도면을 갱신합니다. Unity에서 웹 빌드를 만든 뒤 `npm run build:unity`로 배포 파일을 만듭니다. 세부 절차와 빌드 설정은 [운영 안내](doc/project/prototype.md)를 참조하세요.
+
+[Windows에서 Codex CLI로 Unity 작업 이어가기](doc/project/cli-handoff.md)

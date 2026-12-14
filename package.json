@@ -6,6 +6,7 @@
     "start": "vite --host 127.0.0.1",
     "build": "vite build --base=./",
     "prepare:unity": "node tools/prepare-unity.js",
+    "unity:local": "npm run prepare:unity && node tools/unity-local.js && npm run build:unity",
     "build:unity": "vite build --base=./ --mode unity && node tools/package-unity.js",
     "stage:unity": "node tools/package-unity.js --stage",
     "build:release": "vite build --base=./ --mode unity && node tools/package-unity.js --published",
