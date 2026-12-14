@@ -14,9 +14,24 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check launcher without installing or starting Unity
+      - name: Check Windows launcher from another working directory
         shell: cmd
-        run: call Start-Gallery.cmd --check
+        run: |
+          cd /d "%TEMP%"
+          call "%GITHUB_WORKSPACE%\Start-Gallery.cmd" --check
+          if errorlevel 1 exit /b 1
+      - name: Check UNC source when the runner has a local share
+        shell: powershell
+        run: |
+          $root = $env:GITHUB_WORKSPACE
+          $unc = '\\localhost\' + $root.Substring(0,1) + '$' + $root.Substring(2)
+          $launcher = Join-Path $unc 'Start-Gallery.cmd'
+          if (!(Test-Path -LiteralPath $launcher)) {
+            Write-Host 'Local share unavailable on this runner. UNC check skipped.'
+            return
+          }
+          & $launcher --check
+          if ($LASTEXITCODE -ne 0) { throw 'UNC launch failed' }
   gallery:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

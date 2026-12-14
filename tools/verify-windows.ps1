@@ -1,6 +1,6 @@
 # Run from Windows PowerShell. No credentials, auto-accept flags or deployment.
 [CmdletBinding()]
-param([switch]$CheckOnly, [switch]$OpenGallery)
+param([switch]$CheckOnly, [switch]$OpenGallery, [switch]$PreparedCopy)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $root 'unity'
@@ -8,11 +8,26 @@ $manifest = Get-Content -Raw (Join-Path $project 'ProjectSettings/ProjectVersion
 if ($manifest -notmatch '(?m)^m_EditorVersion:\s*(\S+)') { throw 'Missing Editor version' }
 $version = $Matches[1]
 if ($version -notmatch '^\d+\.\d+\.\d+f\d+$') { throw "Unexpected Editor version: $version" }
+if ($PreparedCopy) {
+    if ($root -notmatch '^[A-Za-z]:\\' -or $root -ne $env:galleryRun -or (Get-Location).Path -ne $root) {
+        throw 'Expected an isolated working directory on a Windows drive.'
+    }
+    foreach ($file in @('package-lock.json','src/main.js','public/gallery.json','unity/Assets/Hall.unity','unity/Packages/manifest.json')) {
+        if (!(Test-Path -LiteralPath (Join-Path $root $file))) { throw "Incomplete local copy: $file" }
+    }
+}
 if ($CheckOnly) {
     Write-Host "Gallery requires Unity $version with WebGL"
     return
 }
 if ($env:OS -ne 'Windows_NT') { throw 'Use Windows PowerShell on the build PC.' }
+
+if (!$PreparedCopy) {
+    $mode = if ($OpenGallery) { '--open' } else { '--verify' }
+    & (Join-Path $root 'Start-Gallery.cmd') $mode
+    if ($LASTEXITCODE -ne 0) { throw 'Windows launcher failed' }
+    return
+}
 
 function Invoke-GalleryCommand {
     param([string]$File, [string[]]$Arguments)
@@ -47,17 +62,8 @@ if (!(Test-Path -LiteralPath $web)) {
     if (!(Test-Path -LiteralPath $web)) { throw "Missing Web Build Support for $version" }
 }
 
-# Keep Windows tools off UNC paths and keep generated settings out of the source tree.
-$run = Join-Path $env:LOCALAPPDATA ('RiverGallery\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-New-Item -ItemType Directory -Path $run -Force | Out-Null
+$run = $root
 Write-Host "Windows build and diagnostics: $run"
-foreach ($name in @('src','public','test','tools','index.html','package.json','package-lock.json')) {
-    Copy-Item -LiteralPath (Join-Path $root $name) -Destination $run -Recurse
-}
-New-Item -ItemType Directory -Path "$run\unity" | Out-Null
-foreach ($name in @('Assets','Packages','ProjectSettings')) {
-    Copy-Item -LiteralPath (Join-Path $project $name) -Destination "$run\unity" -Recurse
-}
 $originalPath = $env:PATH
 Push-Location $run
 try {

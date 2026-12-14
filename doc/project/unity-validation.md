@@ -21,7 +21,9 @@
 
 ## Windows에서 바로 관람하기
 
-Windows 파일 탐색기에서 저장소 루트의 [Start-Gallery.cmd](../../Start-Gallery.cmd)를 두 번 클릭한다. 소스 ZIP을 받았다면 먼저 압축을 푼다. 로그인 또는 약관 동의 화면이 나오면 Hub에서 처리한다. 실행 중에는 명령 창을 열어 둔다.
+[Windows용 소스 ZIP](https://github.com/cromshield-hub/gallery/archive/refs/heads/unity/webgl-validation.zip)을 다운로드하고 파일 탐색기에서 **모두 압축 풀기**를 선택한다. 내 PC의 다운로드 폴더처럼 드라이브 문자로 시작하는 경로에 풀고, 그 안의 [Start-Gallery.cmd](../../Start-Gallery.cmd)를 두 번 클릭한다. 압축 창이나 WSL 공유 경로에서 바로 열면 명령 프롬프트가 UNC 경고를 표시할 수 있다.
+
+실행기는 먼저 Windows 로컬 앱 데이터 폴더로 이동한다. 작업에 필요한 소스와 이미지만 새 폴더에 복사한 다음 그 안에서 PowerShell 스크립트와 Unity를 실행한다. 명령 창에 표시되는 Local working directory가 드라이브 문자로 시작하는지 확인한다. 로그인 또는 약관 동의 화면이 나오면 Hub에서 처리한다. 실행 중에는 명령 창을 열어 둔다.
 
 Play Mode와 WebGL 빌드 및 브라우저 검사가 모두 통과하면 기본 브라우저에 [내 PC의 전시실](http://127.0.0.1:4173/)이 열린다. WASD나 조이스틱으로 걷고 드래그로 시선을 돌린다. 작품을 누르면 다가가고, 다시 누르면 확대한다. 명령 창에서 Ctrl+C로 서버를 종료한다. 이 실행은 내 PC에서만 볼 수 있으며 공개 서비스는 바뀌지 않는다.
 
@@ -36,7 +38,7 @@ Play Mode와 WebGL 빌드 및 브라우저 검사가 모두 통과하면 기본 
 ```
 
 - 기본 설치 위치는 Program Files 아래 Unity Hub의 Editor 폴더다. 사용자 지정 경로라면 정확한 버전의 Unity.exe 경로를 환경 변수 UNITY_EDITOR로 지정한다. 설치된 다른 버전은 제거하지 않는다.
-- Windows 로컬 앱 데이터의 RiverGallery 아래 실행 시각별 폴더에 소스와 전시 파일을 복사한다. 원본 프로젝트와 기존 작업 폴더는 변경하지 않는다. Node 24가 없으면 해당 실행 폴더에만 공식 ZIP을 받아 SHA-256을 확인하고 압축을 푼다. 실행 뒤 필요 없는 복사본은 직접 정리할 수 있다.
+- Windows 로컬 앱 데이터의 RiverGallery 아래 실행별 고유 폴더에 소스와 전시 파일을 복사한다. 원본 프로젝트와 기존 작업 폴더는 변경하지 않는다. Node 24가 없으면 해당 실행 폴더에만 공식 ZIP을 받아 SHA-256을 확인하고 압축을 푼다. 실행 뒤 필요 없는 복사본은 직접 정리할 수 있다.
 - npm ci, npm test, npm run unity:local 순으로 실행한다. Play Mode에서 눈높이, 작품 이미지 비율과 중심 높이, 실제 시선에서 가리는 물체가 있는지 확인한다. 입구 렌더링의 색상 수와 오류 셰이더 색을 검사하고 build/screenshots/editor/entrance.png에 저장한다. 한글 라벨의 글자와 바닥의 조명 텍스처는 웹에서 입힌다.
 - Play Mode가 통과하면 새 Editor 프로세스에서 WebGL을 빌드한다. 실패 시 실행 폴더의 build/Play.log, PlayCheck.txt, Build.log를 확인한다. 계정 정보나 로그 전체를 커밋하지 않는다.
 - 빌드에 성공하면 스크립트가 Playwright와 Chromium을 설치하고 npm run verify:unity로 dist를 127.0.0.1의 4173 포트에 띄운다. 검사 후 서버를 닫는다. 수동으로 브라우저 테스트만 준비할 때는 npm install --no-save --package-lock=false playwright@1.56.1 및 npx playwright install chromium을 실행한다.
