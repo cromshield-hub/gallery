@@ -107,7 +107,7 @@ try {
     }
     Invoke-GalleryCommand npm.cmd @('run','verify:unity')
     Write-Host "Inspect $run\build\screenshots\unity before staging. Nothing has been published."
-    if ($OpenGallery) {
+    if ($OpenGallery -and $env:GALLERY_CHECK_ONLY -ne '1') {
         Write-Host 'Unity WebGL checks passed. Opening http://127.0.0.1:4173/'
         Write-Host 'Walk with W A S D, drag to look around, click artwork to approach.'
         Write-Host 'Keep this window open. Press Ctrl+C to stop the server.'

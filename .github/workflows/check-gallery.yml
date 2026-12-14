@@ -9,7 +9,7 @@ permissions:
 jobs:
   windows-launcher:
     runs-on: windows-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
         with:
@@ -35,6 +35,23 @@ jobs:
           }
           & $launcher --check
           if ($LASTEXITCODE -ne 0) { throw 'UNC launch failed' }
+      - uses: actions/setup-node@v7
+        if: hashFiles('release/Unity/sha256.json') != ''
+        with:
+          node-version: 22.16.0
+          cache: npm
+      - name: Test packaged player with Windows launcher
+        if: hashFiles('release/Unity/sha256.json') != ''
+        shell: cmd
+        env:
+          GALLERY_CHECK_ONLY: '1'
+        run: call Start-Gallery.cmd --open
+      - uses: actions/upload-artifact@v6
+        if: always() && hashFiles('release/Unity/sha256.json') != ''
+        with:
+          name: windows-unity-screenshots
+          path: ~/AppData/Local/RiverGallery/run-*/build/screenshots/unity/
+          retention-days: 7
   gallery:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -69,16 +86,6 @@ jobs:
             npm run build
           fi
           node tools/verify-local.js "$engine"
-      - name: Inspect candidate entrance and mobile label
-        if: always() && github.event_name == 'push'
-        run: |
-          for img in build/screenshots/unity/{desktop-entrance,mobile-art-1}.png; do
-            if [ -f "$img" ]; then
-              echo "::group::$img"
-              base64 -w 5000 "$img" | sed "s|^|PNG $(basename "$img") |"
-              echo "::endgroup::"
-            fi
-          done
       - uses: actions/upload-artifact@v6
         if: always()
         with:
