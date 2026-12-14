@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>눈 위의 왈츠 · 바이올린 연주자 | 강 위의 미술관</title>
+<style>
+[hidden]{display:none!important}
+#choose{min-height:38px;font-size:13px;margin:6px 0 8px}
+#local-note{font-size:12px}
+*{box-sizing:border-box}
+:root{background:#0c1017;color:#eee8da;font:15px/1.6 "Malgun Gothic",sans-serif;word-break:keep-all;--gold:#e9c788;--faint:#aaaeb6}
+body{margin:0;background:radial-gradient(ellipse at 43% 40%,#252939,transparent 65%)}
+main{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:auto min(26vw,315px);align-items:center;justify-content:center;gap:clamp(28px,6vw,110px);padding:24px}
+canvas{display:block;width:min(62vw,calc((100dvh - 48px)*.838));height:auto;aspect-ratio:662/790;box-shadow:0 14px 48px #0009;cursor:zoom-in;outline:1px solid #ffe6bb30}
+small{font-size:12px;letter-spacing:.16em;color:var(--gold)}
+h1{font:normal clamp(27px,2.55vw,42px)/1.4 'Batang',serif;margin:20px 0 5px;letter-spacing:-.04em}
+p{margin:0;color:var(--faint);font-size:14px}
+#control{margin:36px 0 24px}
+button,summary,input{cursor:pointer}
+button{border:1px solid #bcb9aa45;border-radius:6px;background:#161c25;color:inherit;font:inherit;min-height:44px;padding:8px 12px}
+button:hover,button[aria-pressed=true]{background:#313846}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--gold)}
+#listen{width:100%;font-weight:bold;background:var(--gold);color:#211d16;border:none;font-size:16px;min-height:50px}
+#listen[aria-pressed=true]{background:#302b27;color:var(--gold);border:1px solid #e9c78855}
+.row{display:flex;gap:6px;margin-top:9px}
+.row button{flex:1;padding:5px 3px;font-size:14px;white-space:nowrap}
+details{border-top:1px solid #ffffff20;padding:14px 0}
+summary{font-size:14px;color:#d5d4d1}
+label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px}
+input{width:61%;accent-color:var(--gold);height:21px;margin:0}
+details p{margin-top:14px;font-size:13px}
+footer{color:#95999f;margin-top:20px;font-size:12px}
+#error{color:#ffb696}
+#effect-panel{border-top:1px solid #ffffff20;padding:14px 0}
+#effect-list{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;margin:12px 0}
+#effect-list label{justify-content:start;margin:0;min-height:35px;gap:7px;cursor:pointer}
+#effect-list input{width:16px;height:16px;flex-shrink:0}
+#effect-list label:has(:disabled){opacity:.45}
+#effect-panel button{font-size:13px;width:100%}
+details[open] summary{color:var(--gold)}
+@media(min-width:811px) and (min-aspect-ratio:1/1){
+  aside{max-height:calc(100dvh - 48px);overflow:auto;scrollbar-width:thin;scrollbar-color:#656156 transparent}
+  aside:has(#effect-panel[open]) #control{margin:18px 0}
+  #effect-list label{min-height:31px}
+  #effect-list{margin:8px 0}
+}
+body.focus main{display:grid;grid-template-columns:1fr;justify-items:center;background:#080a0f;padding:0;gap:0}
+body.focus canvas{width:min(100vw,83.8dvh);cursor:zoom-out}
+body.focus aside>*:not(#control){display:none}
+body.focus #control{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:8px;background:#101419ef;border-radius:10px;width:min(94vw,480px);margin:0;display:flex;gap:6px;transition:opacity .45s}
+body.focus #listen{width:35%;font-size:14px;min-height:44px}
+body.focus .row{flex:1;margin:0}
+body.focus.quiet #control:not(:focus-within){opacity:0;pointer-events:none}
+body.focus.quiet canvas{cursor:none}
+@media(max-width:810px),(max-aspect-ratio:1/1){
+main{display:flex;flex-direction:column;gap:18px;padding:14px 14px 35px}
+canvas{width:min(100%,58dvh)}
+aside{width:min(100%,480px)}
+h1{margin:6px 0 0;font-size:26px}
+#control{margin:16px 0}
+}
+</style>
+<main>
+<canvas id="painting" width="1324" height="1580" tabindex="0" role="button" aria-label="바이올린을 켜는 악사와 눈 내리는 마을, 전체 화면 전환"></canvas>
+<aside>
+<small>강 위의 미술관 &nbsp; / &nbsp; 01</small>
+<h1>바이올린 연주자</h1>
+<p id="credit">마르크 샤갈 · 창작 애니메이션</p>
+<div id="control">
+<button id="listen" aria-pressed="false">♫ &nbsp; 음악과 함께 감상</button>
+<div class="row">
+<button id="pause">일시정지</button>
+<button id="compare" aria-pressed="false">원작 보기</button>
+<button id="full">전체 화면</button>
+</div>
+</div>
+<p id="error" role="alert"></p>
+<details name="options" id="mix" open><summary>소리 조절</summary>
+<label>바이올린<input id="violin" type="range" value="80"></label>
+<label>겨울바람<input id="wind" type="range" value="56"></label>
+<label>멀리서 울리는 종<input id="bell" type="range" value="60"></label>
+<label>강아지 발소리<input id="dog" type="range" value="46"></label>
+</details>
+<details name="options" id="effect-panel"><summary>장면 편집 &nbsp; · &nbsp; <span id="count"></span></summary>
+<div id="effect-list"></div>
+<button id="reset">기본 연출로 복원</button>
+<p id="save-note" hidden>이 브라우저에서는 현재 창에만 설정이 유지됩니다.</p>
+</details>
+<details name="options"><summary>눈 위의 왈츠 &nbsp; · &nbsp; <span id="length"></span></summary>
+<p class="private-only">세 아이가 올려다보는 창가를 지켜보세요. 잠시 덧문이 열리면 연주를 듣는 이웃이 보입니다. 집과 종탑, 굴뚝과 나무에도 저마다 작은 움직임이 숨어 있습니다.</p>
+<p class="private-only">연주자가 활을 바꿀 때마다 새 음이 시작됩니다. 바람에 흔들리는 푸른 나무 아래로 빨간 목도리를 한 강아지가 지나갑니다.</p>
+<p>한 곡은 72초입니다. 바람은 16초, 강아지의 산책은 35초, 종은 45초마다 되풀이됩니다. 세 겹의 눈은 각각 18초, 20초, 24초에 걸쳐 내립니다.</p>
+<p>Space로 멈추거나 이어 보고, F로 전체 화면을 전환하세요. M은 소리, O는 원작 보기입니다.</p>
+<p>음원 · Versilian Studios, VSCO 2 Community Edition (CC0)<br>도판 · © Marc Chagall / ADAGP, Paris</p></details>
+<div id="personal" hidden>
+<button id="choose">내 도판 열기</button>
+<input id="local" type="file" accept=".html,.png" hidden>
+<p id="local-note"></p>
+</div>
+<footer>움직임과 음악은 창작 연출입니다.</footer>
+</aside>
+</main>
+<script>
+'use strict'
+/*CODE*/
+</script>
+</html>

@@ -67,8 +67,6 @@ namespace Gallery.Presentation
             type.alignment=alignment;
             // Leave spare pixels for Windows font fallback and display scaling.
             while(type.fontSize>10 && Measure(text)>r.width-3) type.fontSize--;
-            if(checking && Measure(text)>r.width)
-                Debug.LogWarning("Text exceeds box: "+text);
             GUI.Label(r,text,type);
         }
         string[] Wrap(string text,int size,float width,bool book=false)
@@ -125,7 +123,7 @@ namespace Gallery.Presentation
             if(Tap(list)) OpenMenu();
             string tip=null;
             if(hoverWork>=0) tip=hall.works[hoverWork].title+"     ·     클릭하여 감상";
-            else if(Time.unscaledTime<intro || checking) tip="WASD  걷기      ·      드래그  둘러보기      ·      작품 클릭  감상";
+            else if(Time.unscaledTime<intro) tip="WASD  걷기      ·      드래그  둘러보기      ·      작품 클릭  감상";
             else if(walking) tip="이동 중     ·     바닥을 다시 클릭하면 멈춥니다";
             if(tip!=null)
             {
@@ -165,7 +163,7 @@ namespace Gallery.Presentation
                 if(Control(new Rect(x+42,y+583,114,35),"이전 목록")) page=(page+pages-1)%pages;
                 if(Control(new Rect(x+821,y+583,114,35),"다음 목록")) page=(page+1)%pages;
             }
-            else Text(new Rect(x+42,y+582,888,31),"마우스 휠  확대      ·      F1  안내 숨기기      ·      F2  화질      ·      F3  FPS      ·      F4  수직 동기화      ·      Home  입구",15,dim);
+            else Text(new Rect(x+42,y+582,888,31),"마우스 휠  확대      ·      F1  안내 숨기기      ·      F2  화질      ·      F4  수직 동기화      ·      Home  입구",15,dim);
             Fill(new Rect(x+40,y+631,898,1),sep);
             if(Control(new Rect(x+39,y+660,140,46),"입구로")) Home();
             if(Control(new Rect(x+192,y+660,170,46),reflection.enabledMirror?"화질   ·   고화질":"화질   ·   성능")) SetQuality();
@@ -222,6 +220,7 @@ namespace Gallery.Presentation
             float panel=PanelWidth,left=Width-panel,x=left+36,content=panel-72;
             Fill(new Rect(left,0,panel,Height),paper);
             if(Control(new Rect(30,28,157,44),"‹   돌아가기",true)) { ReturnToHall(); return; }
+            if(HasWaltz && Control(new Rect(left-350,28,170,44),"움직이는 그림",true)) { OpenWaltz(); return; }
             if(Control(new Rect(left-168,28,138,44),"그림만 보기",true)) { hidden=true; toast="클릭하거나 Esc로 해설 열기"; toastUntil=Time.unscaledTime+2; return; }
             IconGrid(x,46,ink);
             var list=new Rect(x+26,31,110,45);
@@ -278,6 +277,7 @@ namespace Gallery.Presentation
             if(hall==null) return;
             if(type==null) Styles();
             GUI.matrix=Matrix4x4.Scale(new Vector3(UiScale,UiScale,1));
+            if(living) { LivingRoom(); return; }
             if(hidden)
             {
                 if(Time.unscaledTime<toastUntil) Text(new Rect(36,32,310,42),toast,17,ink);
@@ -286,11 +286,11 @@ namespace Gallery.Presentation
             if(menu && current>=0) Fill(new Rect(Width-PanelWidth,0,PanelWidth,Height),paper);
             if(menu) { if(compare) SizeChart(); else Catalogue(); return; }
             if(current<0) GalleryStrip(); else ListeningRoom();
-            if(stats || Time.unscaledTime<toastUntil)
+            if(Time.unscaledTime<toastUntil)
             {
-                var r=new Rect(34,Height-135,stats?438:275,43);
+                var r=new Rect(34,Height-135,275,43);
                 Fill(r,glass,20);
-                Text(r,stats?summary:toast,15,paper,TextAnchor.MiddleCenter);
+                Text(r,toast,15,paper,TextAnchor.MiddleCenter);
             }
         }
     }

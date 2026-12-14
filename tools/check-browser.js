@@ -4,11 +4,19 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
 
 const engine = process.argv[2] ?? 'unity'
+if (engine === 'living') {
+  await import('./living/check.mjs')
+  process.exit(0)
+}
 assert.ok(['preview','unity'].includes(engine))
-const url = new URL(process.argv[3] ?? 'http://127.0.0.1:4173/')
+const local=process.argv[3]==='local'
+const server=local?await (await import('vite')).preview({preview:{host:'127.0.0.1',port:4173,strictPort:true}}):null
+const url = new URL(local?'http://127.0.0.1:4173/':process.argv[3] ?? 'http://127.0.0.1:4173/')
 const output = 'build/screenshots/'+engine
 await mkdir(output,{recursive:true})
-const browser = await chromium.launch({executablePath:process.env.GALLERY_BROWSER,args:['--enable-unsafe-swiftshader']})
+const env={...process.env}
+if(local && process.argv[4])env.FONTCONFIG_FILE=process.argv[4]
+const browser = await chromium.launch({env,executablePath:process.env.GALLERY_BROWSER,args:['--enable-unsafe-swiftshader']})
 const errors = []
 try {
   for (const mobile of [true,false]) {
@@ -112,6 +120,22 @@ try {
         if (mobile) await canvas.tap({position})
         else await canvas.click({position})
         await page.locator('#detail[open]').waitFor()
+        if(work.id==='violin'){
+          await page.click('#waltz')
+          const frame=page.frameLocator('#theatre iframe')
+          await frame.locator('body[data-ready="yes"]').waitFor()
+          assert.ok((await frame.locator('#credit').textContent()).includes('AI 습작'))
+          await frame.locator('#listen').click()
+          await frame.locator('#listen[aria-pressed=true]').waitFor()
+          await page.screenshot({path:output+'/'+size+'-waltz.png'})
+          if(local && process.argv[5]){
+            await frame.locator('#local').setInputFiles(process.argv[5])
+            await frame.locator('#credit').filter({hasText:'개인 감상용'}).waitFor()
+            await frame.locator('#choose').click()
+            await frame.locator('#credit').filter({hasText:'AI 습작'}).waitFor()
+          }
+          await page.click('#theatre [data-icon=close]')
+        }else assert.ok(await page.isHidden('#waltz'))
         await page.click('#magnify')
         await page.click('#detail [data-icon=close]')
       }
@@ -158,4 +182,4 @@ try {
     } finally { await page.close() }
   }
   await writeFile(output+'/result.json',JSON.stringify({url:url.href,engine,errors},null,2))
-} finally { await browser.close() }
+} finally { await browser.close(); await server?.close() }

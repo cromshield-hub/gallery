@@ -1,7 +1,6 @@
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
 using System;
 using System.IO;
-using System.Collections;
 using Gallery.Logic;
 using Gallery.Model;
 using UnityEngine;
@@ -22,10 +21,8 @@ namespace Gallery.Presentation
         float fov=56;
         Vector2 velocity;
         Vector3 down,previous;
-        bool dragging,menu,hidden,stats,checking;
+        bool dragging,menu,hidden;
         Vector2 lookDelta;
-        int frames;
-        float startTime;
         Material[] prints;
         VisitorPose beforeFocus;
         bool compare,walking;
@@ -69,9 +66,7 @@ namespace Gallery.Presentation
             SetSync(PlayerPrefs.GetInt(SyncPreference,1)==1);
             reflection=eye.gameObject.AddComponent<FloorMirror>();
             Home();
-            startTime=Time.realtimeSinceStartup;
             Debug.Log("River Gallery x64: "+SystemInfo.graphicsDeviceName+" / "+hall.works.Length+" works");
-            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-galleryCheck")>=0) StartCoroutine(Check());
         }
 
         void Paint(string key,string path)
@@ -161,13 +156,16 @@ namespace Gallery.Presentation
         {
             if(hidden) return false;
             float x=cursor.x/UiScale,y=(Screen.height-cursor.y)/UiScale;
-            if(current>=0) return x>=Width-PanelWidth || y<86 && (x<195 || x>Width-PanelWidth-185);
+            if(current>=0) return x>=Width-PanelWidth || y<86 && (x<195 || x>Width-PanelWidth-370);
             return x>Width-204 && y<94;
         }
         void Update()
         {
-            if(checking) return;
-            ObserveFrames();
+            if(living){
+                if(Input.GetKeyDown(KeyCode.Escape)) CloseWaltz();
+                else if(Input.GetKeyDown(KeyCode.Space)) Transport(!held && !still,false);
+                return;
+            }
             if(Input.GetKeyDown(KeyCode.F4)) SetSync(!sync,true);
             if(Input.GetKeyDown(KeyCode.Tab)) { if(menu) CloseMenu(); else OpenMenu(); }
             if(Input.GetKeyDown(KeyCode.Escape))
@@ -182,7 +180,6 @@ namespace Gallery.Presentation
             if(menu) { dragging=false; return; }
             if(Input.GetKeyDown(KeyCode.F1)) hidden=!hidden;
             if(Input.GetKeyDown(KeyCode.F2)) SetQuality();
-            if(Input.GetKeyDown(KeyCode.F3)) stats=!stats;
             if(Input.GetKeyDown(KeyCode.RightArrow)) Focus(current+1);
             if(Input.GetKeyDown(KeyCode.LeftArrow)) Focus(current<0?-1:current-1);
             if(current>=0 && Input.GetKeyDown(KeyCode.Space)) Toggle();
@@ -220,6 +217,7 @@ namespace Gallery.Presentation
                 {
                     if(hidden) hidden=false;
                     else if(hoverWork>=0 && current!=hoverWork) Focus(hoverWork);
+                    else if(hoverWork==current && HasWaltz) OpenWaltz();
                     else if(current>=0) { hidden=true; toast="클릭하거나 Esc로 해설 열기"; toastUntil=Time.unscaledTime+2; }
                     else if(floor)
                     {
@@ -297,76 +295,6 @@ namespace Gallery.Presentation
             remaining=clip.length+.35f;
         }
 
-        void CheckHeader(Texture2D frame)
-        {
-            int edge=frame.height-1-Mathf.FloorToInt(HeaderHeight*UiScale);
-            if(edge<2 || edge>=frame.height-2) return;
-            int worst=0;
-            for(int row=edge-1;row<=edge+1;row++)
-            {
-                int dark=0;
-                for(int x=0;x<frame.width;x+=4)
-                {
-                    float adjacent=Mathf.Min(frame.GetPixel(x,row-1).g,frame.GetPixel(x,row+1).g);
-                    if(adjacent-frame.GetPixel(x,row).g>10f/255f) dark++;
-                }
-                worst=Mathf.Max(worst,dark);
-            }
-            float fraction=4f*worst/frame.width;
-            Debug.Log("Header edge isolated dark pixels: "+fraction.ToString("P2"));
-            if(fraction>.15f) Debug.LogError("Check header seam in Entrance.png");
-        }
-
-        void Capture(string name)
-        {
-            var frame=ScreenCapture.CaptureScreenshotAsTexture();
-            if(name=="Entrance") CheckHeader(frame);
-            File.WriteAllBytes(Path.Combine(dir,"../"+name+".png"),frame.EncodeToPNG());
-            Destroy(frame);
-        }
-
-        IEnumerator Check()
-        {
-            checking=true;
-            try
-            {
-                yield return new WaitForSecondsRealtime(.8f);
-                yield return new WaitForEndOfFrame();
-                Capture("Entrance");
-                yield return MeasureWalk(false);
-                yield return MeasureWalk(true);
-                SetSync(PlayerPrefs.GetInt(SyncPreference,1)==1);
-                for(int i=0;i<hall.works.Length;i++)
-                {
-                    Focus(i);
-                    var w=Selected;
-                    Vector3 direction=new Vector3(w.x,w.center,-w.z)-eye.transform.position;
-                    if(!Installation.Walkable(hall,pose.x,pose.z) ||
-                       !Physics.Raycast(eye.transform.position,direction,out var hit,6) ||
-                       !view.Target(hit.collider,out int picked) || picked!=i)
-                        Debug.LogError("Selection check failed: "+w.id);
-                    mode="story";
-                    narration.Start(w,mode);
-                    narration.Pause();
-                    yield return new WaitForEndOfFrame();
-                    Capture("Work"+(i+1));
-                }
-                OpenMenu();
-                yield return new WaitForEndOfFrame();
-                Capture("Collection");
-                compare=true;
-                yield return new WaitForEndOfFrame();
-                Capture("Scale");
-                Debug.Log("Gallery artwork checks finished: "+hall.works.Length);
-            }
-            finally
-            {
-                SetSync(PlayerPrefs.GetInt(SyncPreference,1)==1);
-                Home();
-                checking=false;
-                startTime=Time.realtimeSinceStartup;
-            }
-        }
     }
 }
 #endif

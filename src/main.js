@@ -101,6 +101,16 @@ function bindUI(visit, pictures, exhibition) {
     catalog.showModal()
   }
 
+  const theatre=$('#theatre')
+  const frame=theatre.querySelector('iframe')
+  $('#waltz').onclick=()=>{
+    frame.src=new URL('waltz.html',document.baseURI).href
+    theatre.showModal()
+  }
+  theatre.addEventListener('close',()=>{
+    frame.removeAttribute('src')
+    $('#waltz').focus()
+  })
   let scale = 1
   function sizeDetail() {
     const canvas = scroller.firstChild
@@ -118,6 +128,7 @@ function bindUI(visit, pictures, exhibition) {
   window.addEventListener('resize', () => { if (detail.open) sizeDetail() })
   $('#zoom').onclick = () => {
     if (visit.playing) visit.toggle()
+    $('#waltz').hidden=visit.stop.art.id!=='violin' || visit.stop.art.image!=='art/violin.png'
     scroller.replaceChildren(copy(pictures.get(visit.stop.art.id)))
     scale = 1
     detail.showModal()

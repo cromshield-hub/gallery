@@ -3,3 +3,5 @@ release/Unity/Unity.* binary
 
 Build-Windows.cmd text eol=crlf
 Update-Voice.cmd text eol=crlf
+
+Build-Living.cmd text eol=crlf

@@ -212,3 +212,10 @@ h1 { font-size:clamp(24px,2.2vw,35px) }
 #scale canvas { width:100%; height:100%; object-fit:contain }
 #scale button:hover { outline:2px solid #956b3d }
 #status { z-index:8; pointer-events:none }
+
+#detail #waltz { top:auto; bottom:20px; right:calc(50% + 6px); background:#edd09c; color:#201c17; border:0; white-space:nowrap }
+#detail #waltz:not([hidden]) + #magnify { right:auto; left:calc(50% + 6px); transform:none; white-space:nowrap }
+#theatre { width:100%; height:100%; max-width:none; max-height:none; padding:0; border-radius:0; background:#0c1017 }
+#theatre iframe { display:block; border:0; width:100%; height:100% }
+#theatre>button { position:absolute; z-index:2; right:10px; top:10px; color:white; background:#111c }
+@media(max-width:460px){ #detail #waltz,#detail #magnify{ font-size:13px; padding:9px 12px } }
