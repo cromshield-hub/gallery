@@ -52,6 +52,12 @@ try {
       },png.toString('base64'))
       assert.ok(colors>12,'Blank or nearly uniform scene: '+path)
       console.log(path,colors,'colors')
+      if (process.env.GALLERY_THUMBNAILS && ['entrance','art-1'].includes(name)) {
+        const jpg = await page.screenshot({type:'jpeg',quality:68})
+        console.log('::group::'+path)
+        for (const chunk of jpg.toString('base64').match(/.{1,5000}/g)) console.log('JPEG '+size+'-'+name+' '+chunk)
+        console.log('::endgroup::')
+      }
     }
     try {
       await page.goto(url.href,{waitUntil:'domcontentloaded'})
@@ -63,7 +69,10 @@ try {
       assert.ok(await page.isHidden('footer'))
       if (mobile) {
         const stick = await page.locator('#stick').boundingBox()
-        await page.touchscreen.tap(stick.x+stick.width/2,stick.y+10)
+        const touch = await page.context().newCDPSession(page)
+        await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:stick.x+stick.width/2,y:stick.y+10}]})
+        await page.waitForTimeout(450)
+        await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       } else {
         await page.keyboard.down('w')
         await page.waitForTimeout(450)

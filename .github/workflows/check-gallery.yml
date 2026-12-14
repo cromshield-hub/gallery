@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   gallery:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -41,8 +41,11 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           curl --fail --retry 10 --retry-connrefused http://127.0.0.1:4173/ -o /dev/null
-          npm run test:browser -- "$engine"
-      - uses: actions/upload-artifact@v4
+          GALLERY_THUMBNAILS=1 npm run test:browser -- "$engine"
+      - name: Check existing public preview
+        if: always() && github.event_name == 'push'
+        run: GALLERY_THUMBNAILS=1 npm run test:browser -- preview https://cromshield-hub.github.io/gallery/
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: gallery-screenshots
