@@ -8,7 +8,7 @@ assert.ok(['preview','unity'].includes(engine))
 const url = new URL(process.argv[3] ?? 'http://127.0.0.1:4173/')
 const output = 'build/screenshots/'+engine
 await mkdir(output,{recursive:true})
-const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser = await chromium.launch({executablePath:process.env.GALLERY_BROWSER,args:['--enable-unsafe-swiftshader']})
 const errors = []
 try {
   for (const mobile of [false,true]) {

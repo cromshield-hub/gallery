@@ -31,17 +31,17 @@ Play Mode와 WebGL 빌드 및 브라우저 검사가 모두 통과하면 기본 
 
 ## Windows에서 독립 실행
 
-[Unity CLI 공식 안내](https://docs.unity.com/en-us/unity-cli/use-unity-cli)에 따라 Hub와 함께 설치된 CLI로 지정 버전과 webgl 모듈을 설치한다. Windows PowerShell에서 이 브랜치의 루트를 기준으로 실행한다. 로그인과 약관 확인은 Hub에서 본인이 진행한다.
+실행기는 Unity 에디터나 Web Build Support를 내려받지 않는다. 설치된 에디터 중 Web Build Support가 있는 6000.3.8f1을 우선한다. 없으면 그보다 최신인 Unity 6 정식 버전을 찾고, 호환 후보가 없으면 안내와 함께 멈춘다. 예를 들어 6000.7.0f1만 설치된 PC에서는 복사본의 ProjectVersion.txt에만 그 버전을 지정한다. 원본의 기준 버전은 유지된다. 버전 선택 검사는 에디터의 실제 빌드 성공을 보장하지 않는다. Windows PowerShell에서 이 브랜치의 루트를 기준으로 실행한다. 로그인과 약관 확인은 Hub에서 본인이 진행한다.
 
 ```powershell
 .\tools\verify-windows.ps1
 ```
 
-- 기본 설치 위치는 Program Files 아래 Unity Hub의 Editor 폴더다. 사용자 지정 경로라면 정확한 버전의 Unity.exe 경로를 환경 변수 UNITY_EDITOR로 지정한다. 설치된 다른 버전은 제거하지 않는다.
-- Windows 로컬 앱 데이터의 RiverGallery 아래 실행별 고유 폴더에 소스와 전시 파일을 복사한다. 원본 프로젝트와 기존 작업 폴더는 변경하지 않는다. Node 24가 없으면 해당 실행 폴더에만 공식 ZIP을 받아 SHA-256을 확인하고 압축을 푼다. 실행 뒤 필요 없는 복사본은 직접 정리할 수 있다.
-- npm ci, npm test, npm run unity:local 순으로 실행한다. Play Mode에서 눈높이, 작품 이미지 비율과 중심 높이, 실제 시선에서 가리는 물체가 있는지 확인한다. 입구 렌더링의 색상 수와 오류 셰이더 색을 검사하고 build/screenshots/editor/entrance.png에 저장한다. 한글 라벨의 글자와 바닥의 조명 텍스처는 웹에서 입힌다.
+- 기본 설치 위치는 Program Files 아래 Unity Hub의 Editor 폴더다. 환경 변수 UNITY_EDITOR에 Unity.exe 경로를 명시하면 해당 설치본을 우선한다. 설치된 다른 버전은 제거하지 않는다.
+- Windows 로컬 앱 데이터의 RiverGallery 아래 실행별 고유 폴더에 소스와 전시 파일을 복사한다. 원본 프로젝트와 기존 작업 폴더는 변경하지 않는다. Web Build Support에 포함된 Node.js나 PC의 호환 버전을 먼저 사용한다. 둘 다 없으면 해당 실행 폴더에만 공식 ZIP을 받아 SHA-256을 확인하고 압축을 푼다. 실행 뒤 필요 없는 복사본은 직접 정리할 수 있다.
+- 내장 Node 모듈만으로 도면을 만들고 Play Mode 및 WebGL 빌드를 시작한다. 빌드 성공 후 npm ci, npm test, npm run build:unity로 웹 화면을 통합한다. Play Mode에서 눈높이, 작품 이미지 비율과 중심 높이, 실제 시선에서 가리는 물체가 있는지 확인한다. 입구 렌더링의 색상 수와 오류 셰이더 색을 검사하고 build/screenshots/editor/entrance.png에 저장한다. 한글 라벨의 글자와 바닥의 조명 텍스처는 웹에서 입힌다.
 - Play Mode가 통과하면 새 Editor 프로세스에서 WebGL을 빌드한다. 실패 시 실행 폴더의 build/Play.log, PlayCheck.txt, Build.log를 확인한다. 계정 정보나 로그 전체를 커밋하지 않는다.
-- 빌드에 성공하면 스크립트가 Playwright와 Chromium을 설치하고 npm run verify:unity로 dist를 127.0.0.1의 4173 포트에 띄운다. 검사 후 서버를 닫는다. 수동으로 브라우저 테스트만 준비할 때는 npm install --no-save --package-lock=false playwright@1.56.1 및 npx playwright install chromium을 실행한다.
+- 빌드에 성공하면 스크립트가 Playwright를 설치하고 사용 가능한 Windows Edge가 있으면 이를 사용한다. Edge가 없을 때만 Chromium을 설치한다. 이후 npm run verify:unity로 dist를 127.0.0.1의 4173 포트에 띄운다. 검사 후 서버를 닫는다. 수동으로 브라우저 테스트만 준비할 때는 npm install --no-save --package-lock=false playwright@1.56.1 및 npx playwright install chromium을 실행한다.
 - build/screenshots/unity에서 입구와 모든 작품의 방향, 라벨, 크기 비교, 자막과 시사본을 점검한다. 실제 기기에서 자유 보행과 회전, 벤치와 가벽 충돌, 음성 및 자막 동기화를 확인한다. Windows 스크립트는 배포나 자격 증명 저장을 수행하지 않는다.
 
 ## 설치와 렌더링

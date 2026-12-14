@@ -14,6 +14,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Check installed WebGL Editor selection without installing Unity
+        shell: powershell
+        run: ./tools/check-editor-selection.ps1
       - name: Check Windows launcher from another working directory
         shell: cmd
         run: |

@@ -17,7 +17,7 @@ if ($PreparedCopy) {
     }
 }
 if ($CheckOnly) {
-    Write-Host "Gallery requires Unity $version with WebGL"
+    Write-Host "Gallery source version: $version"
     return
 }
 if ($env:OS -ne 'Windows_NT') { throw 'Use Windows PowerShell on the build PC.' }
@@ -35,31 +35,23 @@ function Invoke-GalleryCommand {
     if ($LASTEXITCODE -ne 0) { throw "$File $Arguments failed ($LASTEXITCODE)" }
 }
 
-function Find-UnityCli {
-    $candidates = @(
-        "$env:LOCALAPPDATA\Unity\bin\unity.exe"
-        "$env:LOCALAPPDATA\Packages\UnityTechnologies.UnityHub_*\LocalCache\Local\Unity\bin\unity.exe"
-    )
-    foreach ($pattern in $candidates) {
-        $item = Get-Item -Path $pattern -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($item) { return $item.FullName }
-    }
-    throw 'Install the Unity CLI in Unity Hub, or install the requested Editor and Web Build Support via Hub.'
+. (Join-Path $PSScriptRoot 'select-editor.ps1')
+$selected = Find-GalleryEditor $version "$env:ProgramFiles\Unity\Hub\Editor" $env:UNITY_EDITOR
+$env:UNITY_EDITOR = $selected.Path
+Write-Host "Installed Unity with Web Build Support: $env:UNITY_EDITOR"
+if ($selected.Version -ne $version) {
+    # This minimal project only has a version stamp. Never edit the checkout.
+    $stamp = Join-Path $project 'ProjectSettings/ProjectVersion.txt'
+    Write-Host "Using Unity $($selected.Version) for this local copy only (source $version)."
+    Set-Content -LiteralPath $stamp -Encoding Ascii -Value "m_EditorVersion: $($selected.Version)"
 }
 
-$editor = $env:UNITY_EDITOR
-if (!$editor) { $editor = "$env:ProgramFiles\Unity\Hub\Editor\$version\Editor\Unity.exe" }
-if (!(Test-Path -LiteralPath $editor)) {
-    if ($env:UNITY_EDITOR) { throw "Invalid UNITY_EDITOR: $editor" }
-    Invoke-GalleryCommand (Find-UnityCli) @('install',$version,'-m','webgl')
-    if (!(Test-Path -LiteralPath $editor)) {
-        throw "Check the Hub install path and set UNITY_EDITOR for $version."
-    }
-}
-$web = Join-Path (Split-Path -Parent $editor) 'Data\PlaybackEngines\WebGLSupport\BuildTools'
-if (!(Test-Path -LiteralPath $web)) {
-    Invoke-GalleryCommand (Find-UnityCli) @('install-modules','--editor-version',$version,'-m','webgl')
-    if (!(Test-Path -LiteralPath $web)) { throw "Missing Web Build Support for $version" }
+function Test-GalleryNode([string]$Executable) {
+    if (!$Executable -or !(Test-Path -LiteralPath $Executable -PathType Leaf)) { return $false }
+    $reported = & $Executable --version
+    if ($LASTEXITCODE -ne 0 -or $reported -notmatch '^v(\d+\.\d+\.\d+)$') { return $false }
+    $actual = [version]$Matches[1]
+    return ($actual -ge [version]'22.12.0' -or ($actual.Major -eq 20 -and $actual -ge [version]'20.19.0'))
 }
 
 $run = $root
@@ -68,8 +60,11 @@ $originalPath = $env:PATH
 Push-Location $run
 try {
     $node = Get-Command node.exe -ErrorAction SilentlyContinue
-    if (!$node -or ([int](& node.exe -p 'process.versions.node.split(".")[0]')) -ne 24 -or
-        !(Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
+    $bundled = Join-Path $selected.BuildTools 'Emscripten\node'
+    if ((Test-GalleryNode (Join-Path $bundled 'node.exe')) -and (Test-Path -LiteralPath "$bundled\npm.cmd")) {
+        $env:PATH = "$bundled;$originalPath"
+        Write-Host "Using Node.js bundled with Unity Web Build Support."
+    } elseif (!$node -or !(Test-GalleryNode $node.Source) -or !(Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
         # Use a checksum-verified portable Node build for this process only.
         $release = 'v24.20.0'
         $archive = "node-$release-win-x64.zip"
@@ -84,11 +79,20 @@ try {
         Expand-Archive -LiteralPath $archive -DestinationPath $run
         $env:PATH = "$run\node-$release-win-x64;$originalPath"
     }
+    # Scene preparation and Editor checks only use built-in Node modules.
+    Invoke-GalleryCommand node.exe @('tools/prepare-unity.js')
+    Invoke-GalleryCommand node.exe @('tools/unity-local.js')
     Invoke-GalleryCommand npm.cmd @('ci')
     Invoke-GalleryCommand npm.cmd @('test')
-    Invoke-GalleryCommand npm.cmd @('run','unity:local')
+    Invoke-GalleryCommand npm.cmd @('run','build:unity')
     Invoke-GalleryCommand npm.cmd @('install','--no-save','--package-lock=false','playwright@1.56.1')
-    Invoke-GalleryCommand npx.cmd @('playwright','install','chromium')
+    $edge = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
+    if (Test-Path -LiteralPath $edge -PathType Leaf) {
+        $env:GALLERY_BROWSER = $edge
+        Write-Host "Testing with installed Microsoft Edge."
+    } else {
+        Invoke-GalleryCommand npx.cmd @('playwright','install','chromium')
+    }
     Invoke-GalleryCommand npm.cmd @('run','verify:unity')
     Write-Host "Inspect $run\build\screenshots\unity before staging. Nothing has been published."
     if ($OpenGallery) {
