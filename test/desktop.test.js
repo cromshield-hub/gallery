@@ -23,6 +23,13 @@ test('Windows용 도록의 치수와 해설이 작품 ID를 따라간다',()=>{
   const actual=desktopPlan(ordered,collection,text,sources,()=>true)
   for (const w of actual.works) {
     const a=collection.find(v=>v.id===w.id)
+    if (a.animation) {
+      assert.equal(w.title,a.title)
+      assert.equal(w.credit,a.credit)
+      assert.equal(w.image,a.image)
+      assert.equal(w.original,false)
+      continue
+    }
     assert.equal(w.title,a.reference)
     assert.equal(w.image,w.id+'.png')
     assert.equal(w.w,a.widthCm/100)

@@ -16,10 +16,7 @@
         <span>강 위의 미술관<small id="title"></small></span>
       </div>
       <div class="tools">
-        <a class="eve-link" href="./eve.html" aria-label="크리스마스이브 종이 극장 3D로 입장">
-          <img src="./data/artworks/christmas/images/christmas-eve.jpg" alt="">
-          <span><small>크리스마스 특별전</small>크리스마스이브</span><span aria-hidden="true">→</span>
-        </a>
+        <div id="specials"></div>
         <button id="list" data-icon="grid">작품 목록</button>
       </div>
     </header>
@@ -29,6 +26,7 @@
       <div id="hint">스틱으로 걷고, 드래그로 둘러보세요.<br>바닥이나 그림을 눌러도 이동합니다.</div>
     </div>
     <footer hidden>
+      <button id="animate" hidden></button>
       <section id="docent" hidden>
         <div class="row">
           <strong id="mode"></strong>
@@ -63,13 +61,9 @@
   <div id="status" role="status">전시실을 준비하고 있습니다</div>
   <dialog id="catalog">
     <div class="row"><strong>작품 목록</strong><button aria-label="목록 닫기" data-icon="close"></button></div>
-    <a class="eve-link" href="./eve.html">
-      <img src="./data/artworks/christmas/images/christmas-eve.jpg" alt="">
-      <span><small>칼 라르손 · 종이 극장 3D</small>크리스마스이브</span><span aria-hidden="true">→</span>
-    </a>
     <h2></h2>
     <p id="description"></p>
-    <figure><div id="scale"></div><figcaption>실물 크기 비교 · 액자 제외 · 가로 × 세로</figcaption></figure>
+    <figure><div id="scale"></div><figcaption>전시 크기 비교 · 액자 제외 · 가로 × 세로</figcaption></figure>
     <div id="items"></div>
     <p>홀에서는 화면의 조이스틱이나 키보드 W A S D로 걷습니다. 목록에서 작품을 고르면 바로 앞으로 이동합니다. 저장한 작품은 이번 관람 동안 표시됩니다.</p>
   </dialog>
@@ -78,6 +72,10 @@
     <div id="scroll"></div>
     <a id="dimensions" target="_blank" rel="noopener noreferrer"></a>
     <button id="magnify" data-icon="zoom">두 배로 보기</button>
+  </dialog>
+  <dialog id="theatre">
+    <button data-icon="close">전시실로</button>
+    <iframe title="작품 애니메이션"></iframe>
   </dialog>
   <script type="module" src="/src/main.js"></script>
 </body>

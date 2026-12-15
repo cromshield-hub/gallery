@@ -19,7 +19,7 @@ test('공간을 추가하고 순서를 바꾸면 작품과 해설이 함께 이�
   const updated = planTour({tour}, [...rooms, room], works)
   assert.equal(updated[0].room, room)
   assert.equal(updated[0].art, works.find(art => art.id === tour[0].work))
-  assert.equal(updated.length,6)
+  assert.equal(updated.length,8)
 })
 
 test('다른 기획전에서 소장품과 도면을 재사용한다', () => {
@@ -115,7 +115,12 @@ test('실측 크기는 액자를 제외하며 크기별 감상 지점은 입구�
     assert.ok(work.outerW>work.w)
     assert.ok(art.sizeSource.startsWith('https://'))
     const png = readFileSync('public/'+art.image)
-    const ratio = png.readUInt32BE(16)/png.readUInt32BE(20)
+    let ratio
+    if (png.readUInt16BE(0)===0xffd8) {
+      let i=2
+      while (i<png.length && ![0xc0,0xc1,0xc2].includes(png[i+1])) i+=2+png.readUInt16BE(i+2)
+      ratio=png.readUInt16BE(i+7)/png.readUInt16BE(i+5)
+    } else ratio=png.readUInt32BE(16)/png.readUInt32BE(20)
     assert.ok(Math.abs(ratio*work.h/work.w-1)<.01)
     for (const [aspect,fov] of [[1.57,61],[.46,86]]) {
       const point = viewpoint(hall,i,aspect,fov)
@@ -157,4 +162,16 @@ test('설치할 수 없는 매트는 Unity에 보내기 전에 거부한다', ()
     const bad = [{...works[0],matCm},...works.slice(1)]
     assert.throws(()=>planTour(exhibition,rooms,bad),/매트/)
   }
+})
+
+test('성탄 전시 입구의 1번과 2번은 각각 왼쪽과 오른쪽에서 애니메이션으로 연결된다', () => {
+  const tour = planTour(exhibition,rooms,works)
+  const hall = layoutHall(rooms,tour)
+  for (const [index,path] of ['skating.html','eve.html'].entries()) {
+    assert.equal(tour[index].room,rooms[0])
+    assert.equal(tour[index].art.animation,path)
+    assert.equal(Math.sign(hall.mounts[index].x),index ? 1 : -1)
+    assert.ok(readFileSync('public/'+path).length)
+  }
+  assert.equal(new Set(tour.map(stop=>stop.art.id)).size,8)
 })

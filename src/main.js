@@ -60,6 +60,22 @@ function copy(canvas,limit = Infinity) {
 }
 
 function bindUI(visit, pictures, exhibition) {
+  const theatre = $('#theatre')
+  const frame = theatre.querySelector('iframe')
+  const animations = new Map([
+    ['skating.html','스케이트 애니메이션'],
+    ['eve.html','종이인형 극장']
+  ])
+  function openTheatre(art) {
+    if (!animations.has(art.animation)) return
+    if (visit.playing) visit.toggle()
+    frame.title = art.title
+    frame.src = './'+art.animation
+    theatre.showModal()
+  }
+  theatre.onclose = () => frame.removeAttribute('src')
+  $('#animate').onclick = () => openTheatre(visit.stop.art)
+  const dimensions = art => (art.displaySize?'전시용 ':'')+art.widthCm+' × '+art.heightCm+'\u00a0cm'
   const catalog = $('#catalog')
   const detail = $('#detail')
   const scroller = $('#scroll')
@@ -72,6 +88,12 @@ function bindUI(visit, pictures, exhibition) {
   const height = Math.max(...visit.tour.map(({art})=>art.heightCm))
   const unit = Math.min(85/total,27/height)
   const items = visit.tour.map(({room, art},index) => {
+    if (animations.has(art.animation)) {
+      const entry = document.createElement('button')
+      entry.textContent = number(index+1)+'  '+art.title
+      entry.onclick = () => openTheatre(art)
+      $('#specials').append(entry)
+    }
     const item = document.createElement('button')
     const label = document.createElement('span')
     const meta = document.createElement('small')
@@ -91,7 +113,7 @@ function bindUI(visit, pictures, exhibition) {
     $('#items').append(item)
     return () => {
       const saved = visit.saved.has(art.id) ? ' · 저장됨' : ''
-      meta.textContent = number(index+1) + '  /  ' + room.name + ' · ' + art.widthCm+' × '+art.heightCm+' cm' + saved
+      meta.textContent = number(index+1) + '  /  ' + room.name + ' · ' + dimensions(art) + saved
       item.setAttribute('aria-current',index === visit.index)
     }
   })
@@ -146,10 +168,13 @@ function bindUI(visit, pictures, exhibition) {
     $('#short').setAttribute('aria-pressed',visit.version==='guide')
     $('#long').setAttribute('aria-pressed',visit.version==='story')
     $('h1').textContent = art.title
-    $('#meta').textContent = art.credit + '  ·  ' + art.widthCm + ' × ' + art.heightCm + ' cm'
+    $('#meta').textContent = art.credit + '  ·  ' + dimensions(art)
+    const animation = animations.get(art.animation)
+    $('#animate').hidden = !animation || visit.state !== 'idle'
+    $('#animate').textContent = animation ? '▶  '+animation : ''
     const source = $('#dimensions')
-    source.textContent = art.reference ? '크기 참고  〈' + art.reference + '〉 ' + art.date + ' ↗' : ''
-    source.hidden = !art.reference || !art.sizeSource?.startsWith('https://')
+    source.textContent = art.reference ? '크기 참고  〈' + art.reference + '〉 ' + art.date + ' ↗' : animation ? art.credit+' · '+art.date+' ↗' : ''
+    source.hidden = (!art.reference && !animation) || !art.sizeSource?.startsWith('https://')
     if (!source.hidden) source.href = art.sizeSource
     $('#save').setAttribute('aria-pressed', visit.saved.has(art.id))
     $('#count').textContent = number(visit.index+1) + ' / ' + number(visit.tour.length)

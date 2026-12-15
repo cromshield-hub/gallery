@@ -46,9 +46,9 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
     stop()
     entrance = true
     const narrow = aspect < .9
-    position.x = narrow ? -3.25 : -1.5
-    position.z = hall.depth/2-1.1
-    yaw = narrow ? -.071 : -.11
+    position.x = narrow ? -3.9 : -1.5
+    position.z = hall.depth/2-(narrow ? .45 : 1.1)
+    yaw = narrow ? -.25 : -.11
     pitch = .035
     draw()
   }

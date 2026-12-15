@@ -1,4 +1,5 @@
 [
+  { "id": "winter", "name": "성탄의 풍경", "paint": "#d4ddd5", "size": 6.8 },
   { "id": "memory", "name": "두 사람", "paint": "#e7dfd6", "size": 6.8 },
   { "id": "cities", "name": "두 도시", "paint": "#d2dadd", "size": 7.4 },
   { "id": "light", "name": "남은 빛", "paint": "#dddde5", "size": 6.4 }

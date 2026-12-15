@@ -90,10 +90,13 @@ export function labelCanvas(art) {
   ctx.fillStyle = '#2d2924'
   ctx.fillText(art.title,44,126,680)
   ctx.font = '34px sans-serif'
-  ctx.fillText(art.credit+'   ·   '+art.widthCm+' × '+art.heightCm+' cm',44,192,680)
+  ctx.fillText(art.credit+'   ·   '+(art.displaySize?'전시용 ':'')+art.widthCm+' × '+art.heightCm+' cm',44,192,680)
   ctx.fillStyle = '#625c55'
   ctx.font = '30px sans-serif'
-  if (art.reference) {
+  if (art.animation) {
+    ctx.fillText(art.date,44,272,680)
+    ctx.fillText('▶  애니메이션으로 감상할 수 있습니다',44,326,680)
+  } else if (art.reference) {
     const byline = [art.referenceArtist,art.date].filter(Boolean).join(', ')
     ctx.fillText('크기 참고    '+byline,44,272,680)
     ctx.fillText('〈'+art.reference+'〉',32,326,700)

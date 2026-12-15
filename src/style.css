@@ -213,23 +213,22 @@ h1 { font-size:clamp(24px,2.2vw,35px) }
 #scale button:hover { outline:2px solid #956b3d }
 #status { z-index:8; pointer-events:none }
 
-.eve-link {
-  display:flex; align-items:center; gap:12px; pointer-events:auto; text-decoration:none;
-  background:#18392f; color:#fff0d1; border:1px solid #e7cf98b3; border-radius:12px;
-  padding:6px 15px 6px 6px; font:600 16px/1.4 var(--serif); box-shadow:0 3px 12px #170e071f;
+#specials { display:flex; gap:6px }
+#specials button,#animate,#theatre button {
+  background:#18392f; color:#fff0d1; border:1px solid #e7cf98b3;
+  box-shadow:0 3px 12px #170e071f; white-space:nowrap;
 }
-.eve-link small { display:block; color:#f5d39d; font:500 11px/1.5 system-ui,sans-serif }
-.eve-link img { width:62px; height:44px; object-fit:cover; border-radius:7px }
-.eve-link span:last-child { margin-left:auto }
-.eve-link:hover,.eve-link:focus-visible { background:#265141; outline:2px solid #f7ddae }
-#catalog .eve-link { margin:18px 0; gap:16px; font-size:19px }
-#catalog .eve-link img { width:96px; height:66px }
-@media(max-width:680px) {
-  header .eve-link { position:absolute; left:var(--gutter); top:calc(76px + max(env(safe-area-inset-top),3.7vh)); gap:8px; font-size:14px; padding:4px 10px 4px 4px }
-  header .eve-link img { width:48px; height:35px }
-  header .eve-link small { display:none }
-  .near header .eve-link { display:none }
+#specials button:hover,#animate:hover,#theatre button:hover { background:#265141 }
+#animate { margin:0 auto 14px; padding-inline:24px }
+#gallery.near #specials,#gallery:has(#center:not([hidden])) #specials { display:none }
+#theatre { background:#161511; width:100%; height:100dvh; padding:0; border-radius:0; max-width:none; max-height:none }
+#theatre button { margin:6px auto; min-height:38px }
+#theatre iframe { display:block; width:100%; height:calc(100% - 50px); border:0 }
+@media(max-width:900px) {
+  #specials { position:absolute; left:var(--gutter); top:calc(72px + max(env(safe-area-inset-top),3.7vh)) }
+  #specials button { padding:0 11px; font-size:13px; min-height:39px }
 }
-@media(max-height:480px) and (orientation:landscape) {
-  header .eve-link { top:56px }
+@media(max-height:480px) {
+  #specials { display:none }
+  #animate { margin-bottom:4px; min-height:36px }
 }

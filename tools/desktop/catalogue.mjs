@@ -1,11 +1,15 @@
 import {createHash} from 'node:crypto'
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
-import {resolve} from 'node:path'
+import {dirname,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 export function desktopPlan(plan,collection,docent,sources,available) {
   const works=plan.works.map(mount=>{
     const art=collection.find(a=>a.id===mount.id)
+    if (art.animation) return {...mount,original:false,guide:art.guide,story:art.story,
+      question:art.question,answer:art.answer,date:art.date,museum:art.credit,
+      credit:art.credit,rights:art.date,source:art.source,
+      size:(art.displaySize?'전시 크기 ':'')+art.widthCm+' × '+art.heightCm+' cm'}
     const text=docent[art.id]
     const original=!!text && available(art.id)
     const {guide,story,question,answer}=original?text:art
@@ -34,7 +38,10 @@ if (process.argv[1]===fileURLToPath(import.meta.url)) {
   }
   const out=resolve('Windows','Exhibition')
   mkdirSync(resolve(out,'art'),{recursive:true})
-  for(const w of plan.works) if(!w.original) copyFileSync(resolve('public',w.image),resolve(out,w.image))
+  for(const w of plan.works) if(!w.original) {
+    mkdirSync(dirname(resolve(out,w.image)),{recursive:true})
+    copyFileSync(resolve('public',w.image),resolve(out,w.image))
+  }
   writeFileSync(resolve(out,'plan.json'),JSON.stringify(plan,null,2))
   console.log('Private reproductions:',plan.works.filter(w=>w.original).length,'/',plan.works.length)
 }
