@@ -1,17 +1,14 @@
-import {planTour} from './gallery.js'
-import {layoutHall} from './hall.js'
-import {scenePlan} from './scene.js'
-
+import {openPack,withDocents} from './pack.js'
+export {buildScene} from './scene.js'
 // No DOM, Unity or filesystem dependencies. Provide either an HTTP or disk reader.
 export async function exhibitionProject(entry,read) {
   const exhibition=await read(entry.path)
+  if(exhibition.format) {
+    return openPack(exhibition)
+  }
   const [rooms,collection]=await Promise.all([read(exhibition.space),read(exhibition.collection)])
-  return {exhibition,rooms,collection}
-}
-
-export function buildScene({exhibition,rooms,collection}) {
-  const tour=planTour(exhibition,rooms,collection)
-  return scenePlan(layoutHall(rooms,tour),tour,exhibition.title)
+  const works=exhibition.docent?withDocents(collection,await read(exhibition.docent)):collection
+  return {exhibition,rooms,collection:works}
 }
 
 export function restoreVisit(visit,record) {

@@ -78,6 +78,7 @@ try {
     }
     try {
       await page.goto(url.href,{waitUntil:'domcontentloaded'})
+      if (!url.search) await page.locator('#entrance article').filter({hasText:'샤갈'}).getByText('입장하기').click()
       await ready()
       if (engine==='unity') assert.equal(await page.locator('#stage canvas').getAttribute('id'),'unity-canvas')
       if (engine==='unity') for (const ext of ['loader.js','framework.js','wasm','data']) {
@@ -170,6 +171,22 @@ try {
         await capture('draft-back')
         await page.locator('#stage canvas').click({position:{x:720,y:414}})
         await page.locator('#detail[open]').waitFor()
+        await page.goto(new URL('?edit',url).href)
+        await page.fill('#width','28')
+        await page.fill('#exhibition','저장한 전시')
+        await page.fill('#guide','교체한 해설')
+        const download=page.waitForEvent('download')
+        await page.click('#export')
+        const file=await (await download).path()
+        await page.goto(url.href)
+        await page.locator('#entrance').waitFor()
+        await page.setInputFiles('#entrance input',file)
+        await page.locator('#entrance article').filter({hasText:'저장한 전시'}).getByText('입장하기').click()
+        await ready()
+        await page.click('#list')
+        await page.locator('#items button').first().click()
+        await page.click('#listen')
+        assert.equal(await page.textContent('#caption'),'교체한 해설')
       }
       assert.deepEqual(errors,[])
     } catch (error) {

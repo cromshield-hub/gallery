@@ -23,6 +23,7 @@ if (Test-Path (Join-Path $living "motion.json")) {
     Copy-Item -LiteralPath $living -Destination "Windows/Exhibition/Living" -Recurse -Force
 }
 $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut("$env:LOCALAPPDATA\RiverGallery\RiverGallery.lnk")
+Set-Content -Encoding Ascii -LiteralPath "Windows\gallery-format.txt" -Value "river-gallery/1"
 $shortcut.TargetPath=$exe
 $shortcut.WorkingDirectory=Split-Path $exe
 $shortcut.Save()

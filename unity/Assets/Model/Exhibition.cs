@@ -5,7 +5,7 @@ namespace Gallery.Model
     // World positions use metres and the web plan's +Z axis points toward the entrance.
     [Serializable] public sealed class Exhibition
     {
-        public string title;
+        public string title, heading, period;
         public float width, depth, eyeHeight, clearance;
         public Bay[] bays;
         public Fixture[] blocks;
@@ -27,7 +27,7 @@ namespace Gallery.Model
 
     [Serializable] public sealed class Work
     {
-        public string id, title, image;
+        public string id, title, image, byline;
         public bool original;
         public float[] imageRect;
         public string credit, size, rights, source, question, date, museum;

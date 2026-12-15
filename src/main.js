@@ -1,5 +1,8 @@
 import { planTour, Visit } from './gallery.js'
 import { KoreanVoice } from './voice.js'
+import { exhibitionProject } from './exhibitions.js'
+import { entrance, linkTo } from './entrance.js'
+import { draftFor, loadProject } from './library.js'
 import { createViewer } from './viewer.js'
 
 const $ = selector => document.querySelector(selector)
@@ -23,29 +26,22 @@ for (const dialog of document.querySelectorAll('dialog')) {
 }
 
 async function read(path) {
-  const response = await fetch(path)
+  const response = await fetch(path,{cache:'no-cache'})
   if (!response.ok) throw new Error('파일을 열 수 없습니다 — ' + path)
   return response.json()
 }
 
-const images = new Map()
-function loadImage(path) {
-  if (!images.has(path)) {
-    const image = new Image()
-    image.src = path
-    images.set(path, image.decode().then(() => image))
-  }
-  return images.get(path)
-}
-
 async function picture(art) {
-  const image = await loadImage(art.image)
+  const image = new Image()
+  image.src = art.image
+  try { await image.decode() }
+  catch { throw Error('그림을 읽지 못했습니다 — '+art.title+' · 전시 폴더의 이미지 파일을 확인하세요.') }
   const canvas = document.createElement('canvas')
   const width = art.panel == null ? image.width : image.width / 3
   canvas.width = width
   canvas.height = image.height
   canvas.setAttribute('role','img')
-  canvas.setAttribute('aria-label',art.alt)
+  canvas.setAttribute('aria-label',art.alt||art.title)
   canvas.getContext('2d').drawImage(image, -(art.panel ?? 0)*width, 0)
   return [art.id,canvas]
 }
@@ -64,7 +60,7 @@ function bindUI(visit, pictures, exhibition) {
   const detail = $('#detail')
   const scroller = $('#scroll')
   const number = n => String(n).padStart(2,'0')
-  $('h2').textContent = exhibition.title
+  $('#catalog h2').textContent = exhibition.title
   $('#title').textContent = exhibition.title
   $('#description').textContent = exhibition.description
   const compare = $('#scale')
@@ -156,7 +152,7 @@ function bindUI(visit, pictures, exhibition) {
     $('#versions').hidden = !art.story?.length
     $('#short').setAttribute('aria-pressed',visit.version==='guide')
     $('#long').setAttribute('aria-pressed',visit.version==='story')
-    $('h1').textContent = art.title
+    $('#gallery h1').textContent = art.title
     $('#meta').textContent = art.credit + '  ·  ' + art.widthCm + ' × ' + art.heightCm + ' cm'
     const source = $('#dimensions')
     source.textContent = art.reference ? '크기 참고  〈' + art.reference + '〉 ' + art.date + ' ↗' : ''
@@ -182,21 +178,35 @@ function bindUI(visit, pictures, exhibition) {
 async function start() {
   const query = new URLSearchParams(location.search)
   const preview = query.has('preview')
-  const original = await read('gallery.json')
-  const [spaces, works] = await Promise.all([read(original.space),read(original.collection)])
-  const project = {exhibition: original, rooms: spaces, collection: works}
-  const {exhibition, rooms, collection} = preview ? (await import('./studio.js')).readDraft(project) : project
-  const tour = planTour(exhibition, rooms, collection)
-  const pictures = new Map(await Promise.all(tour.map(stop => picture(stop.art))))
-  if (query.has('edit') && !preview) {
-    const {showStudio} = await import('./studio.js')
-    return showStudio(project, pictures)
+  const entries=await read('exhibitions/index.json')
+  const id=query.get('gallery') || (preview || query.has('edit') ? 'chagall' : '')
+  if(!id)return entrance(entries,read,picture)
+  const entry=entries.find(item=>item.id===id)
+  const original=entry?await exhibitionProject(entry,read):id.startsWith('local:')?await loadProject(id):null
+  if(!original)throw Error('등록되지 않은 전시입니다.')
+  const edit=query.has('edit') && !preview
+  const saved=(preview||edit)?await draftFor(id,original):null
+  if(preview && !saved)throw Error('저장한 초안이 없습니다.')
+  const project=saved||original
+  const {exhibition,rooms,collection}=project
+  const tour=planTour(exhibition,rooms,collection)
+  async function picturesFor(works) {
+    const result=new Map()
+    for(const art of works) if(!result.has(art.id)) result.set(...await picture(art))
+    return result
   }
+  const pictures=await picturesFor(edit?collection:tour.map(stop=>stop.art))
+  if(edit) {
+    const {showStudio}=await import('./studio.js')
+    return showStudio({id,original,project,pictures,picture,picturesFor})
+  }
+  $('#change').onclick=()=>location.assign('./')
+  $('#editLink').href=linkTo(id,'edit')
   const visit = new Visit(tour, new KoreanVoice())
   bindUI(visit, pictures, exhibition)
   if (preview) {
     const link = document.createElement('a')
-    link.href = '?edit'
+    link.href = linkTo(id,'edit')
     link.textContent = '시사 중 · 편집실로'
     $('.brand').replaceChildren(link)
   }
@@ -204,7 +214,7 @@ async function start() {
   const stage = $('#stage')
   $('#gallery').inert = true
   try {
-    await createViewer(stage,visit,pictures,rooms,exhibition.title,() => $('#zoom').click())
+    await createViewer(stage,visit,pictures,rooms,exhibition.title,() => $('#zoom').click(),exhibition.layout)
   } catch (error) {
     console.warn('평면 감상 모드',error)
     $('#walk').hidden = true
@@ -225,6 +235,11 @@ async function start() {
   window.addEventListener('pagehide', () => visit.closeGuide())
 }
 start().catch(error => {
-  $('#status').hidden = false
-  $('#status').textContent = '전시를 열 수 없습니다. ' + error.message
+  const status=$('#status')
+  status.hidden=false
+  status.textContent='전시를 열 수 없습니다. '+error.message
+  const link=document.createElement('a')
+  link.href='./'
+  link.textContent='전시 선택으로 돌아가기'
+  status.append(link)
 })

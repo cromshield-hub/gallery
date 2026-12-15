@@ -115,7 +115,7 @@ namespace Gallery.Presentation
         {
             GUI.DrawTexture(new Rect(0,0,Width,HeaderHeight),shade);
             Text(new Rect(40,22,295,42),"강 위의 미술관",26,paper,TextAnchor.MiddleLeft,true);
-            Text(new Rect(41,65,280,23),"M A R C   C H A G A L L",13,gold);
+            Text(new Rect(41,65,280,23),hall.heading ?? hall.title,13,gold);
             var list=new Rect(Width-186,29,147,46);
             Fill(list,Hover(list)?wine:glass,23);
             IconGrid(list.x+22,list.y+15,paper);
@@ -154,7 +154,7 @@ namespace Gallery.Presentation
                 Fill(tile,Hover(tile)?sep:soft,7);
                 DrawPrint(index,new Rect(tx+14,ty+13,262,137),false);
                 Text(new Rect(tx+10,ty+156,270,27),a.title,17,ink,TextAnchor.MiddleCenter);
-                Text(new Rect(tx+10,ty+182,270,23),a.size+(a.original?"":"  ·  AI 습작"),13,dim,TextAnchor.MiddleCenter);
+                Text(new Rect(tx+10,ty+182,270,23),a.size+(a.original?"":"  ·  "+a.byline),13,dim,TextAnchor.MiddleCenter);
                 if(index==current) Fill(new Rect(tx+12,ty+208,266,3),wine);
                 if(Tap(tile)) { Focus(index); return; }
             }
@@ -229,12 +229,12 @@ namespace Gallery.Presentation
             Text(new Rect(x+content-108,31,108,45),(current+1).ToString("00")+"   /   "+hall.works.Length.ToString("00"),16,wine,TextAnchor.MiddleRight);
             Fill(new Rect(x,88,content,1),sep);
             var w=Selected;
-            Text(new Rect(x,113,content,27),w.original?"마르크 샤갈    ·    Marc Chagall":"AI 습작",16,wine);
+            Text(new Rect(x,113,content,27),w.byline ?? w.credit,16,wine);
             float titleHeight=Paragraph(x,153,content,100,w.title,30,ink,true);
             // Metadata and title occupy different rows, even with a two-line title.
             float detail=160+titleHeight;
-            Text(new Rect(x,detail,content,27),w.original?w.date+"    ·    "+w.size:w.size,16,dim);
-            Text(new Rect(x,detail+30,content,27),w.museum,15,dim);
+            Text(new Rect(x,detail,content,27),string.IsNullOrEmpty(w.date)?w.size:w.date+"    ·    "+w.size,16,dim);
+            Text(new Rect(x,detail+30,content,27),w.museum ?? "",15,dim);
             float tabs=338+(Height-850)*.28f;
             Fill(new Rect(x,tabs+46,content,1),sep);
             float unit=content/3;
@@ -263,7 +263,7 @@ namespace Gallery.Presentation
             if(Control(new Rect(x,bottom+39,154,49),action,true)) Toggle();
             Text(new Rect(x+158,bottom+39,content-158,49),(index+1)+" / "+count+" 문장",15,dim,TextAnchor.MiddleRight);
             var source=new Rect(x,bottom+110,144,32);
-            Text(source,"작품 출처 보기  ↗",14,Hover(source)?wine:dim);
+            if(!string.IsNullOrEmpty(w.source)) Text(source,"작품 출처 보기  ↗",14,Hover(source)?wine:dim);
             if(Tap(source) && System.Uri.TryCreate(w.source,System.UriKind.Absolute,out var link) && link.Scheme=="https")
                 Application.OpenURL(link.AbsoluteUri);
             Text(new Rect(x,bottom+144,content,24),w.rights,13,dim);

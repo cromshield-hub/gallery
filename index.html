@@ -8,6 +8,17 @@
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
+  <section id="entrance" hidden>
+    <small>GALLERY ON THE RIVER</small>
+    <p class="museumTitle">강 위의 미술관</p>
+    <div class="shelves"></div>
+    <div class="imports">
+      <button id="import">전시 파일 열기</button>
+      <input type="file" accept=".json" hidden>
+      <span>편집실에서 저장한 .gallery.json 파일을 추가하세요.</span>
+    </div>
+    <p role="status"></p>
+  </section>
   <main id="gallery" hidden>
     <div id="stage"></div>
     <header>
@@ -16,6 +27,7 @@
         <span>강 위의 미술관<small id="title"></small></span>
       </div>
       <div class="tools">
+        <button id="change">전시 선택</button>
         <button id="list" data-icon="grid">작품 목록</button>
       </div>
     </header>
@@ -60,6 +72,7 @@
   <dialog id="catalog">
     <div class="row"><strong>작품 목록</strong><button aria-label="목록 닫기" data-icon="close"></button></div>
     <h2></h2>
+    <a id="editLink">전시 편집실 ↗</a>
     <p id="description"></p>
     <figure><div id="scale"></div><figcaption>실물 크기 비교 · 액자 제외 · 가로 × 세로</figcaption></figure>
     <div id="items"></div>

@@ -39,6 +39,11 @@ namespace Gallery.Presentation
             eye=camera;
             look=setPose;
             dir=Path.GetFullPath(Path.Combine(Application.dataPath,"..","Exhibition"));
+            var args=Environment.GetCommandLineArgs();
+            int pack=Array.IndexOf(args,"-galleryPack");
+            if(pack>=0 && pack+1<args.Length && Guid.TryParseExact(args[pack+1],"N",out var key))
+                dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "RiverGallery","Exhibitions",key.ToString("N"));
             string json=File.ReadAllText(Path.Combine(dir,"plan.json"));
             hall=JsonUtility.FromJson<Exhibition>(json);
             install(json);

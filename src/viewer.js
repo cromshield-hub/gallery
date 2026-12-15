@@ -3,8 +3,8 @@ import { viewpoint } from './display.js'
 
 const clamp = (n,min,max) => Math.max(min,Math.min(n,max))
 
-export async function createViewer(stage, visit, pictures, rooms, title, enlarge) {
-  const hall = layoutHall(rooms, visit.tour)
+export async function createViewer(stage, visit, pictures, rooms, title, enlarge, layout) {
+  const hall = layoutHall(rooms, visit.tour, layout)
   const unity = import.meta.env.MODE === 'unity'
   const {mount} = unity ? await import('./unity.js') : await import('./preview.js')
   const view = await mount(stage,hall,visit.tour,pictures,title,onPick)
@@ -23,7 +23,7 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
     const direction = {x:-Math.sin(yaw)*Math.cos(pitch),z:-Math.cos(yaw)*Math.cos(pitch)}
     const index = nearby(hall,position,direction)
     visit.approach(index)
-    canvas.setAttribute('aria-label', index < 0 ? '전시 홀' : visit.stop.art.alt)
+    canvas.setAttribute('aria-label', index < 0 ? '전시 홀' : (visit.stop.art.alt||visit.stop.art.title))
   }
 
   function draw() {

@@ -1,17 +1,19 @@
 import { installation } from './display.js'
 // Metres, Y up. Each former room occupies one bay along a single central aisle.
-export function layoutHall(rooms, tour) {
+export function layoutHall(rooms, tour, layout = {}) {
   const eyeHeight = 1.58, clearance = .35
-  const width = 25.5
-  const pitch = 55 / 3
-  const depth = rooms.length * pitch
+  const width = layout.width ?? 25.5
+  const pitch = layout.pitch ?? 55 / 3
+  if (!Number.isFinite(width) || width<24 || width>36 || !Number.isFinite(pitch) || pitch<18 || pitch>24)
+    throw Error('홀 폭은 24~36m, 구역 간격은 18~24m로 설정하세요.')
+  const depth = Math.max(19, rooms.length * pitch)
   const blocks = []
   const bays = []
   const mounts = []
   const addBlock = (x,z,w,d,type) => blocks.push({x,z,w,d,type})
   rooms.forEach((room,i) => {
     const z = depth/2 - 8.8 - i*pitch
-    const bay = { room, z, number:i+1, offset:i===0 ? 4.8 : 0 }
+    const bay = { room, z, number:i+1, offset:i===0 && layout.staggered!==false ? 4.8 : 0 }
     bays.push(bay)
     for (const side of [-1,1]) {
       const x = side * 5.2
@@ -26,8 +28,8 @@ export function layoutHall(rooms, tour) {
     }
     if (i===0) {
       addBlock(7.4,z+1.75,.92,.92,'column')
-      addBlock(4.6,z+2.35,4.2,1.8,'bench')
-    } else addBlock(i%2 ? 5.2 : -5.2,z-7,4.2,1.8,'bench')
+      if (room.bench!==false && bay.offset) addBlock(4.6,z+2.35,4.2,1.8,'bench')
+    } else if(room.bench!==false) addBlock(i%2 ? 5.2 : -5.2,z-7,4.2,1.8,'bench')
   })
   for (const {room,wall,art} of tour) {
     const bay = bays.find(b => b.room.id === room.id)
