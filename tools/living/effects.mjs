@@ -1,4 +1,4 @@
-import plan from './violin.json' with {type:'json'}
+import plan from '../data/animations/violin.json' with {type:'json'}
 
 // Omit an entry from the plan to remove it, or set enabled to false for opt-in.
 export const effects=plan.effects.map(({id,label,enabled,parent})=>[id,label,enabled,parent])

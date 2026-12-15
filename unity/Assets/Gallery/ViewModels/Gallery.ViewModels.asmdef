@@ -1,0 +1,8 @@
+{
+  "name": "Gallery.ViewModels",
+  "references": [
+    "Gallery.Model",
+    "Gallery.Logic"
+  ],
+  "noEngineReferences": true
+}

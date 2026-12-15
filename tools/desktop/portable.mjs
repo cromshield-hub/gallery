@@ -1,8 +1,8 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {openPack} from '../../src/pack.js'
-import {buildScene} from '../../src/scene.js'
+import {openPack} from '../../src/logic/exhibitionPack.js'
+import {buildScene} from '../../src/logic/scene.js'
 
 // Only generated indices reach the filesystem, never author-controlled filenames.
 export function writeExhibition(pack,folder) {

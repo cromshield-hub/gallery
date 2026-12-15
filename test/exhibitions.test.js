@@ -3,16 +3,18 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {exhibitionProject,buildScene} from '../src/exhibitions.js'
-import {openPack,makePack,addArtwork,checkProject,newArtwork,withDocents,exportDocents} from '../src/pack.js'
-import {layoutHall,walkingRoute,walkable} from '../src/hall.js'
-import {planTour} from '../src/gallery.js'
-import {viewpoint} from '../src/display.js'
+import {exhibitionProject,buildScene} from '../src/infrastructure/exhibitionRepository.js'
+import {addArtwork,newArtwork} from '../src/models/catalogue.js'
+import {withDocents,exportDocents} from '../src/models/docent.js'
+import {openPack,makePack,checkProject} from '../src/logic/exhibitionPack.js'
+import {layoutHall,walkingRoute,walkable} from '../src/logic/hall.js'
+import {planTour} from '../src/logic/tour.js'
+import {viewpoint} from '../src/logic/installation.js'
 import {writeExhibition} from '../tools/desktop/portable.mjs'
 import {staticFile} from '../tools/serve-gallery.mjs'
 
 const read=name=>JSON.parse(readFileSync('public/'+name))
-const entries=read('exhibitions/index.json')
+const entries=read('data/galleries/index.json')
 const get=id=>exhibitionProject(entries.find(e=>e.id===id),read)
 const embed=a=>'data:image/png;base64,'+readFileSync('public/'+a.image).toString('base64')
 const sample=async()=>{
@@ -38,7 +40,7 @@ test('전시 파일 한 개로 웹과 Windows 홀, 이미지, 해설을 복원�
   const original=await sample()
   original.exhibition.layout={width:29,pitch:22,staggered:false}
   const pack=await makePack(original,embed)
-  assert.equal(original.collection[0].image,'art/violin.png')
+  assert.equal(original.collection[0].image,'data/artworks/chagall-studies/images/violin.png')
   assert.equal(pack.exhibition.space,undefined)
   const restored=openPack(JSON.parse(JSON.stringify(pack)))
   const scene=buildScene(restored)
@@ -55,7 +57,7 @@ test('전시 파일 한 개로 웹과 Windows 홀, 이미지, 해설을 복원�
   assert.deepEqual(work.guide,original.collection[0].guide)
   assert.equal(work.original,false)
   assert.equal(work.byline,original.collection[0].credit)
-  assert.deepEqual(readFileSync(join(dir,work.image)),readFileSync('public/art/violin.png'))
+  assert.deepEqual(readFileSync(join(dir,work.image)),readFileSync('public/data/artworks/chagall-studies/images/violin.png'))
 })
 
 test('구역이 가득 차면 새 구역을 만들고 홀 모양에 맞는 동선을 계산한다',async()=>{
@@ -89,7 +91,7 @@ test('빈 원고와 잘못된 공간 치수, 외부 이미지 참조를 거부�
 })
 
 test('로컬 플레이어는 전시 디렉터리 밖의 파일을 제공하지 않는다',async()=>{
-  assert.equal((await staticFile('public','/gallery.json')).type,'application/json')
+  assert.equal((await staticFile('public','/data/galleries/index.json')).type,'application/json')
   await assert.rejects(staticFile('public','/..%2Fpackage.json'))
   await assert.rejects(staticFile('public','/%5C..%5Cpackage.json'))
 })

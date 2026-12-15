@@ -1,0 +1,24 @@
+[
+  {
+    "id": "rousseau",
+    "path": "data/galleries/rousseau.json",
+    "artist": "앙리 루소",
+    "latin": "Henri Rousseau",
+    "title": "꿈꾸는 밀림",
+    "years": "1844 – 1910",
+    "edition": "공개 도판",
+    "accent": "#173e34",
+    "cover": "monkeys"
+  },
+  {
+    "id": "chagall",
+    "path": "data/galleries/chagall.json",
+    "artist": "마르크 샤갈",
+    "latin": "Marc Chagall",
+    "title": "한 화면에 사는 두 도시",
+    "years": "1887 – 1985",
+    "edition": "AI 습작",
+    "accent": "#20304b",
+    "cover": "violin"
+  }
+]

@@ -1,6 +1,6 @@
 import {mkdirSync,existsSync,readFileSync,writeFileSync,renameSync} from 'node:fs'
 import {dirname} from 'node:path'
-import {exhibitionProject} from '../src/exhibitions.js'
+import {exhibitionProject} from '../src/infrastructure/exhibitionRepository.js'
 const read=path=>JSON.parse(readFileSync('public/'+path,'utf8'))
 const optional=process.argv.includes('--optional')
 let failures=0
@@ -15,7 +15,7 @@ function dimensions(b) {
   }
   throw Error('Missing JPEG dimensions')
 }
-for (const entry of read('exhibitions/index.json')) {
+for (const entry of read('data/galleries/index.json')) {
   const {collection}=await exhibitionProject(entry,read)
   let total=0
   for (const art of collection.filter(a=>a.imageUrl)) {

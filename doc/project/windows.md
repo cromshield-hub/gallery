@@ -40,7 +40,7 @@ Windows x64에 Unity Hub의 Unity 6 에디터, Windows Mono 플레이어와 Web 
 1. 소스를 내려받아 압축을 풀고 Windows 명령 프롬프트에서 `Build-Windows.cmd --neural`을 실행한다. 최초에는 도록, 이미지 디코더, 한국어 음성 모델과 ONNX 런타임을 받는다. 기본 명령 `Build-Windows.cmd`는 신경망 모델이 없을 때 설치된 한국어 SAPI 음성을 사용한다. 두 음성이 모두 없으면 자막을 제공한다. 미술관 실행 후 신경망 음성 합성이 진행되므로 콘솔에 Korean voice ready가 표시될 때까지 기다린다.
 2. 실행기는 네트워크 경로에서도 로컬 드라이브로 전환한 뒤 입력 파일을 `%LOCALAPPDATA%\RiverGallery\native-*`에 복사한다. 빌드 로그는 이곳의 `Windows.log`이고 첫 실행 로그는 `Player.log`이다.
 3. Unity가 Win64 Mono 릴리스 플레이어를 빌드한 뒤 설치 도면과 라벨, 해설을 `Windows\Exhibition`에 기록한다. 첫 실행부터 사용자가 직접 이동한다. 성능 측정과 자동 화면 캡처는 실행하지 않는다.
-4. 도록 또는 전시 순서를 바꾸려면 기존 전시 JSON과 `tools/desktop/docent.json`의 ID를 맞춘다. `tools/desktop/catalogue.mjs`는 배치와 도슨트 자료를 결합한다. 현재 전시를 바꿀 때 모델과 배치 로직은 유지할 수 있다. 파일을 교체한 뒤 실행기를 다시 사용한다.
+4. 도록 또는 전시 순서를 바꾸려면 기존 전시 JSON과 `tools/data/private/chagall/docent.ko.json`의 ID를 맞춘다. `tools/desktop/catalogue.mjs`는 배치와 도슨트 자료를 결합한다. 현재 전시를 바꿀 때 모델과 배치 로직은 유지할 수 있다. 파일을 교체한 뒤 실행기를 다시 사용한다.
 
 ## 한국어 음성 교체
 
@@ -63,7 +63,7 @@ Windows x64에 Unity Hub의 Unity 6 에디터, Windows Mono 플레이어와 Web 
 
 작품 © Marc Chagall / ADAGP, Paris. 원작 도판과 출처는 개인 PC의 `%LOCALAPPDATA%\RiverGallery\Chagall`에만 저장한다. 개인 감상 범위와 공개 이용은 구분한다. [저작권법 제30조](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033063043)와 [샤갈 유산 관리처의 복제 및 공개 이용 안내](https://www.marcchagall.com/en/rights-and-reproductions)를 참조한다. 공개 전시와 재배포에 필요한 권리는 확인되지 않았다. 작품 파일과 원작이 보이는 캡처는 GitHub와 Pages에 포함하지 않는다. 공개 WebGL판의 AI 습작은 기존 명칭과 설명을 유지한다.
 
-이미지를 받지 못하면 해당 작품의 습작과 그 습작에 맞는 설명을 함께 사용한다. 소장처가 이미지 파일이나 주소를 바꾸면 `tools/desktop/sources.json`과 원본을 대조한다. 자동 검사는 크기와 비율을 확인하며 작품의 진위를 판정하지 않는다. 바이올린 연주자 사진의 촬영용 색상표는 해당 파일 해시가 일치할 때만 화면에서 제외한다. 퐁피두센터에서 가져온 두 도판은 세로 800픽셀로 확대 선명도에 한계가 있다.
+이미지를 받지 못하면 해당 작품의 습작과 그 습작에 맞는 설명을 함께 사용한다. 소장처가 이미지 파일이나 주소를 바꾸면 `tools/data/private/chagall/sources.json`과 원본을 대조한다. 자동 검사는 크기와 비율을 확인하며 작품의 진위를 판정하지 않는다. 바이올린 연주자 사진의 촬영용 색상표는 해당 파일 해시가 일치할 때만 화면에서 제외한다. 퐁피두센터에서 가져온 두 도판은 세로 800픽셀로 확대 선명도에 한계가 있다.
 
 ## 렌더링
 

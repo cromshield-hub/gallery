@@ -1,4 +1,4 @@
-import plan from './violin.json' with {type:'json'}
+import plan from '../data/animations/violin.json' with {type:'json'}
 
 export const {notes,bass,periods}=plan
 export const chimes=plan.chimes.map(({time,hz,gain})=>[time,hz,gain])

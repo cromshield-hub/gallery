@@ -101,9 +101,10 @@ try {
       await page.click('#center')
       const tour = await page.evaluate(async () => {
         const read = async path => (await fetch(path)).json()
-        const config = await read('gallery.json')
+        const config = await read('data/galleries/chagall.json')
         const works = await read(config.collection)
-        return config.tour.map(stop=>works.find(w=>w.id===stop.work))
+        const scripts = await read(config.docent)
+        return config.tour.map(({work})=>({...works.find(w=>w.id===work),...scripts[work]}))
       })
       for (const [i,work] of tour.entries()) {
         await page.click('#list')

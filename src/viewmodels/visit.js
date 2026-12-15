@@ -1,0 +1,122 @@
+export class Visit extends EventTarget {
+  constructor(tour, voice) {
+    super()
+    this.tour = tour
+    this.voice = voice
+    this.saved = new Set()
+    this.index = 0
+    this.atWork = true
+    this.version = 'guide'
+    this.resetGuide()
+  }
+
+  get stop() { return this.tour[this.index] }
+  get script() { return this.stop.art[this.track] }
+  get caption() { return this.script[this.line] }
+  get trackName() { return {guide:'짧은 해설', story:'긴 이야기', answer:'질문과 답'}[this.track] }
+  get playing() { return this.state === 'playing' }
+  get playLabel() {
+    if (this.playing) return '일시정지'
+    if (this.state === 'paused') return '이어듣기'
+    if (this.state === 'ended') return '다시 듣기'
+    return '도슨트 듣기'
+  }
+
+  notify() { this.dispatchEvent(new Event('change')) }
+
+  select(index) {
+    const next = (index + this.tour.length) % this.tour.length
+    this.approach(next)
+    this.dispatchEvent(new Event('navigate'))
+  }
+
+  approach(index) {
+    if (index < 0 && !this.atWork) return
+    if (index === this.index && this.atWork) return
+    this.atWork = index >= 0
+    if (this.atWork) this.index = index
+    if (!this.stop.art.story?.length) this.version = 'guide'
+    this.resetGuide()
+    this.notify()
+  }
+
+  choose(version) {
+    if (!this.stop.art[version]?.length || this.track === version) return
+    const resume = this.playing
+    this.version = version
+    this.resetGuide()
+    if (resume) this.play()
+    else this.notify()
+  }
+
+  bookmark() {
+    const id = this.stop.art.id
+    if (this.saved.has(id)) this.saved.delete(id)
+    else this.saved.add(id)
+    this.notify()
+  }
+
+  resetGuide() {
+    this.voice.stop()
+    this.returnLine = 0
+    this.track = this.version
+    this.line = 0
+    this.state = 'idle'
+    this.textOnly = false
+  }
+
+  closeGuide() {
+    this.resetGuide()
+    this.notify()
+  }
+
+  toggle() {
+    if (this.playing) {
+      this.voice.stop()
+      this.state = 'paused'
+      this.notify()
+    } else {
+      if (this.state === 'ended') this.line = 0
+      this.play()
+    }
+  }
+
+  switchTrack() {
+    if (this.track === 'answer') {
+      this.track = this.version
+      this.line = this.returnLine
+    } else {
+      this.returnLine = this.line
+      this.track = 'answer'
+      this.line = 0
+    }
+    this.play()
+  }
+
+  seek(line) {
+    this.line = Math.max(0, Math.min(line,this.script.length-1))
+    if (this.playing) this.play()
+    else {
+      this.state = 'paused'
+      this.notify()
+    }
+  }
+
+  play() {
+    this.voice.stop()
+    this.state = 'playing'
+    this.notify()
+    this.voice.speak(this.caption, () => {
+      if (this.line + 1 < this.script.length) {
+        this.line++
+        this.play()
+      } else {
+        this.state = 'ended'
+        this.notify()
+      }
+    }, () => {
+      this.textOnly = true
+      this.notify()
+    })
+  }
+}

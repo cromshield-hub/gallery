@@ -3,20 +3,19 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {desktopPlan} from '../tools/desktop/catalogue.mjs'
 
-import {planTour} from '../src/gallery.js'
-import {layoutHall} from '../src/hall.js'
-import {scenePlan} from '../src/scene.js'
+import {planTour} from '../src/logic/tour.js'
+import {layoutHall} from '../src/logic/hall.js'
+import {scenePlan} from '../src/logic/scene.js'
 import {pcm,pronunciation} from '../tools/desktop/speech.mjs'
 
 const data = path => JSON.parse(readFileSync(path,'utf8'))
-const gallery=data('public/gallery.json')
-const rooms=data('public/'+gallery.space)
-const collection=data('public/'+gallery.collection)
+import {exhibitionProject} from '../src/infrastructure/exhibitionRepository.js'
+const {exhibition:gallery,rooms,collection}=await exhibitionProject({path:'data/galleries/chagall.json'},p=>data('public/'+p))
 const tour=planTour(gallery,rooms,collection)
 const buildPlan=()=>scenePlan(layoutHall(rooms,tour),tour,gallery.title)
 const plan=buildPlan()
-const text=data('tools/desktop/docent.json')
-const sources=data('tools/desktop/sources.json')
+const text=data('tools/data/private/chagall/docent.ko.json')
+const sources=data('tools/data/private/chagall/sources.json')
 
 test('Windows용 도록의 치수와 해설이 작품 ID를 따라간다',()=>{
   const ordered={...plan,works:plan.works.toReversed()}

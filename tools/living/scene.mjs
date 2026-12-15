@@ -1,4 +1,4 @@
-import plan from './violin.json' with {type:'json'}
+import plan from '../data/animations/violin.json' with {type:'json'}
 import {settings} from './effects.mjs'
 import {notes,periods,cycle,runs,gust,chimes} from './score.mjs'
 

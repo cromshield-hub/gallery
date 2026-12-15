@@ -4,14 +4,14 @@ import {gzipSync} from 'node:zlib'
 import {resolve,dirname} from 'node:path'
 import {tracks} from './sound.mjs'
 import {cycle,notes} from './score.mjs'
-import plan from './violin.json' with {type:'json'}
+import plan from '../data/animations/violin.json' with {type:'json'}
 
 const source=name=>readFileSync(new URL(name,import.meta.url),'utf8')
 const [img=resolve(process.env.LOCALAPPDATA||'.','RiverGallery/Chagall/violin.png'),
   folder='build/living',output='build/living/Violin.html']=process.argv.slice(2)
 const web=img==='--web'
 const png=web?null:readFileSync(img)
-const hash=JSON.parse(source('../desktop/sources.json')).violin.printHash
+const hash=JSON.parse(source('../data/private/chagall/sources.json')).violin.printHash
 if(!web && createHash('sha256').update(png).digest('hex')!==hash) throw Error('The animation rig requires the matching 1440 × 1758 reproduction.')
 if(notes.length%2!==0) throw Error('Bow does not close')
 
@@ -46,7 +46,7 @@ function bundle(...names){
 }
 const worker=bundle('score.mjs','sound.mjs','worker.js')
 const script=[
-  web?'const imageURL="art/violin.png"; const printHash="'+hash+'"':
+  web?'const imageURL="data/artworks/chagall-studies/images/violin.png"; const printHash="'+hash+'"':
   'const imageURL="data:image/png;base64,'+png.toString('base64')+'"',
   'const bank='+JSON.stringify(bank),
   'const composer='+JSON.stringify(worker),
@@ -67,7 +67,7 @@ console.log(output,Buffer.byteLength(html),'bytes,',notes.length+' strokes,',cyc
 if(process.argv[5]==='--unity'){
   const target=resolve('build/living/unity')
   mkdirSync(target,{recursive:true})
-  writeFileSync(resolve(target,'violin.json'),source('violin.json'))
+  writeFileSync(resolve(target,'violin.json'),source('../data/animations/violin.json'))
   for(const {id,rate,pcm} of tracks(recordings)){
     const header=Buffer.alloc(44)
     header.write('RIFF'); header.writeUInt32LE(pcm.byteLength+36,4)

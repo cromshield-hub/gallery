@@ -9,7 +9,7 @@ if (!(Test-Path "$deps\node_modules\sharp\package.json")) {
     & npm.cmd install --prefix "$deps" --no-save --no-audit --no-fund --ignore-scripts sharp@0.34.5
 }
 if (Test-Path "$deps\node_modules\sharp\package.json") {
-    Copy-Item -LiteralPath ./tools/desktop/import.mjs,./tools/desktop/sources.json -Destination $deps -Force
+    Copy-Item -LiteralPath ./tools/desktop/import.mjs -Destination $deps -Force
     & node.exe "$deps\import.mjs" | Tee-Object -FilePath import.log
 } else {
     Write-Warning 'Image decoder unavailable. Existing local art files can still be used.'

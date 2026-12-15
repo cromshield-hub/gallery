@@ -3,9 +3,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 const read = name => JSON.parse(fs.readFileSync(name,'utf8'))
-const sources = read(new URL('./sources.json',import.meta.url))
+const sources = read('tools/data/private/chagall/sources.json')
 const cache = path.join(process.env.LOCALAPPDATA,'RiverGallery','Chagall')
-const catalogue = read('public/collection.json')
+const catalogue = read('public/data/artworks/chagall-studies/collection.json')
 fs.mkdirSync(cache,{recursive:true})
 async function get(url) {
   const res = await fetch(url,{signal:AbortSignal.timeout(20000)})

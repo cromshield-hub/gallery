@@ -12,7 +12,7 @@ if ($PreparedCopy) {
     if ($root -notmatch '^[A-Za-z]:\\' -or $root -ne $env:galleryRun -or (Get-Location).Path -ne $root) {
         throw 'Expected an isolated working directory on a Windows drive.'
     }
-    foreach ($file in @('package-lock.json','src/main.js','public/gallery.json','unity/Assets/Hall.unity','unity/Packages/manifest.json')) {
+    foreach ($file in @('package-lock.json','src/main.js','public/data/galleries/chagall.json','unity/Assets/Hall.unity','unity/Packages/manifest.json')) {
         if (!(Test-Path -LiteralPath (Join-Path $root $file))) { throw "Incomplete local copy: $file" }
     }
 }

@@ -481,7 +481,7 @@
     {
       "id": "violin",
       "title": "마을 위의 선율",
-      "image": "art/violin.png",
+      "image": "data/artworks/chagall-studies/images/violin.png",
       "x": -4.3,
       "z": 19,
       "facing": 1,
@@ -495,7 +495,7 @@
     {
       "id": "night",
       "title": "두 도시의 밤",
-      "image": "art/night.png",
+      "image": "data/artworks/chagall-studies/images/night.png",
       "x": -4.3,
       "z": 0.6666666666666672,
       "facing": 1,
@@ -509,7 +509,7 @@
     {
       "id": "leap",
       "title": "푸른 도약",
-      "image": "art/leap.png",
+      "image": "data/artworks/chagall-studies/images/leap.png",
       "x": -4.3,
       "z": -17.666666666666664,
       "facing": 1,
@@ -523,7 +523,7 @@
     {
       "id": "cello",
       "title": "첼로가 자라는 언덕",
-      "image": "art/cello.png",
+      "image": "data/artworks/chagall-studies/images/cello.png",
       "x": 4.3,
       "z": 14.2,
       "facing": 1,
@@ -537,7 +537,7 @@
     {
       "id": "window",
       "title": "노을을 담은 창",
-      "image": "art/window.png",
+      "image": "data/artworks/chagall-studies/images/window.png",
       "x": 4.3,
       "z": 0.6666666666666672,
       "facing": 1,
@@ -551,7 +551,7 @@
     {
       "id": "dove",
       "title": "막이 오르는 순간",
-      "image": "art/dove.png",
+      "image": "data/artworks/chagall-studies/images/dove.png",
       "x": 4.3,
       "z": -17.666666666666664,
       "facing": 1,

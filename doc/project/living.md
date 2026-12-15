@@ -37,7 +37,7 @@ Violin.html을 Edge 또는 Chrome으로 연 뒤 ‘음악과 함께 감상’을
 
 - violin.json에 악보, 산책 시각, 분리할 영역과 각 주기를 기록한다. score.mjs가 공통 주기를 계산한다. scene.mjs가 도판을 한 번 분리하고, 어깨와 팔꿈치의 두 관절 각도를 활을 잡은 손의 위치에서 구한다. 가려졌던 배경은 주변 붓질로 추정해 채워서 팔과 모자 가장자리가 움직일 때 경계가 보일 수 있다.
 - 도판은 PNG 그대로 사용한다. 일곱 음의 첫 4초씩을 무손실 gzip으로 담는다. 파일을 열면 Web Worker가 DecompressionStream과 sound.mjs를 이용해 선율과 반주, 바람, 종과 발소리를 합성한다. player.js는 네 PCM 트랙을 각자 반복하고 AudioContext 시각으로 화면을 갱신한다. 음향을 켜기 전에는 브라우저의 단조 시계를 사용한다.
-- 사용한 단음은 [Versilian Studios VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) 의 [Solo Violin / Arco Vib](https://github.com/sgossner/VSCO-2-CE/tree/master/Strings/Solo%20Violin/Arco%20Vib) 녹음이다. CC0 조건은 악기 샘플에 해당한다. [작품 자료](https://www.marcchagall.com/en/discovery/materials/pigment/fiddler-1913)와 도판 출처는 tools/desktop/sources.json에서 관리한다.
+- 사용한 단음은 [Versilian Studios VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) 의 [Solo Violin / Arco Vib](https://github.com/sgossner/VSCO-2-CE/tree/master/Strings/Solo%20Violin/Arco%20Vib) 녹음이다. CC0 조건은 악기 샘플에 해당한다. [작품 자료](https://www.marcchagall.com/en/discovery/materials/pigment/fiddler-1913)와 도판 출처는 tools/data/private/chagall/sources.json에서 관리한다.
 
 ## 재생성 및 검사
 
@@ -55,7 +55,7 @@ npm run test:browser -- living build/living/Violin.html
 
 ‘장면 편집’에서 18개 효과를 하나씩 켜거나 끈다. ‘집의 움직임’을 꺼도 두 굴뚝의 연기와 처마에서 떨어지는 눈은 유지된다. 강아지를 끄면 발소리와 발자국, 발밑 눈가루가 멈추고 흰 새는 강아지를 피하는 동작만 생략한다. ‘기본 연출로 복원’으로 초기 상태로 돌아간다. 브라우저가 로컬 저장을 허용하면 같은 파일을 다시 열 때 선택이 유지된다. 저장을 차단한 경우 현재 창에서만 적용된다.
 
-개발자는 tools/living/violin.json의 effects에서 한 줄씩 관리한다. enabled를 false로 두면 처음 열 때 꺼져 있고, 항목을 제거하면 스위치와 동작이 빠진다. 부모를 없앨 때는 parent로 그 항목을 참조하는 자식도 함께 제거한다. 이미 저장한 선택은 기본 설정에 우선한다. 스위치는 연출을 제어하며 HTML에 포함된 소스까지 지우지는 않는다.
+개발자는 tools/data/animations/violin.json의 effects에서 한 줄씩 관리한다. enabled를 false로 두면 처음 열 때 꺼져 있고, 항목을 제거하면 스위치와 동작이 빠진다. 부모를 없앨 때는 parent로 그 항목을 참조하는 자식도 함께 제거한다. 이미 저장한 선택은 기본 설정에 우선한다. 스위치는 연출을 제어하며 HTML에 포함된 소스까지 지우지는 않는다.
 
 ## Unity용 자료와 개인용 Windows 빌드
 
@@ -75,4 +75,4 @@ npm run test:browser -- living build/living/Violin.html --unity
 
 첫 작품의 확대 화면에서 ‘움직이는 그림’을 누르면 waltz.html을 지연 로드한다. 공개 기본값은 AI 습작 〈마을 위의 선율〉이다. 작품 구도에 맞춰 14개 효과를 제공한다. 사용자가 내 도판 열기에서 Violin.html 또는 violin.png를 선택하면 브라우저가 이미지의 SHA-256을 확인하고 18개 효과가 있는 개인용 구도로 전환한다. 선택한 HTML의 코드는 실행하지 않는다. 파일 내용은 서버에 전송하거나 로컬 저장소에 보관하지 않는다. 창을 닫으면 재생도 끝난다.
 
-공개 빌드는 tools/living/bank의 CC0 음원과 public/art/violin.png를 사용한다. npm run build:release 후 npm run test:browser -- unity local로 검사한다. 공개 저장소에 개인 도판, Windows/Exhibition, 개인용 HTML, 테스트 캡처를 커밋하지 않는다.
+공개 빌드는 tools/living/bank의 CC0 음원과 public/data/artworks/chagall-studies/images/violin.png를 사용한다. npm run build:release 후 npm run test:browser -- unity local로 검사한다. 공개 저장소에 개인 도판, Windows/Exhibition, 개인용 HTML, 테스트 캡처를 커밋하지 않는다.

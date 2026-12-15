@@ -1,7 +1,7 @@
 // A clean checkout may not yet contain museum downloads. Never advertise a broken tour.
 import {readFileSync,writeFileSync,existsSync} from 'node:fs'
 const read=p=>JSON.parse(readFileSync('dist/'+p,'utf8'))
-const index='exhibitions/index.json'
+const index='data/galleries/index.json'
 const entries=read(index)
 for(const entry of entries){
   const g=read(entry.path)

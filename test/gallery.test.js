@@ -1,16 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { planTour, Visit } from '../src/gallery.js'
-import { layoutHall, move, nearby, walkable, walkingRoute } from '../src/hall.js'
-import { viewpoint } from '../src/display.js'
-import { scenePlan } from '../src/scene.js'
-import { KoreanVoice } from '../src/voice.js'
+import { Visit } from '../src/viewmodels/visit.js'
+import { planTour } from '../src/logic/tour.js'
+import { layoutHall, move, nearby, walkable, walkingRoute } from '../src/logic/hall.js'
+import { viewpoint } from '../src/logic/installation.js'
+import { scenePlan } from '../src/logic/scene.js'
+import { KoreanVoice } from '../src/infrastructure/koreanVoice.js'
 
+import {exhibitionProject} from '../src/infrastructure/exhibitionRepository.js'
 const read = path => JSON.parse(readFileSync('public/' + path))
-const exhibition = read('gallery.json')
-const rooms = read(exhibition.space)
-const works = read(exhibition.collection)
+const {exhibition,rooms,collection:works}=await exhibitionProject({path:'data/galleries/chagall.json'},read)
 
 test('공간을 추가하고 순서를 바꾸면 작품과 해설이 함께 이동한다', () => {
   const room = { ...rooms[0], id:'annex', size:9 }

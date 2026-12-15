@@ -1,0 +1,9 @@
+{
+  "name": "Gallery.Presentation",
+  "references": [
+    "Gallery.Model",
+    "Gallery.Logic",
+    "Gallery.ViewModels"
+  ],
+  "noEngineReferences": false
+}

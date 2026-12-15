@@ -1,5 +1,7 @@
 # 프로그램을 다시 빌드하지 않고 전시 바꾸기
 
+[전시, 공간, 작품, 도슨트 파일 위치](structure.md)
+
 ## 관람과 편집
 
 이미 패키징한 폴더나 압축을 푼 Windows 폴더에서 `Open-Gallery.cmd`를 실행하면 기존 Unity WebGL 플레이어를 사용한다. Node.js가 필요하며 PC에 설치된 Unity의 Web Build Support에 포함된 Node도 찾는다. 서버는 이 PC의 `http://127.0.0.1:4173/`에서만 열린다. 창을 닫으면 서버가 정지된다. 소스만 받은 경우 최초 한 번 `npm ci`와 `npm run build:release`로 dist를 만든다. Unity Editor를 실행하지 않는다.
@@ -21,7 +23,7 @@
 
 - 편집 가능한 전시 단위는 `exhibition`, `rooms`, `collection`이다. 순서와 설치 위치는 `tour`에서 작품 및 구역 ID로 연결한다. 한 구역의 설치 위치는 front, right, back이다.
 - 공간 크기는 미터 단위다. `exhibition.layout`의 width는 24~36, pitch는 18~24, staggered는 입구 가벽의 어긋남을 정한다. 각 구역의 bench를 false로 두면 벤치와 그 충돌 영역이 함께 빠진다.
-- 웹 운영자는 정적 사이트의 `exhibitions/index.json`에 id, title, artist, path를 가진 항목을 추가할 수 있다. path는 사이트 루트 기준 상대 경로다. 전시 파일 한 개를 가리키거나 기존처럼 space와 collection을 참조하는 전시 명세를 가리킨다. 명세에 docent 경로가 있으면 작품 ID별 원고 파일을 읽는다. 이때 모든 작품에 원고가 있어야 한다. 정적 파일 교체 후 새로고침한다. 소스 저장소에서는 public 아래에 같은 변경을 유지해야 다음 배포에도 남는다.
+- 웹 운영자는 정적 사이트의 `data/galleries/index.json`에 id, title, artist, path를 가진 항목을 추가할 수 있다. path는 사이트 루트 기준 상대 경로다. 전시 파일 한 개를 가리키거나 기존처럼 space와 collection을 참조하는 전시 명세를 가리킨다. 명세에 docent 경로가 있으면 작품 ID별 원고 파일을 읽는다. 이때 모든 작품에 원고가 있어야 한다. 정적 파일 교체 후 새로고침한다. 소스 저장소에서는 public 아래에 같은 변경을 유지해야 다음 배포에도 남는다.
 - 루소 도판을 빠뜨린 배포본은 해당 항목에 pending을 표시한다. 네트워크가 있는 곳에서 `npm run prepare:art`로 소장처 도판을 준비한다. 정적 사이트에 images를 복사한 뒤 해당 항목의 pending을 제거하거나 다음 웹 패키징 때 자동으로 반영한다.
 - 전시 파일 버전은 `river-gallery/1`이다. 웹과 Windows는 동일한 전시 검증, 배치 및 충돌 계산을 거친다. 전시 데이터에는 실행 코드를 넣지 않는다. Windows용 파일명은 생성된 번호를 사용한다. Unity에는 배치와 텍스처를 별도 전송한다.
 
