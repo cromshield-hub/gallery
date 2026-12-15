@@ -15,3 +15,4 @@ tools/**/obj/
 # Private Windows builds and local test captures
 /Windows/
 /Chagall/
+/public/exhibitions/*/images/

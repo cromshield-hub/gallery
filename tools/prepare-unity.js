@@ -1,10 +1,8 @@
 import {readFileSync,writeFileSync} from 'node:fs'
-import {layoutHall} from '../src/hall.js'
-import {planTour} from '../src/gallery.js'
-import {scenePlan} from '../src/scene.js'
+import {buildScene,exhibitionProject} from '../src/exhibitions.js'
 const read = path => JSON.parse(readFileSync('public/'+path,'utf8'))
-const exhibition = read('gallery.json')
-const rooms = read(exhibition.space)
-const tour = planTour(exhibition,rooms,read(exhibition.collection))
-const scene = scenePlan(layoutHall(rooms,tour),tour,exhibition.title)
+const id=process.argv[2] || 'chagall'
+const entry=read('exhibitions/index.json').find(item=>item.id===id)
+if(!entry) throw Error('Unknown exhibition '+id)
+const scene=buildScene(await exhibitionProject(entry,read))
 writeFileSync('unity/Exhibition.json',JSON.stringify(scene,null,2)+'\n')

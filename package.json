@@ -12,7 +12,8 @@
     "build:release": "vite build --base=./ --mode unity && node tools/package-unity.js --published && node tools/living/build.mjs --web",
     "test": "node --test",
     "test:browser": "node tools/check-browser.js",
-    "verify:unity": "node tools/verify-local.js"
+    "verify:unity": "node tools/verify-local.js",
+    "prepare:art": "node tools/art.mjs"
   },
   "dependencies": {
     "three": "0.187.0"
