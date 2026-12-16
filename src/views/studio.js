@@ -70,7 +70,7 @@ export function showStudio({id,original,project,pictures,picture,picturesFor}) {
         <label>가로 (cm)<input id="widthCm" type="number" step="0.1" min="1" max="300"></label>
         <label>세로 (cm)<input id="heightCm" type="number" step="0.1" min="1" max="300"></label>
       </div>
-      <p>액자와 매트를 제외한 크기입니다. 기준 작품과 치수가 달라지면 출처 표시는 생략됩니다.</p>
+      <p id="sizeHint">액자와 매트를 제외한 크기입니다. 기준 작품과 치수가 달라지면 출처 표시는 생략됩니다.</p>
       <label>짧은 해설 · 한 줄에 한 문장<textarea id="guide" rows="5"></textarea></label>
       <label>긴 이야기 · 한 줄에 한 문장<textarea id="story" rows="10"></textarea></label>
       <label>질문<input id="prompt"></label>
@@ -175,6 +175,7 @@ export function showStudio({id,original,project,pictures,picture,picturesFor}) {
     bind('art',art,'title')
     bind('alt',art,'alt')
     bind('credit',art,'credit')
+    field('sizeHint').textContent=art.displayOnly?'원본의 실측값은 확인되지 않았습니다. 전시용 도판 크기입니다.':'액자와 매트를 제외한 크기입니다. 기준 작품과 치수가 달라지면 출처 표시는 생략됩니다.'
     bind('widthCm',art,'widthCm')
     bind('heightCm',art,'heightCm')
     bind('guide',art,'guide',true)
@@ -220,6 +221,8 @@ export function showStudio({id,original,project,pictures,picture,picturesFor}) {
           newArtwork('art-'+crypto.randomUUID(),file.name.replace(/\.[^.]+$/,''),data)
         delete art.panel
         delete art.imageUrl
+        delete art.detail
+        delete art.detailUrl
         delete art.motion
         const [,canvas]=await picture(art)
         pictures.set(art.id,canvas)

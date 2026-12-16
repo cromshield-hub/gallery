@@ -1,0 +1,288 @@
+[
+  {
+    "id": "magpie",
+    "title": "까치",
+    "credit": "클로드 모네 · 1868–1869",
+    "originalTitle": "La Pie",
+    "date": "1868–1869",
+    "alt": "눈밭의 푸른 그림자와 나무 울타리 위 까치",
+    "widthCm": 130,
+    "heightCm": 89,
+    "sizeSource": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg",
+    "matCm": 0,
+    "source": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg",
+    "rights": "Wikimedia Commons · Public Domain",
+    "rightsSource": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg",
+    "sourcePixels": [
+      4289,
+      2909
+    ],
+    "image": "data/artworks/christmas/images/magpie.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg/960px-Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg",
+    "detail": "data/artworks/christmas/images/magpie-full.jpg",
+    "detailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg/3840px-Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg",
+    "motion": {
+      "animation": "magpie",
+      "music": "footprints",
+      "sounds": [
+        "wind",
+        "bird",
+        "snow"
+      ]
+    },
+    "theme": "세상에서 가장 조용한 아침",
+    "detailPixels": [
+      3840,
+      2604
+    ]
+  },
+  {
+    "id": "kanbara",
+    "title": "간바라의 눈 내리는 저녁",
+    "credit": "우타가와 히로시게 · 1833–1834년경",
+    "originalTitle": "A Snowy Evening at Kanbara Station",
+    "date": "1833–1834년경",
+    "alt": "눈 덮인 지붕 앞 비탈길을 걷는 세 사람",
+    "widthCm": 35.9,
+    "heightCm": 24.1,
+    "sizeSource": "https://www.metmuseum.org/art/collection/search/36937",
+    "matCm": 7,
+    "source": "https://www.metmuseum.org/art/collection/search/36937",
+    "rights": "The Met · Rogers Fund, 1918, JP486 · CC0",
+    "rightsSource": "https://www.metmuseum.org/hubs/open-access",
+    "image": "data/artworks/christmas/images/kanbara.jpg",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/as/web-large/DP122189.jpg",
+    "detail": "data/artworks/christmas/images/kanbara-full.jpg",
+    "detailUrl": "https://images.metmuseum.org/CRDImages/as/original/DP122189.jpg",
+    "motion": {
+      "animation": "kanbara",
+      "music": "snowfall",
+      "sounds": [
+        "wind",
+        "steps"
+      ]
+    },
+    "theme": "눈 속을 걷는 사람들",
+    "detailPixels": [
+      3698,
+      2512
+    ],
+    "sizeScope": "그림 영역"
+  },
+  {
+    "id": "ice",
+    "title": "얼음 위의 풍경",
+    "credit": "헨드릭 아베르캄프 · 1625년경",
+    "originalTitle": "A Scene on the Ice",
+    "date": "1625년경",
+    "alt": "얼어붙은 물 위에 모인 스케이트 타는 사람들과 말썰매",
+    "widthCm": 77,
+    "heightCm": 39.2,
+    "sizeSource": "https://www.nga.gov/artworks/50721-scene-ice",
+    "matCm": 0,
+    "source": "https://www.nga.gov/artworks/50721-scene-ice",
+    "rights": "National Gallery of Art · Open Access · Public Domain",
+    "rightsSource": "https://www.nga.gov/artworks/free-images-and-open-access",
+    "image": "data/artworks/christmas/images/ice.jpg",
+    "imageUrl": "https://api.nga.gov/iiif/af3e7276-2f9f-47ab-92dd-4a79b4aa9178/full/960,/0/default.jpg",
+    "detail": "data/artworks/christmas/images/ice-full.jpg",
+    "detailUrl": "https://api.nga.gov/iiif/af3e7276-2f9f-47ab-92dd-4a79b4aa9178/full/3000,/0/default.jpg",
+    "motion": {
+      "animation": "ice",
+      "music": "deck",
+      "sounds": [
+        "skates",
+        "children",
+        "bells",
+        "dog"
+      ]
+    },
+    "theme": "마을 전체가 놀이터가 되는 날",
+    "detailPixels": [
+      3000,
+      1523
+    ]
+  },
+  {
+    "id": "tomte",
+    "title": "크리스마스 카드",
+    "credit": "제니 뉘스트룀 · 1899년경",
+    "originalTitle": "Christmas Card",
+    "date": "1899년경",
+    "alt": "선물을 든 북유럽의 크리스마스 요정 율톰테",
+    "widthCm": 55,
+    "heightCm": 80.1,
+    "displayOnly": true,
+    "matCm": 0,
+    "source": "https://commons.wikimedia.org/wiki/File:Julemotiv_tegnet_av_Jenny_Nystr%C3%B8m_%2824207693358%29_-_Original.jpg",
+    "rights": "Wikimedia Commons · Public Domain",
+    "rightsSource": "https://commons.wikimedia.org/wiki/File:Julemotiv_tegnet_av_Jenny_Nystr%C3%B8m_%2824207693358%29_-_Original.jpg",
+    "sourcePixels": [
+      5752,
+      8378
+    ],
+    "image": "data/artworks/christmas/images/tomte.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Julemotiv_tegnet_av_Jenny_Nystr%C3%B8m_%2824207693358%29_-_Original.jpg/500px-Julemotiv_tegnet_av_Jenny_Nystr%C3%B8m_%2824207693358%29_-_Original.jpg",
+    "detail": "data/artworks/christmas/images/tomte-full.jpg",
+    "detailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Julemotiv_tegnet_av_Jenny_Nystr%C3%B8m_%2824207693358%29_-_Original.jpg/1920px-Julemotiv_tegnet_av_Jenny_Nystr%C3%B8m_%2824207693358%29_-_Original.jpg",
+    "motion": {
+      "animation": "tomte",
+      "music": "sugar",
+      "sounds": [
+        "wind",
+        "snow",
+        "chime"
+      ]
+    },
+    "theme": "크리스마스 요정의 비밀",
+    "detailPixels": [
+      1920,
+      2797
+    ]
+  },
+  {
+    "id": "santa",
+    "title": "유쾌한 산타클로스",
+    "credit": "토머스 내스트 · 1881",
+    "originalTitle": "Merry Old Santa Claus",
+    "date": "1881",
+    "alt": "파이프를 물고 장난감을 가득 안은 산타클로스의 흑백 판화",
+    "widthCm": 70,
+    "heightCm": 99.5,
+    "displayOnly": true,
+    "matCm": 0,
+    "source": "https://commons.wikimedia.org/wiki/File:Merry_Old_Santa_Claus,_by_Thomas_Nast,_1881.jpg",
+    "rights": "Wikimedia Commons · Public Domain",
+    "rightsSource": "https://commons.wikimedia.org/wiki/File:Merry_Old_Santa_Claus,_by_Thomas_Nast,_1881.jpg",
+    "sourcePixels": [
+      1064,
+      1512
+    ],
+    "image": "data/artworks/christmas/images/santa.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Merry_Old_Santa_Claus,_by_Thomas_Nast,_1881.jpg/500px-Merry_Old_Santa_Claus,_by_Thomas_Nast,_1881.jpg",
+    "detail": "data/artworks/christmas/images/santa-full.jpg",
+    "detailUrl": "https://upload.wikimedia.org/wikipedia/commons/9/91/Merry_Old_Santa_Claus,_by_Thomas_Nast,_1881.jpg",
+    "motion": {
+      "animation": "santa",
+      "music": "jingle",
+      "sounds": [
+        "fabric",
+        "bells",
+        "laugh"
+      ]
+    },
+    "theme": "산타가 우리를 발견했다",
+    "detailPixels": [
+      1064,
+      1512
+    ]
+  },
+  {
+    "id": "christmas-eve",
+    "title": "크리스마스이브",
+    "credit": "칼 라르손 · 1904–1905",
+    "originalTitle": "Julaftonen",
+    "date": "1904–1905",
+    "alt": "성탄 음식을 차린 긴 식탁과 그 곁에 모인 가족",
+    "widthCm": 120,
+    "heightCm": 82.4,
+    "displayOnly": true,
+    "matCm": 0,
+    "source": "https://commons.wikimedia.org/wiki/File:Julaftonen_av_Carl_Larsson_1904.jpg",
+    "rights": "Wikimedia Commons · Public Domain",
+    "rightsSource": "https://commons.wikimedia.org/wiki/File:Julaftonen_av_Carl_Larsson_1904.jpg",
+    "sourcePixels": [
+      4000,
+      2746
+    ],
+    "image": "data/artworks/christmas/images/christmas-eve.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Julaftonen_av_Carl_Larsson_1904.jpg/960px-Julaftonen_av_Carl_Larsson_1904.jpg",
+    "detail": "data/artworks/christmas/images/christmas-eve-full.jpg",
+    "detailUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Julaftonen_av_Carl_Larsson_1904.jpg",
+    "motion": {
+      "animation": "christmas-eve",
+      "music": "wish",
+      "sounds": [
+        "dishes",
+        "wood",
+        "voices",
+        "children"
+      ]
+    },
+    "theme": "누군가 우리를 기다리고 있는 집",
+    "detailPixels": [
+      4000,
+      2746
+    ]
+  },
+  {
+    "id": "silent-night",
+    "title": "즐거운 크리스마스",
+    "credit": "비고 요한센 · 1891",
+    "originalTitle": "Glade jul",
+    "date": "1891",
+    "alt": "촛불이 빛나는 트리를 손잡고 둘러싼 가족",
+    "widthCm": 158.5,
+    "heightCm": 127.2,
+    "sizeSource": "https://commons.wikimedia.org/wiki/File:Viggo_Johansen_-_Glade_jul_-_1891.jpg",
+    "matCm": 0,
+    "source": "https://commons.wikimedia.org/wiki/File:Viggo_Johansen_-_Glade_jul_-_1891.jpg",
+    "rights": "Wikimedia Commons · Public Domain",
+    "rightsSource": "https://commons.wikimedia.org/wiki/File:Viggo_Johansen_-_Glade_jul_-_1891.jpg",
+    "sourcePixels": [
+      9167,
+      7382
+    ],
+    "image": "data/artworks/christmas/images/silent-night.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Viggo_Johansen_-_Glade_jul_-_1891.jpg/960px-Viggo_Johansen_-_Glade_jul_-_1891.jpg",
+    "detail": "data/artworks/christmas/images/silent-night-full.jpg",
+    "detailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Viggo_Johansen_-_Glade_jul_-_1891.jpg/3840px-Viggo_Johansen_-_Glade_jul_-_1891.jpg",
+    "motion": {
+      "animation": "silent-night",
+      "music": "silent",
+      "sounds": [
+        "fire",
+        "wood",
+        "children",
+        "fabric",
+        "wind"
+      ]
+    },
+    "theme": "빛이 살아나는 순간",
+    "detailPixels": [
+      3840,
+      3092
+    ]
+  },
+  {
+    "id": "nativity",
+    "title": "목자들의 경배",
+    "credit": "조반니 지롤라모 사볼도 · 1530년대",
+    "originalTitle": "The Adoration of the Shepherds",
+    "date": "1530년대",
+    "alt": "아기에게 모인 사람들의 시선과 오른쪽 위 먼 하늘의 천사",
+    "widthCm": 119.7,
+    "heightCm": 84.5,
+    "sizeSource": "https://www.nga.gov/artworks/46185-adoration-shepherds",
+    "matCm": 0,
+    "source": "https://www.nga.gov/artworks/46185-adoration-shepherds",
+    "rights": "National Gallery of Art · Open Access · Public Domain",
+    "rightsSource": "https://www.nga.gov/artworks/free-images-and-open-access",
+    "image": "data/artworks/christmas/images/nativity.jpg",
+    "imageUrl": "https://api.nga.gov/iiif/2503e799-4135-4df3-91bd-48bdfbbf2873/full/960,/0/default.jpg",
+    "detail": "data/artworks/christmas/images/nativity-full.jpg",
+    "detailUrl": "https://api.nga.gov/iiif/2503e799-4135-4df3-91bd-48bdfbbf2873/full/3000,/0/default.jpg",
+    "motion": {
+      "animation": "nativity",
+      "music": "chorale",
+      "sounds": [
+        "air"
+      ]
+    },
+    "theme": "모든 소리가 멈춘 밤",
+    "detailPixels": [
+      3000,
+      2082
+    ]
+  }
+]

@@ -1,3 +1,5 @@
+import {dimensions} from '../models/catalogue.js'
+import {createSoundstage} from '../infrastructure/soundstage.js'
 import {copy} from './picture.js'
 const $ = selector => document.querySelector(selector)
 const icons = {
@@ -26,16 +28,23 @@ export function bindUI(visit, pictures, exhibition) {
   const number = n => String(n).padStart(2,'0')
   $('#catalog h2').textContent = exhibition.title
   $('#title').textContent = exhibition.title
-  $('#description').textContent = exhibition.description
+  $('#description').textContent = [exhibition.subtitle,exhibition.description].filter(Boolean).join(' · ')
   const compare = $('#scale')
-  const total = visit.tour.reduce((sum,{art})=>sum+art.widthCm,0)
-  const height = Math.max(...visit.tour.map(({art})=>art.heightCm))
+  const known=visit.tour.filter(({art})=>!art.displayOnly)
+  if(known.length!==visit.tour.length)$('#catalog figcaption').textContent='실물 크기 비교 · 치수가 확인된 작품만 표시'
+  const total = known.reduce((sum,{art})=>sum+art.widthCm,0)
+  const height = Math.max(...known.map(({art})=>art.heightCm))
   const unit = Math.min(85/total,27/height)
   const items = visit.tour.map(({room, art},index) => {
     const item = document.createElement('button')
     const label = document.createElement('span')
     const meta = document.createElement('small')
     label.append(meta,art.title)
+    if(art.theme){
+      const theme=document.createElement('small')
+      theme.textContent=art.theme
+      label.append(theme)
+    }
     item.append(copy(pictures.get(art.id),256),label)
     item.onclick = () => {
       catalog.close()
@@ -47,11 +56,11 @@ export function bindUI(visit, pictures, exhibition) {
     scaled.style.aspectRatio = art.widthCm+'/'+art.heightCm
     scaled.append(copy(pictures.get(art.id),256))
     scaled.onclick = item.onclick
-    compare.append(scaled)
+    if(!art.displayOnly)compare.append(scaled)
     $('#items').append(item)
     return () => {
       const saved = visit.saved.has(art.id) ? ' · 저장됨' : ''
-      meta.textContent = number(index+1) + '  /  ' + room.name + ' · ' + art.widthCm+' × '+art.heightCm+' cm' + saved
+      meta.textContent = number(index+1) + '  /  ' + room.name + ' · ' + dimensions(art) + saved
       item.setAttribute('aria-current',index === visit.index)
     }
   })
@@ -64,17 +73,33 @@ export function bindUI(visit, pictures, exhibition) {
   const theatre=$('#theatre')
   const frame=theatre.querySelector('iframe')
   $('#waltz').onclick=()=>{
+    frame.title='눈 위의 왈츠'
     frame.src=new URL('waltz.html',document.baseURI).href
     theatre.showModal()
   }
   theatre.addEventListener('close',()=>{
     frame.removeAttribute('src')
-    $('#waltz').focus()
+    if(!$('#waltz').hidden)$('#waltz').focus()
   })
+  const isLiving=art=>art.motion?.animation===art.id && art.detail &&
+    art.image.startsWith('data/artworks/christmas/')
+  const stage=visit.tour.some(({art})=>isLiving(art))?createSoundstage(visit):null
+  const panel=$('#performance')
+  let session,resizePainting
+  function stopPainting(){
+    session?.abort()
+    session=resizePainting=null
+    panel.hidden=true
+    panel.querySelector('details').open=false
+    scroller.replaceChildren()
+  }
+  detail.addEventListener('close',()=>{if(!detail.open)stopPainting()})
+  window.addEventListener('pagehide',()=>{detail.close();stopPainting()})
   let scale = 1
   function sizeDetail() {
     const canvas = scroller.firstChild
-    const fit = Math.min(innerWidth*.95/canvas.width, (innerHeight-160)/canvas.height)
+    if(!canvas)return
+    const fit = Math.min(innerWidth*.95/canvas.width, Math.max(80,innerHeight-(panel.hidden?160:185))/canvas.height)
     canvas.style.width = canvas.width*fit*scale + 'px'
     canvas.style.height = canvas.height*fit*scale + 'px'
     scroller.scrollLeft = (scroller.scrollWidth-scroller.clientWidth)/2
@@ -83,13 +108,33 @@ export function bindUI(visit, pictures, exhibition) {
   }
   $('#magnify').onclick = () => {
     scale = scale === 1 ? 2 : 1
+    resizePainting?.(scale)
     sizeDetail()
   }
   window.addEventListener('resize', () => { if (detail.open) sizeDetail() })
   $('#zoom').onclick = () => {
-    if (visit.playing) visit.toggle()
-    $('#waltz').hidden=visit.stop.art.motion!=='waltz.html'
-    scroller.replaceChildren(copy(pictures.get(visit.stop.art.id)))
+    stopPainting()
+    const {art}=visit.stop
+    const live=isLiving(art)
+    $('#paper').hidden=!live||art.id!=='christmas-eve'
+    if (!live&&visit.playing) visit.toggle()
+    $('#waltz').hidden=art.motion!=='waltz.html'
+    const preview=pictures.get(art.id),canvas=copy(preview)
+    scroller.replaceChildren(canvas)
+    if(live){
+      const context=stage.unlock()
+      session=new AbortController()
+      const {signal}=session
+      panel.hidden=false
+      panel.querySelector('small').textContent='그림을 불러오고 있습니다'
+      panel.querySelector('output').hidden=true
+      for(const button of panel.querySelectorAll('button'))button.disabled=true
+      import('./living.js').then(({playPainting})=>playPainting({
+        visit,art,detail,canvas,preview,context,levels:stage.levels,signal,resize:sizeDetail
+      })).then(resize=>{if(!signal.aborted){resizePainting=resize;if(scale!==1){resize(scale);sizeDetail()}}}).catch(error=>{
+        if(!signal.aborted)panel.querySelector('small').textContent='정지 도판 · '+error.message
+      })
+    }
     scale = 1
     detail.showModal()
     sizeDetail()
@@ -117,11 +162,16 @@ export function bindUI(visit, pictures, exhibition) {
     $('#short').setAttribute('aria-pressed',visit.version==='guide')
     $('#long').setAttribute('aria-pressed',visit.version==='story')
     $('#gallery h1').textContent = art.title
-    $('#meta').textContent = art.credit + '  ·  ' + art.widthCm + ' × ' + art.heightCm + ' cm'
+    $('#meta').textContent = art.credit + '  ·  ' + dimensions(art)
     const source = $('#dimensions')
     source.textContent = art.reference ? '크기 참고  〈' + art.reference + '〉 ' + art.date + ' ↗' : ''
     source.hidden = !art.reference || !art.sizeSource?.startsWith('https://')
     if (!source.hidden) source.href = art.sizeSource
+    if(art.motion?.animation&&art.source?.startsWith('https://')){
+      source.textContent=art.originalTitle+' · '+art.rights+' ↗'
+      source.hidden=false
+      source.href=art.source
+    }
     $('#save').setAttribute('aria-pressed', visit.saved.has(art.id))
     $('#count').textContent = number(visit.index+1) + ' / ' + number(visit.tour.length)
     $('#docent').hidden = visit.state === 'idle'

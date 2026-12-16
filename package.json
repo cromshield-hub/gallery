@@ -4,15 +4,18 @@
   "type": "module",
   "scripts": {
     "start": "vite --host 127.0.0.1",
-    "build": "vite build --base=./ && node tools/living/build.mjs --web && node tools/availability.mjs",
+    "build": "vite build --base=./ && node tools/living/build.mjs --web && node tools/availability.mjs && node tools/christmas/skating/preview.mjs && node tools/christmas/eve/build.mjs",
     "prepare:unity": "node tools/prepare-unity.js",
     "unity:local": "npm run prepare:unity && node tools/unity-local.js && npm run build:unity",
-    "build:unity": "vite build --base=./ --mode unity && node tools/package-unity.js && node tools/living/build.mjs --web && node tools/availability.mjs",
+    "build:unity": "vite build --base=./ --mode unity && node tools/package-unity.js && node tools/living/build.mjs --web && node tools/availability.mjs && node tools/christmas/skating/preview.mjs && node tools/christmas/eve/build.mjs",
     "stage:unity": "node tools/package-unity.js --stage",
-    "build:release": "vite build --base=./ --mode unity && node tools/package-unity.js --published && node tools/living/build.mjs --web && node tools/availability.mjs",
+    "build:release": "vite build --base=./ --mode unity && node tools/package-unity.js --published && node tools/living/build.mjs --web && node tools/availability.mjs && node tools/christmas/skating/preview.mjs && node tools/christmas/eve/build.mjs",
     "test": "node --test",
     "test:browser": "node tools/check-browser.js",
     "verify:unity": "node tools/verify-local.js",
+    "prepare:christmas": "node tools/christmas/desktop.mjs",
+    "render:christmas": "node tools/christmas/render.mjs",
+    "render:skating": "node tools/christmas/skating/ground.mjs && node tools/christmas/skating/bake.mjs",
     "prepare:art": "node tools/art.mjs"
   },
   "dependencies": {

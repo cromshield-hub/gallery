@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>얼음 위의 풍경 · Deck the Halls</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#112523;color:#f6ead2;font:15px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:18px 4vw}
+header{border-bottom:1px solid #bb995d66}h1{font:normal clamp(20px,2vw,29px) Georgia,serif;letter-spacing:.02em;margin:0 0 4px}
+small{color:#d4bd92}a{color:inherit;text-underline-offset:3px}
+button{background:none;border:1px solid #c7b28b75;border-radius:40px;color:inherit;padding:10px 17px;font:inherit;cursor:pointer;white-space:nowrap}
+button:hover{background:#ffffff16}
+nav{display:flex;gap:4px;align-items:center;background:#0d1f1d;border-radius:30px;padding:4px}
+nav button{color:#e0d5c0;font-size:14px;padding:8px 14px;border-color:transparent}
+nav button[aria-pressed=true]{color:#fff0ce;border-color:#bfa57288;background:#29423c}
+@media(max-width:850px){header{align-items:stretch;flex-direction:column}nav{align-self:center;max-width:100%}nav button{padding:7px 10px}}
+@media(max-width:450px){nav{gap:0;width:100%}nav button{padding:7px 2px;font-size:12px;flex:auto}}
+main{position:relative;background:#0a1212;flex:auto;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+footer{gap:20px}#start{background:#edd4a5;color:#112523;font-weight:600}
+input{flex:1;min-width:30px;accent-color:#dcc08c;cursor:pointer}
+time{font-variant-numeric:tabular-nums;font-size:13px}
+strong{font:italic 22px Georgia,serif}
+@media(max-width:680px){header,footer{padding:14px;gap:9px}small{font-size:11px}strong{display:none}button{font-size:13px;padding:9px 12px}}
+</style>
+</head>
+<body>
+<header><div><h1>얼음 위의 풍경</h1>
+<small>헨드릭 아베르캄프 · 1625년경　<a href="https://www.nga.gov/artworks/50721-scene-ice" target="_blank" rel="noopener">원작 ↗</a></small></div>
+<nav aria-label="감상 위치">
+<button>그림 전체</button><button>얼음길</button><button>짐꾼들</button>
+<button aria-pressed="true">남매와 썰매</button><button>강아지</button>
+</nav></header>
+<main><canvas aria-label="얼음길을 지나는 짐꾼들, 손을 잡고 스케이트를 타는 남매와 달리는 강아지"></canvas></main>
+<footer><button id="start" disabled>준비 중…</button><strong>Deck the Halls</strong>
+<input type="range" aria-label="재생 위치" min="0" max="210" step=".01" value="0">
+<time>0:00 / 3:30</time></footer>
+<script>/*PLAYER*/</script>
+</body></html>

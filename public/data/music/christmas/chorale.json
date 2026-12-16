@@ -1,0 +1,13 @@
+{
+  "id": "chorale",
+  "title": "바흐 · 예수, 인간 소망의 기쁨",
+  "seconds": 180,
+  "bpm": 60,
+  "instruments": [
+    "organ",
+    "cello",
+    "oboe",
+    "felt",
+    "choir"
+  ]
+}

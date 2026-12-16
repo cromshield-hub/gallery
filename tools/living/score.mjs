@@ -1,10 +1,10 @@
+import {commonPeriod} from '../../src/logic/transport.js'
 import plan from '../data/animations/violin.json' with {type:'json'}
 
 export const {notes,bass,periods}=plan
 export const chimes=plan.chimes.map(({time,hz,gain})=>[time,hz,gain])
 export const runs=plan.runs.map(({start,count,step,endX,jump})=>[start,count,step,endX,jump])
-function gcd(a,b) { return b ? gcd(b, a % b) : a }
-export const cycle = Object.values(periods).flat().reduce((a,b) => a / gcd(a,b) * b,1)
+export const cycle = commonPeriod(Object.values(periods).flat())
 
 // Strongest gusts pass through the branches before the quieter second swell.
 export function gust(phase) {

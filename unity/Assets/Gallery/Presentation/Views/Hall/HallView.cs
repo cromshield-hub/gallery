@@ -42,6 +42,19 @@ namespace Gallery.Presentation
             {
                 if (b.type == "column") Box(b.w,7,b.d,b.x,3.5f,b.z,"#b2aaa4");
                 if (b.type == "bench") Bench(b);
+                if (Desktop && b.type=="tree"){
+                    Box(.17f,1,.17f,b.x,.5f,b.z,"#926445");
+                    for(int i=0;i<16;i++){
+                        float radius=.83f-i*.049f,y=.41f+i*.139f;
+                        Shape(PrimitiveType.Sphere,"Spruce",radius*2,.52f,radius*2,b.x,y,b.z,0,"#173f30");
+                        for(int j=0;j<6;j++){
+                            float angle=j*1.047f+i*1.45f;
+                            Shape(PrimitiveType.Sphere,"Light",.054f,.066f,.054f,b.x+radius*Mathf.Cos(angle),y,b.z+radius*Mathf.Sin(angle),0,"#fff5d6");
+                        }
+                    }
+                    Panel("Entrance",1.92f,.75f,b.x,.45f,b.z+.84f,0);
+                    Box(1.96f,.79f,.04f,b.x,.45f,b.z+.81f,"#fff5d6");
+                }
             }
             foreach (Bay bay in hall.bays) Partition(bay);
             for (int i=0; i<hall.works.Length; i++) Hang(hall.works[i],i);

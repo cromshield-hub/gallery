@@ -43,6 +43,8 @@ export async function makePack(project,embed) {
   for (const art of installed) {
     if(!picture.test(art.image)||art.panel!=null) art.image=await embed(art)
     delete art.imageUrl
+    delete art.detail
+    delete art.detailUrl
     delete art.panel
     delete art.motion
   }

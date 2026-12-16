@@ -82,8 +82,19 @@
     <button aria-label="확대 닫기" data-icon="close"></button>
     <div id="scroll"></div>
     <a id="dimensions" target="_blank" rel="noopener noreferrer"></a>
+    <section hidden id="performance" aria-label="움직이는 그림">
+      <small role="status"></small>
+      <output hidden aria-live="polite"></output>
+      <div>
+        <button id="paper" hidden>종이 극장 3D</button>
+        <button id="original">원작 보기</button>
+        <button id="pause">일시정지</button>
+        <button id="narrate">도슨트</button>
+        <details><summary>효과와 소리</summary><fieldset aria-label="효과와 음량"></fieldset></details>
+      </div>
+    </section>
     <button id="waltz" hidden>♫ 움직이는 그림</button>
-    <button id="magnify" data-icon="zoom">두 배로 보기</button>
+    <button id="magnify" title="확대 비율 변경" data-icon="zoom">두 배로 보기</button>
   </dialog>
   <dialog id="theatre">
     <button data-icon="close" aria-label="움직이는 그림 닫기"></button>

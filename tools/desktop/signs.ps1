@@ -25,9 +25,10 @@ Draw-Sign 'Entrance' 2048 800 $false @(
     @($plan.period,202,565,44,0,'#875C37')
 )
 foreach($bay in $plan.bays) {
+    $letter=if ([Drawing.ColorTranslator]::FromHtml($bay.paint).GetBrightness() -lt 0.4) { '#FCEBCC' } else { '#302B27' }
     Draw-Sign "Name$($bay.number)" 1120 440 $false @(
         @(('0'+$bay.number+'    /    '+$plan.heading),80,76,48,1,'#8B6740'),
-        @($bay.name,70,165,132,1,'#302B27')
+        @($bay.name,70,165,102,1,$letter)
     )
 }
 $i=0

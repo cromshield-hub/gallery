@@ -1,0 +1,27 @@
+<dialog id="chain" aria-labelledby="chain-name" aria-describedby="rules">
+  <header>
+    <button id="leave" type="button" aria-label="그림으로 돌아가기" autofocus>×</button>
+    <span id="score" role="img"></span>
+    <h2 id="chain-name">쿵쿵따</h2>
+    <p id="rules">우리 넷이 잇고 나면 네 차례야.<br>세 글자로 다섯 번 잇거나 우리가 막히면 승리!</p>
+  </header>
+  <div id="match">
+    <div id="rival">
+      <span id="player-icon" aria-hidden="true"></span>
+      <div><span id="speaker"></span><strong id="given"></strong></div>
+    </div>
+    <p id="chain-note" role="status"></p>
+    <form>
+      <div id="rack"><span id="leader"></span> → <div id="tray"></div></div>
+      <div id="write">
+        <input id="answer" type="text" enterkeyhint="send" autocomplete="off" aria-label="세 글자 낱말 직접 입력" spellcheck="false">
+        <button type="submit">잇기</button>
+        <button type="button" id="undo">지우기</button>
+        <button type="button" id="hint">힌트</button>
+      </div>
+    </form>
+    <p id="result" hidden></p>
+    <p id="memory"></p>
+    <div id="end-row"><span id="tries"></span><span id="size-note"></span><button type="button" id="again">다시 하기</button></div>
+  </div>
+</dialog>

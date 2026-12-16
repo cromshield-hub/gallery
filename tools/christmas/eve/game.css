@@ -1,0 +1,59 @@
+body:is([data-mode=intro],[data-mode=original]) #play-chain{display:none}
+#play-chain{position:absolute;z-index:1;right:16px;top:16px;background:#214335ed;border:1px solid #efd4a9cc;color:#ffedc6;box-shadow:0 2px 12px #26130733;font-size:14px;gap:9px}
+#play-chain:before{content:'✦';color:#f5c36c;font-size:16px}
+#play-chain:hover{background:#355a42}
+#chain{width:min(440px,94vw);max-height:94dvh;overflow:auto;padding:0;border:1px solid #d4ad71;border-radius:20px;background:#fff4dc;color:#482d1d;box-shadow:0 18px 80px #1a100c88;text-align:center;overscroll-behavior:contain;scrollbar-width:thin}
+#chain::backdrop{background:#1b160f88;backdrop-filter:blur(3px)}
+#chain button{font-size:14px;padding:9px 12px;color:inherit}
+#chain button:focus-visible{outline-color:#da9e37}
+#chain button:hover{background:#7d54151a}
+#chain button:disabled{opacity:.32;cursor:default}
+#chain header{padding:17px 22px 27px;color:#f7e5bc;background:radial-gradient(ellipse at top,#325a49,#18372c);border-bottom:3px double #ce9e5e}
+#chain h2{font:600 31px/1.35 'Nanum Myeongjo',serif;margin:2px 0 6px;letter-spacing:.1em}
+#chain p{margin:0;font-size:13px;line-height:1.6;word-break:keep-all}
+#chain #leave{position:absolute;right:8px;top:6px;font:26px/1 system-ui;color:#fff0d5;padding:9px 12px}
+#chain #leave:hover{background:#ffffff20}
+#score{display:block;font-size:19px;color:#f5c66a;letter-spacing:4px}
+#match{padding:0 24px 15px}
+#rival{display:flex;gap:17px;align-items:center;justify-content:center;margin:-14px auto 14px}
+#player-icon{width:68px;height:68px;background-color:#f6db9e;border-radius:50%;border:2px solid #ffe4ab;box-shadow:0 2px 5px #7646163d;box-sizing:content-box}
+#rival>div{position:relative;background:#fffaf0;min-width:151px;padding:8px 16px;border-radius:15px;box-shadow:0 2px 7px #71451526}
+#rival>div:before{content:'';position:absolute;left:-6px;top:43%;width:13px;height:13px;transform:rotate(45deg);background:inherit}
+#speaker{font-size:12px;color:#845139}
+#given{display:block;font-size:26px;letter-spacing:.18em;padding-left:.18em}
+#given em{color:#b13b29;font-style:normal}
+#chain #chain-note{min-height:2em;font-size:14px;font-weight:600;color:#8a3223}
+#rack,#tray,#write,#end-row{display:flex;align-items:center;justify-content:center;gap:7px}
+#rack{margin:5px 0 14px}
+#tray{min-width:0}
+#tray button,#leader{border-radius:9px;border:1px solid #ddbd8d;background:#fffaf0;padding:0;font:600 clamp(17px,5vw,22px)/1 system-ui;width:clamp(29px,9vw,42px);height:48px;box-shadow:0 3px 0 #ddbd8d}
+#leader{display:grid;place-items:center;background:#a53a28;color:#fff4dc;box-shadow:0 3px 0 #83301e;border-color:#832917}
+#tray button:hover:not(:disabled),#tray button.hint{background:#ffe18f}
+#write{margin:0 auto 8px;width:min(100%,335px)}
+#answer{flex:1;min-width:0;border:1px solid #cbac7d;padding:10px;width:100%;font:16px system-ui;color:inherit;background:#fffaf3;border-radius:10px}
+#answer:focus{outline:2px solid #ba8541}
+#chain #write button{padding:9px 11px;font-size:13px;flex-shrink:0}
+#chain #write button[type=submit]{background:#234637;color:white;border-radius:10px}
+#chain #memory{font-size:12px;color:#796049;margin:10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chain #result{font-size:20px;margin:16px auto}
+#end-row{border-top:1px solid #e3caa0;justify-content:space-between;padding-top:6px}
+#end-row span{font-size:12px;color:#795435}
+#chain #again{font-weight:600;color:#244934}
+@media(max-width:520px),(max-height:480px){
+ #play-chain{right:8px;top:8px;padding:7px 10px;font-size:12px;gap:5px}
+ #match{padding:0 10px 8px}
+ #rack,#tray{gap:4px}
+ #chain #chain-note{font-size:13px}
+}
+@media(max-height:520px) and (min-width:660px){
+ #chain{width:min(92vw,710px)}
+ #chain[open]{display:grid;grid-template-columns:30% 70%;align-items:stretch}
+ #chain header{display:flex;flex-direction:column;justify-content:center;padding:18px;border:0}
+ #chain #leave{color:#482d1d}
+ #match{padding:12px 36px 4px}
+ #rival{margin:0 auto 4px}
+ #chain #memory{margin:4px 0}
+ #chain #end-row{padding:0}
+}
+@media(max-width:355px){#play-chain:before{display:none}#play-chain{font-size:11px;padding:8px}}
+#chain form.waiting{opacity:.42}

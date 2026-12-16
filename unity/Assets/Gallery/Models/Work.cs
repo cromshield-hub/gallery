@@ -5,7 +5,7 @@ namespace Gallery.Model
     [Serializable] public sealed class Work
     {
         public string id, title, image, byline;
-        public bool original;
+        public bool original,animated,displayOnly;
         public float[] imageRect;
         public string credit, size, rights, source, question, date, museum;
         public string[] guide, story, answer;

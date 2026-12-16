@@ -202,10 +202,10 @@ namespace Gallery.Presentation
                 var a=hall.works[i];
                 float x=56+j*span;
                 var rect=new Rect(x+(span-a.w*metre)/2,baseY-(a.center+a.h*.5f)*metre,a.w*metre,a.h*metre);
-                DrawPrint(i,rect,true);
+                if(!a.displayOnly)DrawPrint(i,rect,true);
                 Text(new Rect(x+5,baseY+18,span-10,34),a.title,16,ink,TextAnchor.MiddleCenter);
                 Text(new Rect(x+5,baseY+58,span-10,25),a.size,15,dim,TextAnchor.MiddleCenter);
-                if(Tap(rect)) {Focus(i);return;}
+                if(!a.displayOnly && Tap(rect)) {Focus(i);return;}
             }
         }
 
@@ -221,7 +221,7 @@ namespace Gallery.Presentation
             float panel=PanelWidth,left=Width-panel,x=left+36,content=panel-72;
             Fill(new Rect(left,0,panel,Height),paper);
             if(Control(new Rect(30,28,157,44),"‹   돌아가기",true)) { ReturnToHall(); return; }
-            if(HasWaltz && Control(new Rect(left-350,28,170,44),"움직이는 그림",true)) { OpenWaltz(); return; }
+            if(HasMotion && Control(new Rect(left-350,28,170,44),"움직이는 그림",true)) { OpenPainting(); return; }
             if(Control(new Rect(left-168,28,138,44),"그림만 보기",true)) { hidden=true; toast="클릭하거나 Esc로 해설 열기"; toastUntil=Time.unscaledTime+2; return; }
             IconGrid(x,46,ink);
             var list=new Rect(x+26,31,110,45);
@@ -277,6 +277,7 @@ namespace Gallery.Presentation
             if(hall==null) return;
             if(type==null) Styles();
             GUI.matrix=Matrix4x4.Scale(new Vector3(UiScale,UiScale,1));
+            if(playback!=null) { PaintingPanel(); return; }
             if(living) { LivingRoom(); return; }
             if(hidden)
             {

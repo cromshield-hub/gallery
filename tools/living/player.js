@@ -5,7 +5,7 @@ const hosted=typeof switchPainting==='function'
 let study=hosted
 let paint, frame, clock, master, muted=true, original=false
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
-let position=0, anchor=0, running=false
+let running=false
 const levels={}
 const prepared=new Promise((resolve,reject)=>{
   const url=URL.createObjectURL(new Blob([composer],{type:'text/javascript'}))
@@ -60,8 +60,8 @@ for(const [id,label] of effects){
 }
 byId('reset').onclick=()=>{selected=settings();applySettings()}
 applySettings(false)
-const now=()=>clock?clock.currentTime:performance.now()/1000
-const time=()=>(clock || running)?(position+now()-anchor)%cycle:position
+const transport=new Transport([cycle],()=>performance.now()/1000,true)
+const time=()=>transport.time
 
 function surface(w,h) {
   const c=document.createElement('canvas')
@@ -77,9 +77,10 @@ function draw() {
 
 function refresh() {
   cancelAnimationFrame(frame)
-  const t=time()
-  running=!!paint && !paused && !original && !document.hidden
-  if(!clock) {position=t;anchor=now()}
+  transport.set('paused',paused||!paint)
+  transport.set('original',original)
+  transport.set('hidden',document.hidden)
+  running=transport.running
   if(clock) {
     if(running) clock.resume().catch(showError)
     else clock.suspend().catch(showError)
@@ -122,8 +123,8 @@ function createSound(audio,tracks) {
     sources.push(source)
   }
   // Join at the current stroke without jumping back to the beginning of the painting.
-  position=time()
-  anchor=audio.currentTime
+  transport.useClock(()=>audio.currentTime)
+  const position=transport.offset,anchor=transport.epoch
   for(const source of sources) source.start(anchor,position%source.buffer.duration)
   master=output
   clock=audio

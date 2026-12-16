@@ -1,0 +1,50 @@
+{
+  "title": "눈이 내리면, 그림이 깨어난다",
+  "subtitle": "When Snow Falls, Paintings Come Alive",
+  "description": "2026 크리스마스 특별전 · 크리스마스이브의 식탁부터 성탄의 밤까지 네 공간을 거닐어 보세요. 그림을 확대하면 음악과 함께 작품 속 이야기가 시작됩니다.",
+  "space": "data/spaces/christmas.json",
+  "collection": "data/artworks/christmas/collection.json",
+  "docent": "data/docents/ko/christmas.json",
+  "tour": [
+    {
+      "room": "eve",
+      "wall": "front",
+      "work": "christmas-eve"
+    },
+    {
+      "room": "eve",
+      "wall": "right",
+      "work": "santa"
+    },
+    {
+      "room": "village",
+      "wall": "front",
+      "work": "ice"
+    },
+    {
+      "room": "village",
+      "wall": "right",
+      "work": "tomte"
+    },
+    {
+      "room": "arrival",
+      "wall": "front",
+      "work": "magpie"
+    },
+    {
+      "room": "arrival",
+      "wall": "right",
+      "work": "kanbara"
+    },
+    {
+      "room": "light",
+      "wall": "front",
+      "work": "silent-night"
+    },
+    {
+      "room": "light",
+      "wall": "right",
+      "work": "nativity"
+    }
+  ]
+}

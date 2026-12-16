@@ -1,3 +1,4 @@
+import {dimensions} from '../../models/catalogue.js'
 export function surface(width, height, draw) {
   const canvas = document.createElement('canvas')
   canvas.width = width
@@ -12,7 +13,7 @@ export function shade(ctx, gradient, stops, width, height) {
 }
 
 
-export function wallLight(color) {
+export function wallLight(color,accent) {
   return surface(1024,640,(ctx,w,h) => {
     ctx.fillStyle = color
     ctx.fillRect(0,0,w,h)
@@ -20,6 +21,11 @@ export function wallLight(color) {
       [[0,'#211d2055'],[.42,'#382d271c'],[.94,'#3b312732'],[1,'#2f29266e']],w,h)
     shade(ctx,ctx.createRadialGradient(w/2,h*.56,15,w/2,h*.56,w*.55),
       [[0,'#fffcebba'],[.5,'#fffaee69'],[1,'#fff9f000']],w,h)
+    if(accent){
+      ctx.fillStyle=accent
+      ctx.fillRect(0,h-17,w,17)
+      ctx.fillRect(0,22,w,3)
+    }
     for(let i=0;i<42000;i++){
       ctx.fillStyle = i%2 ? '#ffffff19' : '#2b252312'
       ctx.fillRect(Math.random()*w,Math.random()*h,1,1)
@@ -58,6 +64,11 @@ export function floorMap(hall) {
       }
     }
     for (const b of hall.blocks) {
+      if(b.type==='tree'){
+        pool(b.x,b.z,2,2,'#ffbf4c42')
+        pool(b.x,b.z,1.32,1.32,'#140f0ec0')
+        continue
+      }
       pool(b.x,b.z,b.w*.9+.32,b.d*1.2+.32,'#0000009b')
       ctx.fillStyle = '#14131460'
       ctx.fillRect(b.x-b.w/2-.03,b.z-b.d/2-.04,b.w+.06,b.d+.08)
@@ -66,9 +77,9 @@ export function floorMap(hall) {
 }
 
 
-export function lettering(text,detail) {
+export function lettering(text,detail,paint) {
   return surface(1024,400,ctx => {
-    ctx.fillStyle = '#302c2b'
+    ctx.fillStyle = paint && parseInt(paint.slice(1,3),16)<100 ? '#fff2cf' : '#302c2b'
     ctx.textAlign = 'center'
     ctx.font = '500 136px serif'
     ctx.fillText(text,512,186,1000)
@@ -90,7 +101,7 @@ export function labelCanvas(art) {
   ctx.fillStyle = '#2d2924'
   ctx.fillText(art.title,44,126,680)
   ctx.font = '34px sans-serif'
-  ctx.fillText(art.credit+'   ·   '+art.widthCm+' × '+art.heightCm+' cm',44,192,680)
+  ctx.fillText(art.credit+'   ·   '+dimensions(art),44,192,680)
   ctx.fillStyle = '#625c55'
   ctx.font = '30px sans-serif'
   if (art.reference) {

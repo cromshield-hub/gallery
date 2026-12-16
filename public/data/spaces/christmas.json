@@ -1,0 +1,42 @@
+{
+  "layout": {
+    "width": 26,
+    "pitch": 18.5,
+    "staggered": true,
+    "tree": true
+  },
+  "rooms": [
+    {
+      "id": "eve",
+      "name": "Ⅰ. 크리스마스이브",
+      "paint": "#143e35",
+      "accent": "#805434",
+      "bench": true,
+      "size": 6.8
+    },
+    {
+      "id": "village",
+      "name": "Ⅱ. 마을의 축제",
+      "paint": "#f1ebdc",
+      "accent": "#c7cdd4",
+      "bench": true,
+      "size": 6.8
+    },
+    {
+      "id": "arrival",
+      "name": "Ⅲ. 겨울이 찾아오다",
+      "paint": "#c8d6df",
+      "accent": "#e4f1ff",
+      "bench": true,
+      "size": 6.8
+    },
+    {
+      "id": "light",
+      "name": "Ⅳ. 빛이 머무는 밤",
+      "paint": "#152338",
+      "accent": "#e4b466",
+      "bench": true,
+      "size": 6.8
+    }
+  ]
+}

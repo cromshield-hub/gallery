@@ -1,0 +1,94 @@
+{
+  "id": "silent-night",
+  "width": 960,
+  "height": 773,
+  "effects": [
+    {
+      "id": "candles",
+      "label": "촛불",
+      "periods": [4,5,6,7],
+      "enabled": true
+    },
+    {
+      "id": "needles",
+      "label": "트리",
+      "periods": [7],
+      "enabled": true
+    },
+    {
+      "id": "baubles",
+      "label": "장식",
+      "periods": [12],
+      "enabled": true
+    },
+    {
+      "id": "shadows",
+      "label": "그림자",
+      "periods": [20],
+      "enabled": true
+    },
+    {
+      "id": "ceiling",
+      "label": "간접광",
+      "periods": [24],
+      "enabled": true
+    },
+    {
+      "id": "family",
+      "label": "맞잡은 손",
+      "periods": [6],
+      "enabled": true
+    },
+    {
+      "id": "fabric",
+      "label": "옷자락",
+      "periods": [6],
+      "enabled": true
+    },
+    {
+      "id": "dust",
+      "label": "먼지",
+      "periods": [40,45],
+      "enabled": true
+    },
+    {
+      "id": "floor",
+      "label": "바닥 반사",
+      "periods": [12],
+      "enabled": true
+    },
+    {
+      "id": "breeze",
+      "label": "바람과 정적",
+      "periods": [210],
+      "enabled": true
+    }
+  ],
+  "candles": [
+    [566,91],
+    [614,95],
+    [560,117],
+    [598,109],
+    [638,133],
+    [705,124],
+    [678,146],
+    [660,155],
+    [517,183],
+    [574,182],
+    [695,189],
+    [706,187],
+    [479,249],
+    [526,268],
+    [609,259],
+    [619,349],
+    [551,368],
+    [473,354],
+    [487,379],
+    [496,379],
+    [431,384],
+    [429,456],
+    [542,445],
+    [621,521],
+    [693,401]
+  ]
+}

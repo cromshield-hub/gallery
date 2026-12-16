@@ -1,0 +1,34 @@
+[
+  {
+    "id": "wind",
+    "tone": "noise",
+    "hz": 530,
+    "duration": 3.2,
+    "period": 7,
+    "gain": 0.085
+  },
+  {
+    "id": "air",
+    "tone": "noise",
+    "hz": 290,
+    "duration": 6,
+    "period": 12,
+    "gain": 0.05
+  },
+  {
+    "id": "snow",
+    "tone": "noise",
+    "hz": 2100,
+    "duration": 0.6,
+    "period": 0,
+    "gain": 0.16
+  },
+  {
+    "id": "fire",
+    "tone": "noise",
+    "hz": 3200,
+    "duration": 0.09,
+    "period": 4,
+    "gain": 0.04
+  }
+]

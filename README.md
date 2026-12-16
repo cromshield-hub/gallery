@@ -1,5 +1,7 @@
 # 강 위의 미술관
 
+[2026 크리스마스 특별전 · 눈이 내리면, 그림이 깨어난다](doc/project/christmas.md) — 전시 선택 화면에서 입장하거나 주소에 `?gallery=christmas`를 붙입니다. 그림을 확대하면 음악과 움직임이 시작됩니다.
+
 [코드와 데이터 폴더 안내](doc/project/structure.md) · [전시 파일 만들기와 교체 방법](doc/project/exhibitions.md) · 준비된 폴더에서는 `Open-Gallery.cmd`로 편집실과 Unity WebGL을 엽니다.
 
 [전시 관람](https://cromshield-hub.github.io/gallery/) · [전시 편집실](https://cromshield-hub.github.io/gallery/?edit) · [기획과 전시 설계](doc/project/gallery.md) · [설치와 운영](doc/project/prototype.md)

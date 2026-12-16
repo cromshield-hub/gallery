@@ -1,3 +1,4 @@
+import {dimensions} from '../../src/models/catalogue.js'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -21,7 +22,7 @@ export function writeExhibition(pack,folder) {
     Object.assign(w,{id:'art-'+i,image,original:false,guide,story,question,answer,
       byline:credit,credit,date:a.date||'',museum:a.museum||'',rights:a.rights||'',
       source:a.source?.startsWith('https://')?a.source:'',
-      size:a.widthCm+' × '+a.heightCm+' cm'})
+      displayOnly:!!a.displayOnly,size:dimensions(a)})
   }
   writeFileSync(join(folder,'plan.json'),JSON.stringify(plan,null,2))
   return plan

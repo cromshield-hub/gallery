@@ -67,8 +67,8 @@ function ceiling(hall, group) {
   }
 }
 
-function sign(group, text, detail, x, y, z, width, angle=0) {
-  const map = texture(lettering(text,detail))
+function sign(group, text, detail, x, y, z, width, angle=0, paint) {
+  const map = texture(lettering(text,detail,paint))
   panel(group,width,width*400/1024,x,y,z,{map,transparent:true}).rotation.y=angle
 }
 
@@ -156,7 +156,7 @@ export function buildHall(hall, tour, pictures, title) {
     }
   }
   for (const {room,z,number,offset} of hall.bays) {
-    const lit = texture(wallLight(room.paint))
+    const lit = texture(wallLight(room.paint,room.accent))
     for (const side of [-1,1]) {
       const wallZ = side>0 ? z-offset : z
       box(group,6.8,4.3,.36,side*5.2,2.15,wallZ,'#a9a39b')
@@ -173,8 +173,8 @@ export function buildHall(hall, tour, pictures, title) {
     }
     // Open portal and high lintel preserve a view all the way along the hall.
     if (!offset) box(group,3.6,.64,.36,0,3.98,z,'#bcb5ae')
-    sign(group,room.name,String(number).padStart(2,'0'),-6.62,1.88,z+.22,1.4)
-    sign(group,room.name,String(number).padStart(2,'0'),number%2 ? 7.1 : -7.1,1.88,z-offset*(number%2)-.22,1.4,Math.PI)
+    sign(group,room.name,String(number).padStart(2,'0'),-6.62,1.88,z+.22,1.4,0,room.paint)
+    sign(group,room.name,String(number).padStart(2,'0'),number%2 ? 7.1 : -7.1,1.88,z-offset*(number%2)-.22,1.4,Math.PI,room.paint)
   }
   const artworks = hall.mounts.map((mount,i) => {
     const wall = new THREE.Group()

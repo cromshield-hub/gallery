@@ -47,8 +47,8 @@ export async function mount(stage,hall,tour,pictures,title,onPick) {
     paint('Floor',floorMap(hall))
     paint('Entrance',lettering('강 위의 미술관',title))
     for (const bay of plan.bays) {
-      paint('Wall'+bay.number,wallLight(bay.paint))
-      paint('Name'+bay.number,lettering(bay.name,String(bay.number).padStart(2,'0')))
+      paint('Wall'+bay.number,wallLight(bay.paint,hall.bays[bay.number-1].room.accent))
+      paint('Name'+bay.number,lettering(bay.name,String(bay.number).padStart(2,'0'),bay.paint))
     }
     tour.forEach(({art},i) => {
       paint('Art'+i,pictures.get(art.id))

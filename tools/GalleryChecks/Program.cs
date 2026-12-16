@@ -54,3 +54,24 @@ Require(speaking.Caption=="B" && speaking.Index==1 && speaking.PlayLabel=="일�
 narration.Pause();
 var paused = new Gallery.ViewModels.ArtworkViewModel(sample,narration,"guide",true);
 Require(paused.Caption=="B" && paused.PlayLabel=="이어듣기","Paused view");
+
+var motion = new Gallery.Model.Animation.MovingWork {
+    effects = new[] { new Gallery.Model.Animation.Switch { id="walk", enabled=true } },
+    events = new[] { new Gallery.Model.Animation.Cue { id="step", effect="walk", at=.5f, period=1 } }
+};
+var transport = new Gallery.ViewModels.PaintingPlayback(motion,10);
+int cues=0;
+transport.Advance(10.75,c=>cues++);
+transport.Original=true;
+transport.Advance(12,c=>cues++);
+Require(cues==1 && transport.Seconds==.75,"Painting time freezes in original mode");
+transport.Original=false;
+transport.Enabled["walk"]=false;
+transport.Advance(13,c=>cues++);
+Require(cues==1 && transport.Seconds==1.75,"Inactive walking must silence steps");
+var bytes=new byte[21];
+bytes[0]=1;
+var track=new FrameTrack(bytes);
+int draws=0;
+for(int i=0;i<3;i++)track.Visit(i,(data,p)=>draws++);
+Require(draws==2,"Windows drawing track wraps across empty frames");

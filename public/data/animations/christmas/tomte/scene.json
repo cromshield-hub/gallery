@@ -1,0 +1,43 @@
+{
+  "id": "tomte",
+  "width": 500,
+  "height": 728,
+  "effects": [
+    {
+      "id": "breath",
+      "label": "호흡",
+      "periods": [5],
+      "enabled": true
+    },
+    {
+      "id": "eyes",
+      "label": "눈동자",
+      "periods": [12],
+      "enabled": true
+    },
+    {
+      "id": "cap",
+      "label": "모자와 수염",
+      "periods": [20],
+      "enabled": true
+    },
+    {
+      "id": "mist",
+      "label": "입김",
+      "periods": [6],
+      "enabled": true
+    },
+    {
+      "id": "snow",
+      "label": "모자 위의 눈",
+      "periods": [20],
+      "enabled": true
+    },
+    {
+      "id": "magic",
+      "label": "금빛 마법",
+      "periods": [120],
+      "enabled": false
+    }
+  ]
+}

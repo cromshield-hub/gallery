@@ -1,0 +1,178 @@
+{
+  "id": "ice",
+  "width": 960,
+  "height": 487,
+  "effects": [
+    {
+      "id": "rhythm",
+      "label": "음악에 맞춰 고개와 어깨",
+      "periods": [
+        30
+      ],
+      "enabled": true
+    },
+    {
+      "id": "horse",
+      "label": "말의 고갯짓",
+      "periods": [
+        12,
+        63
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ears",
+      "label": "귀",
+      "periods": [
+        12
+      ],
+      "enabled": true
+    },
+    {
+      "id": "tail",
+      "label": "갈기와 꼬리",
+      "periods": [
+        7
+      ],
+      "enabled": true
+    },
+    {
+      "id": "breath",
+      "label": "호흡",
+      "periods": [
+        4
+      ],
+      "enabled": true
+    },
+    {
+      "id": "dog",
+      "label": "강아지의 달리기",
+      "periods": [
+        15
+      ],
+      "enabled": true
+    },
+    {
+      "id": "tie",
+      "label": "스케이트 끈",
+      "periods": [
+        16
+      ],
+      "enabled": true
+    },
+    {
+      "id": "boys",
+      "label": "소년들",
+      "periods": [
+        6
+      ],
+      "enabled": true
+    },
+    {
+      "id": "couple",
+      "label": "손잡고 활주",
+      "periods": [
+        30
+      ],
+      "enabled": true
+    },
+    {
+      "id": "carriers",
+      "label": "짐을 든 두 사람",
+      "periods": [
+        12
+      ],
+      "enabled": true
+    },
+    {
+      "id": "skaters",
+      "label": "먼 스케이터",
+      "periods": [
+        40,
+        45,
+        80,
+        2
+      ],
+      "enabled": true
+    },
+    {
+      "id": "coat",
+      "label": "망토",
+      "periods": [
+        20
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ice",
+      "label": "반사",
+      "periods": [
+        45
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cloud",
+      "label": "하늘",
+      "periods": [
+        80
+      ],
+      "enabled": true
+    },
+    {
+      "id": "chase",
+      "label": "강아지의 질주",
+      "periods": [
+        180
+      ],
+      "enabled": true
+    },
+    {
+      "id": "balance",
+      "label": "균형 잡기",
+      "periods": [
+        210
+      ],
+      "enabled": true
+    },
+    {
+      "id": "puck",
+      "label": "놀이 도구",
+      "periods": [
+        126
+      ],
+      "enabled": true
+    },
+    {
+      "id": "halt",
+      "label": "말의 휴식",
+      "periods": [
+        280
+      ],
+      "enabled": true
+    },
+    {
+      "id": "birds",
+      "label": "철새",
+      "periods": [
+        210
+      ],
+      "enabled": true
+    },
+    {
+      "id": "watch",
+      "label": "구경하는 사람들",
+      "periods": [
+        24,
+        45
+      ],
+      "enabled": true
+    }
+  ],
+  "glide": {
+    "x": 604.8,
+    "y": 297.3867,
+    "width": 112,
+    "height": 151.8877
+  }
+}

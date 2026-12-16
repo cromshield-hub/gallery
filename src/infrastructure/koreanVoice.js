@@ -26,6 +26,7 @@ export class KoreanVoice {
     if (!synth || !window.SpeechSynthesisUtterance) return captions()
     const speech = new window.SpeechSynthesisUtterance(text)
     speech.lang = 'ko-KR'
+    speech.volume = this.volume ?? 1
     speech.rate = 0.93
     const voices = synth.getVoices()
     const korean = voices.find(voice => voice.lang.startsWith('ko'))

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>크리스마스이브 · 칼 라르손</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto auto;background:#161611;color:#f8e6be;font:15px system-ui,sans-serif}
+main{position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#574433,#1f1a16 82%)}
+main:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 10vmin #27150760}
+canvas,img{width:100%;height:100%;display:block;object-fit:contain}
+[hidden]{display:none!important}output{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;text-shadow:0 1px 4px black}
+footer,nav,button{display:flex;align-items:center;justify-content:center}
+footer{gap:20px;justify-content:space-between;padding:18px 3.5vw;border-top:1px solid #ac905452;background:#191c17}
+small{display:block;color:#c9b68f;font-size:11px;letter-spacing:.09em}
+b{font:500 22px/1.6 Georgia,"Nanum Myeongjo",serif;letter-spacing:.04em}
+button{font:inherit;color:#e4d6bd;cursor:pointer;background:transparent;border:0;padding:11px 17px;border-radius:30px;white-space:nowrap;gap:7px}
+button:hover{background:#ffebcc17}
+button:focus-visible{outline:2px solid white}
+button[aria-pressed=true]{color:#2d2314;background:#f2d8a0}
+nav{border:1px solid #ebc88245;border-radius:40px;padding:4px}
+#music{font:italic 17px Georgia,serif;border:1px solid #ebc88255}
+#music span{font:13px system-ui}
+@media(max-width:850px){
+ footer{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 4vw}nav{grid-area:2/1/3/3;justify-content:space-between}nav button{flex:1;padding:9px 6px;font-size:13px}b{font-size:17px}small{font-size:10px}#music{font-size:14px;padding:9px}
+}
+@media(max-aspect-ratio:3/4) and (min-height:551px){
+ body{grid-template-rows:auto minmax(0,1fr) auto auto}
+ body:before{content:"크리스마스이브";font:25px Georgia,"Nanum Myeongjo",serif;letter-spacing:.1em;text-align:center;padding:8vh 0 4vh}
+ main{max-height:84vw;align-self:center;height:100%}
+ footer{border:0;padding-bottom:6vh;gap:18px}
+ b{display:none}
+}
+@media(max-height:550px){
+ footer{display:flex;padding:6px 2vw}small{display:none}button,nav button{font-size:12px;padding:7px}b{font-size:14px}nav{padding:2px}#music{font-size:13px}
+}
+#walk,#joystick{position:absolute;z-index:1;color:#fff5dd;background:#181c16db;border:1px solid #f4d7a468;box-shadow:0 2px 12px #201a1133}
+#walk{left:16px;top:16px;font-size:13px}
+#walk:hover{background:#151c16}
+canvas{touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+#joystick{display:none;bottom:14px;left:14px;touch-action:none;padding:0;width:92px;height:92px;border-radius:50%;background:#15181665}
+#joystick i{width:35px;height:35px;background:#fff0d5dd;border-radius:50%}
+@media(pointer:coarse){
+ #walk{display:none}
+ #walk:not([hidden])+#joystick{display:flex}
+}
+#effects{position:absolute;z-index:1;display:flex;gap:5px;left:16px;top:66px}
+#effects button{background:#191b17df;border:1px solid #e4bc825c;padding:8px 12px;font-size:12px}
+#effects button[aria-pressed=true]{background:#f6dfb7ef;color:#2a2015}
+#effects button:hover{border-color:#fff1cb}
+#effects button[aria-pressed=true]::before{content:'✓'}
+@media(pointer:coarse),(max-height:480px){
+ #effects{top:8px;left:8px}
+ #effects button{font-size:11px;padding:7px 10px}
+}
+@media(pointer:fine) and (max-height:480px){#effects{left:190px;top:20px}}
+#walk[hidden]~#effects{top:16px}
+@media(max-width:620px) and (pointer:fine){
+ #effects,#walk[hidden]~#effects{left:10px;top:auto;bottom:8px}
+ #walk{left:10px;top:8px;padding:8px 11px;font-size:11px}
+}
+main img{position:absolute;inset:0;background:#181813;pointer-events:none;z-index:2}
+output{z-index:3}
+aside{position:relative;background:#20231d;display:grid;place-items:center;color:#f0dfbd;font-size:13px;min-height:51px;text-align:center;padding:7px 12px}
+aside>div{display:none;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;row-gap:7px}
+aside strong{font-weight:500;color:#ffe3a4}
+aside button{border:1px solid #eed29761;padding:6px 14px;font-size:13px}
+#skip{background:#f2d8a0;color:#292016}
+#elapsed{height:2px;position:absolute;top:0;inset-inline:0;background:#eecb86;transform:scaleX(0);transform-origin:left}
+kbd{margin-right:3px;display:inline-block;padding:2px 5px;border:1px solid #f4d7a468;border-bottom-width:2px;border-radius:5px;font-family:system-ui,sans-serif;font-size:12px}
+body[data-mode=intro] #invitation,body[data-mode=stand] #controls,body[data-mode=sit] #controls,body[data-mode=original] #painting,body[data-mode=model] #miniature{display:flex}
+.touch,[data-silent] .destination,[data-silent] .ready,body:not([data-silent]) .blocked{display:none}
+@media(pointer:coarse){.touch{display:inline}.desk{display:none}}
+@media(max-width:900px){
+ aside>div{column-gap:10px}
+ aside{min-height:68px;font-size:12px}
+ aside strong{flex-basis:100%}
+}
+@media(max-width:520px){
+ aside{padding:8px 6px;font-size:11px}
+ aside>div{column-gap:7px}
+ kbd{font-size:10px;padding:1px 3px}
+ .extra{display:none}
+}
+@media(max-height:550px){
+ aside{min-height:36px;padding:4px;font-size:11px}aside strong{flex-basis:auto}
+ .extra{display:none}
+}
+#speech{position:absolute;left:0;top:0;z-index:1;pointer-events:none;max-width:min(19em,65%);width:max-content;word-break:keep-all;text-wrap:balance;text-align:center;font-size:clamp(14px,1.32vw,20px);font-weight:500;line-height:1.55;padding:.7em 1.15em;color:#452c1d;background:#fff5d9;border:1px solid #976135;border-radius:1.25em;filter:drop-shadow(0 3px 6px #33170449)}
+#speech:after{content:"";position:absolute;width:13px;height:13px;background:inherit;border:solid #976135;border-width:0 1px 1px 0;bottom:-8px;left:calc(var(--tip) - 7px);transform:rotate(45deg)}
+#speech[data-side=below]:after{bottom:auto;top:-8px;transform:rotate(225deg)}
+#speech[data-side=left]:after{left:auto;right:-8px;bottom:calc(50% - 7px);transform:rotate(-45deg)}
+#speech[data-side=right]:after{left:-8px;bottom:calc(50% - 7px);transform:rotate(135deg)}
+#greetings{display:none;align-items:center;gap:16px;width:100%;min-width:0;height:38px;border-bottom:1px solid #e9c68b29}
+body:is([data-mode=stand],[data-mode=sit]) #greetings{display:flex}
+aside:has(#greetings){grid-template-columns:minmax(0,1fr);row-gap:7px}
+#greetings button{border:0;border-radius:6px;background:none;color:#e6c48e;font-size:12px;letter-spacing:.04em;padding:4px 8px}
+#greetings button:hover{background:#ffebcc13}
+#greetings button span{width:14px}
+.ribbon{min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+.track,.track>span,.track>span>span{display:flex;align-items:center;width:max-content}
+.track{animation:cards 106s linear 2s infinite;font:17px Georgia,'Nanum Myeongjo',serif;color:#fff2cf}
+.track>span>span{gap:10px;padding-left:24px}
+.track>span>span:after{content:'✦';color:#d0a86d;font-size:11px;margin-left:14px}
+.track small{display:inline;font:12px system-ui,sans-serif;color:#c0c9b6}
+@keyframes cards{to{transform:translateX(-50%)}}
+@media(max-height:550px),(max-width:650px){
+ #greetings{height:30px;gap:6px}
+ #greetings button{padding:4px;gap:4px;font-size:11px}
+ .track{font-size:15px;animation-duration:125s}
+ .track small{font-size:11px}
+ .track>span>span{padding-left:14px;gap:7px}
+ .track>span>span:after{margin-left:7px}
+}
+/*GAME_STYLE*/
+</style>
+<body data-mode="intro">
+<main><button id="walk" hidden title="마우스로 둘러보기 · 휠로 확대 · 서서 보기로 처음 위치 복귀">마우스로 둘러보기</button>
+<button id="joystick" aria-label="끌어서 걷기"><i></i></button>
+<div id="effects" hidden>
+  <button id="face" aria-pressed="true" title="종이 인형과 소품의 면이 나를 향합니다. 가까이 가면 표정도 바뀝니다.">정면 보기</button>
+  <button id="weather" aria-pressed="true" title="눈, 불꽃, 인물과 고양이 움직임 켜기 또는 끄기">움직임</button>
+</div>
+<button type="button" id="play-chain" aria-haspopup="dialog" aria-controls="chain" title="세 글자 끝말잇기 쿵쿵따">우리 게임 하나 할래?</button>
+<div id="speech" role="status" aria-live="polite" hidden></div>
+<img alt="칼 라르손의 크리스마스이브 원작"><output hidden></output></main>
+<aside aria-label="관람 안내">
+  <section id="greetings" aria-label="세계의 성탄 인사">
+    <button type="button"><span aria-hidden="true"></span>세계의 성탄 인사</button>
+    <div class="ribbon"><div class="track"></div></div>
+  </section>
+  <div id="invitation">
+    <i id="elapsed"></i><strong>잠시 후 그림 속으로 들어갑니다</strong>
+    <button id="stay">원화 더 보기</button><button id="skip">바로 입장 →</button>
+  </div>
+  <div id="controls">
+    <strong class="destination">사람에게 다가가 눈을 맞춰 보세요</strong>
+    <strong class="blocked">클릭하거나 움직이면 음악이 시작됩니다</strong>
+    <span class="desk"><kbd>W A S D</kbd>걷기</span>
+    <span class="desk"><kbd>Q E Z C</kbd>대각선</span>
+    <span class="desk">화면 클릭 후 마우스로 둘러보기</span>
+    <span class="desk extra"><kbd>Esc</kbd>마우스 해제</span>
+    <span class="touch">왼쪽 스틱으로 걷고 화면을 끌어 둘러보세요</span>
+  </div>
+  <div id="painting">원하는 만큼 감상한 뒤 ‘서서 보기’를 선택하세요</div>
+  <div id="miniature">‘서서 보기’를 누르면 식탁 앞으로 돌아갑니다</div>
+</aside>
+<footer>
+  <div><small>칼 라르손　·　1904–1905</small><b>크리스마스이브</b></div>
+  <nav aria-label="감상 시점">
+    <button data-view="stand" aria-pressed="false">서서 보기</button>
+    <button data-view="sit" aria-pressed="false">앉아서 보기</button>
+    <button data-view="model" aria-pressed="false">모형 전체</button>
+    <button data-view="original" aria-pressed="true">원화</button>
+  </nav>
+  <button id="music" aria-pressed="false" title="저 들 밖에 한밤중에"><span>▶</span> The First Noel</button>
+</footer>
+<!--GAME-->
+<script>/*PLAYER*/</script>
+</html>

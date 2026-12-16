@@ -11,6 +11,7 @@ export function layoutHall(rooms, tour, layout = {}) {
   const bays = []
   const mounts = []
   const addBlock = (x,z,w,d,type) => blocks.push({x,z,w,d,type})
+  if(layout.tree)addBlock(-.5,depth/2-5.8,1.72,1.72,'tree')
   rooms.forEach((room,i) => {
     const z = depth/2 - 8.8 - i*pitch
     const bay = { room, z, number:i+1, offset:i===0 && layout.staggered!==false ? 4.8 : 0 }

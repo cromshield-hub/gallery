@@ -1,0 +1,49 @@
+{
+  "id": "santa",
+  "width": 500,
+  "height": 711,
+  "effects": [
+    {
+      "id": "smoke",
+      "label": "연기",
+      "periods": [7],
+      "enabled": true
+    },
+    {
+      "id": "breath",
+      "label": "호흡",
+      "periods": [5],
+      "enabled": true
+    },
+    {
+      "id": "eyes",
+      "label": "눈과 눈썹",
+      "periods": [16],
+      "enabled": true
+    },
+    {
+      "id": "beard",
+      "label": "볼과 수염",
+      "periods": [6],
+      "enabled": true
+    },
+    {
+      "id": "toys",
+      "label": "장난감",
+      "periods": [12],
+      "enabled": true
+    },
+    {
+      "id": "ribbon",
+      "label": "장식과 끈",
+      "periods": [20],
+      "enabled": true
+    },
+    {
+      "id": "wink",
+      "label": "윙크와 웃음",
+      "periods": [180],
+      "enabled": true
+    }
+  ]
+}

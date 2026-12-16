@@ -22,3 +22,7 @@ export function addArtwork(project,art) {
   collection.push(art)
   tour.push({...target,work:art.id})
 }
+
+export function dimensions(art){
+  return (art.displayOnly?'전시 크기 ':art.sizeScope?art.sizeScope+' ':'')+art.widthCm+' × '+art.heightCm+' cm'
+}

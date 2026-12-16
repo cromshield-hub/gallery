@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 
 const types={'.html':'text/html; charset=utf-8','.json':'application/json','.js':'text/javascript',
   '.css':'text/css','.wasm':'application/wasm','.data':'application/octet-stream',
-  '.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'}
+  '.ogg':'audio/ogg','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'}
 const output=fileURLToPath(new URL('../dist/',import.meta.url))
 
 export async function staticFile(root,url) {

@@ -252,3 +252,28 @@ h1 { font-size:clamp(24px,2.2vw,35px) }
   header .tools button { font-size:12px; padding:0 8px; white-space:nowrap }
   .shelves article { min-height:225px }
 }
+
+#detail:has(#performance:not([hidden])) { background:#0d1317 }
+#detail:has(#performance:not([hidden])) #scroll { height:calc(100% - 164px); margin-top:62px }
+#detail:has(#performance:not([hidden])) #magnify { top:15px; left:16px; bottom:auto; right:auto; transform:none }
+#detail:has(#performance:not([hidden])) #dimensions { max-width:calc(100% - 330px) }
+#performance { position:absolute; bottom:17px; left:50%; transform:translateX(-50%); width:max-content; text-align:center; color:#ffedcb }
+#performance>div { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px }
+#detail #performance button,#performance summary { position:static; font-size:14px; color:white; background:#233139; border:1px solid #657378; border-radius:30px; cursor:pointer; padding:0 16px; min-height:42px; display:flex; align-items:center }
+#detail #pause { color:#171814; background:#edd09c }
+#detail #performance button:disabled { opacity:.5 }
+#performance fieldset { margin:0; display:grid; grid-template-columns:1fr 1fr; gap:10px; position:absolute; bottom:58px; right:0; width:min(355px,94vw); max-height:65dvh; overflow:auto; padding:18px; background:#17232af7; border:1px solid #5b6265; border-radius:16px }
+#performance label { display:flex; align-items:center; color:#fff; font-size:14px; gap:6px; cursor:pointer }
+#performance input { accent-color:#e9bc73; max-width:78px }
+#performance output { position:absolute; bottom:95px; left:50%; transform:translateX(-50%); width:min(580px,94vw); padding:12px; border-radius:8px; color:white; background:#0d1317ed; line-height:1.6 }
+@media (max-width:650px){
+  #detail:has(#performance:not([hidden])) #magnify { font-size:0; padding:10px; gap:0 }
+  #detail:has(#performance:not([hidden])) #dimensions { max-width:calc(100% - 145px); font-size:11px }
+  #performance>div { gap:4px }
+  #detail #performance button,#performance summary { font-size:clamp(11px,3.3vw,14px); padding:0 2.4vw }
+  #performance fieldset { right:50%; transform:translateX(50%) }
+}
+#detail #performance #paper { background:#e8ce97; color:#282011; border-color:#ffe8bc }
+@media(max-width:570px){
+  #detail #performance:has(#paper:not([hidden])) button,#performance:has(#paper:not([hidden])) summary { font-size:clamp(10px,3vw,14px); padding:0 1.55vw; white-space:nowrap }
+}

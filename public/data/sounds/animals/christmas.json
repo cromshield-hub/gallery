@@ -1,0 +1,26 @@
+[
+  {
+    "id": "bird",
+    "tone": "chirp",
+    "hz": 1690,
+    "duration": 0.42,
+    "period": 35,
+    "gain": 0.06
+  },
+  {
+    "id": "hooves",
+    "tone": "knock",
+    "hz": 95,
+    "duration": 0.16,
+    "period": 0,
+    "gain": 0.22
+  },
+  {
+    "id": "dog",
+    "tone": "bark",
+    "hz": 350,
+    "duration": 0.28,
+    "period": 0,
+    "gain": 0.22
+  }
+]

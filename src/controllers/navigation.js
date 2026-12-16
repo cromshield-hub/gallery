@@ -9,6 +9,8 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
   const {mount} = unity ? await import('../views/renderers/unity.js') : await import('../views/renderers/preview.js')
   const view = await mount(stage,hall,visit.tour,pictures,title,onPick)
   stage.dataset.engine = unity ? 'unity' : 'preview'
+  const tree=hall.blocks.find(b=>b.type==='tree')
+  const placeTree=tree&&(await import('../views/renderers/tree.js')).festiveTree(stage,tree,title)
   const {canvas} = view
   const position = {x:0,y:hall.eyeHeight,z:0}
   let yaw=0, aspect, fov
@@ -29,7 +31,9 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
   function draw() {
     checkPosition()
     center.hidden = entrance
-    view.draw({...position,yaw,pitch,fov})
+    const pose={...position,yaw,pitch,fov}
+    view.draw(pose)
+    placeTree?.(pose)
   }
 
   function stop() {
@@ -46,7 +50,7 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
     stop()
     entrance = true
     const narrow = aspect < .9
-    position.x = narrow ? -3.25 : -1.5
+    position.x = tree ? -1 : narrow ? -3.25 : -1.5
     position.z = hall.depth/2-1.1
     yaw = narrow ? -.071 : -.11
     pitch = .035

@@ -25,6 +25,7 @@ export async function entrance(entries,read,picture) {
     heading.textContent=title
     const actions=document.createElement('div')
     const go=mode=>()=>location.assign(linkTo(id,mode))
+    if(!local&&id==='christmas')actions.append(button('크리스마스이브 3D',()=>location.assign('./eve.html')))
     actions.append(button('입장하기',go('')),button('편집실',go('edit')))
     if(local) actions.append(button('목록에서 삭제',async()=>{
       if(!confirm('이 기기의 전시와 편집 초안을 삭제할까요? 다운로드한 파일은 유지됩니다.'))return

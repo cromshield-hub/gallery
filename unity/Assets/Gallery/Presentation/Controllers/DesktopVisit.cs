@@ -160,6 +160,12 @@ namespace Gallery.Presentation
         }
         void Update()
         {
+            if(narration.Playing)
+            {
+                remaining-=Time.unscaledDeltaTime;
+                if(remaining<=0 && !voice.isPlaying && narration.Advance()) Speak();
+            }
+            if(playback!=null){UpdatePainting();return;}
             if(living){
                 if(Input.GetKeyDown(KeyCode.Escape)) CloseWaltz();
                 else if(Input.GetKeyDown(KeyCode.Space)) Transport(!held && !still,false);
@@ -182,11 +188,6 @@ namespace Gallery.Presentation
             if(Input.GetKeyDown(KeyCode.RightArrow)) Focus(current+1);
             if(Input.GetKeyDown(KeyCode.LeftArrow)) Focus(current<0?-1:current-1);
             if(current>=0 && Input.GetKeyDown(KeyCode.Space)) Toggle();
-            if(narration.Playing)
-            {
-                remaining-=Time.unscaledDeltaTime;
-                if(remaining<=0 && !voice.isPlaying && narration.Advance()) Speak();
-            }
             Viewport();
             float dt=Mathf.Min(.06f,Time.deltaTime);
             var cursor=Input.mousePosition;
@@ -216,7 +217,7 @@ namespace Gallery.Presentation
                 {
                     if(hidden) hidden=false;
                     else if(hoverWork>=0 && current!=hoverWork) Focus(hoverWork);
-                    else if(hoverWork==current && HasWaltz) OpenWaltz();
+                    else if(hoverWork==current && HasMotion) OpenPainting();
                     else if(current>=0) { hidden=true; toast="클릭하거나 Esc로 해설 열기"; toastUntil=Time.unscaledTime+2; }
                     else if(floor)
                     {

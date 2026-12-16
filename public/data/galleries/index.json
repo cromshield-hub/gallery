@@ -1,5 +1,14 @@
 [
   {
+    "id": "christmas",
+    "path": "data/galleries/christmas.json",
+    "artist": "2026 크리스마스 특별전",
+    "edition": "움직이는 그림 8점",
+    "title": "눈이 내리면, 그림이 깨어난다",
+    "accent": "#142d31",
+    "cover": "christmas-eve"
+  },
+  {
     "id": "rousseau",
     "path": "data/galleries/rousseau.json",
     "artist": "앙리 루소",

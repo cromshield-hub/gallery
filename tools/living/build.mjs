@@ -44,13 +44,13 @@ function bundle(...names){
   new Function(code)
   return code
 }
-const worker=bundle('score.mjs','sound.mjs','worker.js')
+const worker=bundle('../../src/logic/transport.js','score.mjs','sound.mjs','worker.js')
 const script=[
   web?'const imageURL="data/artworks/chagall-studies/images/violin.png"; const printHash="'+hash+'"':
   'const imageURL="data:image/png;base64,'+png.toString('base64')+'"',
   'const bank='+JSON.stringify(bank),
   'const composer='+JSON.stringify(worker),
-  bundle('score.mjs','effects.mjs','scene.mjs',...(web?['study.js','web.js']:[]),'player.js')
+  bundle('../../src/logic/transport.js','score.mjs','effects.mjs','scene.mjs',...(web?['study.js','web.js']:[]),'player.js')
 ].join('\n')
 const html=source('index.html').replace('/*CODE*/',()=>script)
 if(web){

@@ -4,6 +4,26 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
 
 const engine = process.argv[2] ?? 'unity'
+if (engine === 'skating-release') {
+  await import('./check-skating-release.js')
+  process.exit(0)
+}
+if (engine === 'skating') {
+  await import('./check-skating.js')
+  process.exit(0)
+}
+if (engine === 'rousseau') {
+  await import('./check-rousseau.js')
+  process.exit(0)
+}
+if (engine === 'christmas') {
+  await import('./check-christmas.js')
+  process.exit(0)
+}
+if (engine === 'christmas-sources') {
+  await import('./check-plates.js')
+  process.exit(process.exitCode ?? 0)
+}
 if (engine === 'living') {
   await import('./living/check.mjs')
   process.exit(0)

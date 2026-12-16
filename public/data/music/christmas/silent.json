@@ -1,0 +1,40 @@
+{
+  "id": "silent",
+  "title": "고요한 밤 거룩한 밤",
+  "seconds": 168,
+  "bpm": 60,
+  "instruments": [
+    "box",
+    "cello",
+    "violin",
+    "viola",
+    "felt",
+    "choir"
+  ],
+  "sections": [
+    [
+      0,
+      "box"
+    ],
+    [
+      24,
+      "cello"
+    ],
+    [
+      60,
+      "violin"
+    ],
+    [
+      96,
+      "quartet"
+    ],
+    [
+      132,
+      "choir"
+    ],
+    [
+      156,
+      "box"
+    ]
+  ]
+}
