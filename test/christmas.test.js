@@ -48,7 +48,7 @@ test('성탄전의 여덟 작품을 입구에서 찾아갈 수 있다',()=>{
   assert.equal(tour[0].wall,'front')
   assert.equal(hall.mounts[0].z,Math.max(...hall.mounts.map(m=>m.z)))
   assert.equal(rooms.length,4)
-  assert.equal(hall.blocks.filter(b=>b.type==='tree').length,1)
+  assert.equal(hall.blocks.filter(b=>b.type==='radio').length,1)
   for(const room of rooms)assert.equal(tour.filter(s=>s.room===room).length,2)
   for(const [i,{art}] of tour.entries()){
     assert.ok(art.source.startsWith('https://')&&art.rights&&art.rightsSource)

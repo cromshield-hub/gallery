@@ -42,22 +42,36 @@ namespace Gallery.Presentation
             {
                 if (b.type == "column") Box(b.w,7,b.d,b.x,3.5f,b.z,"#b2aaa4");
                 if (b.type == "bench") Bench(b);
-                if (Desktop && b.type=="tree"){
-                    Box(.17f,1,.17f,b.x,.5f,b.z,"#926445");
-                    for(int i=0;i<16;i++){
-                        float radius=.83f-i*.049f,y=.41f+i*.139f;
-                        Shape(PrimitiveType.Sphere,"Spruce",radius*2,.52f,radius*2,b.x,y,b.z,0,"#173f30");
-                        for(int j=0;j<6;j++){
-                            float angle=j*1.047f+i*1.45f;
-                            Shape(PrimitiveType.Sphere,"Light",.054f,.066f,.054f,b.x+radius*Mathf.Cos(angle),y,b.z+radius*Mathf.Sin(angle),0,"#fff5d6");
-                        }
-                    }
-                    Panel("Entrance",1.92f,.75f,b.x,.45f,b.z+.84f,0);
-                    Box(1.96f,.79f,.04f,b.x,.45f,b.z+.81f,"#fff5d6");
-                }
+                if (Desktop && (b.type=="radio" || b.type=="tree")) Radio(b);
             }
             foreach (Bay bay in hall.bays) Partition(bay);
             for (int i=0; i<hall.works.Length; i++) Hang(hall.works[i],i);
+        }
+
+        public const int RadioTarget = -2;
+
+        void Radio(Fixture b)
+        {
+            void Part(float width,float height,float depth,float x,float y,float z,string color)
+            {
+                var piece=Box(width,height,depth,b.x+x,y,b.z+z,color);
+                picks.Add(piece.GetComponent<Collider>(),RadioTarget);
+            }
+            Part(1.76f,.92f,.86f,0,.46f,0,"#17372f");
+            Part(1.77f,.05f,.87f,0,.90f,0,"#d5a15f");
+            Part(1.68f,1.02f,.78f,0,1.43f,0,"#854421");
+            foreach(int side in new[]{-1,1})
+            {
+                Part(1.51f,.85f,.03f,0,1.43f,side*.395f,"#30231b");
+                for(int i=0;i<10;i++)
+                    Part(.025f,.78f,.025f,side*(-.69f+i*.066f),1.43f,side*.42f,"#bf915c");
+                Part(.64f,.22f,.03f,side*.37f,1.59f,side*.42f,"#ffd48a");
+                foreach(float x in new[]{.19f,.55f})
+                {
+                    var knob=Shape(PrimitiveType.Sphere,"Dial",.2f,.2f,.1f,b.x+side*x,1.24f,b.z+side*.43f,0,"#d5a15f");
+                    picks.Add(knob.GetComponent<Collider>(),RadioTarget);
+                }
+            }
         }
 
         Material Finish(string key, string hex, bool solid)

@@ -131,14 +131,15 @@ namespace Gallery.Presentation
             if (pose == null) return;
             Vector3 delta = Input.mousePosition-previous;
             previous = Input.mousePosition;
-            if (Input.GetMouseButton(0))
+            if (Input.GetMouseButton(0) || Input.GetMouseButton(1))
             {
-                pose.yaw += delta.x*.005f;
-                pose.pitch = Mathf.Clamp(pose.pitch-delta.y*.005f,-1.18f,1.18f);
+                pose.yaw -= delta.x*.0027f;
+                pose.pitch = Mathf.Clamp(pose.pitch+delta.y*.0027f,-1.18f,1.18f);
             }
             int Key(KeyCode key) => Input.GetKey(key) ? 1 : 0;
             var direction = new Vector2(Key(KeyCode.D)-Key(KeyCode.A), Key(KeyCode.W)-Key(KeyCode.S)).normalized;
-            float step = Mathf.Min(.12f,Time.deltaTime*2.85f);
+            bool run = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            float step = Mathf.Min(.08f,Time.deltaTime)*2.85f*(run?1.8f:1f);
             float s = Mathf.Sin(pose.yaw), c = Mathf.Cos(pose.yaw);
             float x = pose.x+(direction.x*c-direction.y*s)*step;
             float z = pose.z-(direction.x*s+direction.y*c)*step;

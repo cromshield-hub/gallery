@@ -1,3 +1,5 @@
+import {walkInput} from './walkInput.js'
+import {turn} from '../logic/walk.js'
 import { layoutHall, move, nearby, walkingRoute } from '../logic/hall.js'
 import { viewpoint } from '../logic/installation.js'
 
@@ -9,16 +11,17 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
   const {mount} = unity ? await import('../views/renderers/unity.js') : await import('../views/renderers/preview.js')
   const view = await mount(stage,hall,visit.tour,pictures,title,onPick)
   stage.dataset.engine = unity ? 'unity' : 'preview'
-  const tree=hall.blocks.find(b=>b.type==='tree')
-  const placeTree=tree&&(await import('../views/renderers/tree.js')).festiveTree(stage,tree,title)
+  const fixture=hall.blocks.find(b=>b.type==='radio')
+  const radio=fixture&&(await import('../views/renderers/radio.js')).rooftopRadio(stage,fixture,()=>{
+    stop()
+    visit.dispatchEvent(new Event('radio'))
+  })
   const {canvas} = view
   const position = {x:0,y:hall.eyeHeight,z:0}
   let yaw=0, aspect, fov
   const center = document.querySelector('#center')
   const stick = document.querySelector('#stick')
-  const keys = new Set()
-  const pad = {x:0,y:0}
-  let pitch = 0, drag, route = [], frameId, lastTime
+  let pitch = 0, route = [], frameId, lastTime
   let entrance = true
 
   function checkPosition() {
@@ -33,15 +36,12 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
     center.hidden = entrance
     const pose={...position,yaw,pitch,fov}
     view.draw(pose)
-    placeTree?.(pose)
+    radio?.draw(pose)
   }
 
   function stop() {
-    keys.clear()
-    pad.x = pad.y = 0
-    stick.firstElementChild.style.transform = ''
+    input.reset()
     route = []
-    drag = null
     cancelAnimationFrame(frameId)
     frameId = null
   }
@@ -50,7 +50,7 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
     stop()
     entrance = true
     const narrow = aspect < .9
-    position.x = tree ? -1 : narrow ? -3.25 : -1.5
+    position.x = radio ? -1 : narrow ? -3.25 : -1.5
     position.z = hall.depth/2-1.1
     yaw = narrow ? -.071 : -.11
     pitch = .035
@@ -65,23 +65,15 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
     else draw()
   }
 
-  function walk(right, forward, dt) {
-    const speed = 2.85*dt/Math.max(1,Math.hypot(right,forward))
-    move(hall,position,(right*Math.cos(yaw)-forward*Math.sin(yaw))*speed,
-      (-right*Math.sin(yaw)-forward*Math.cos(yaw))*speed)
-  }
-
   function tick(now) {
     frameId = null
     const dt = Math.min((now-lastTime)/1000,.08)
     lastTime = now
     if (document.querySelector('dialog[open]')) return stop()
-    const down = code => Number(keys.has(code))
-    const right = down('KeyD')-down('KeyA')+pad.x
-    const forward = down('KeyW')+down('ArrowUp')-down('KeyS')-down('ArrowDown')-pad.y
-    if (forward || right) {
+    const step=input.stride(-yaw)
+    if (step.x || step.z) {
       route = []
-      walk(right, forward, dt)
+      move(hall,position,step.x*2.85*dt,step.z*2.85*dt)
     } else if (route.length) {
       const destination = route[0]
       const dx = destination.x-position.x
@@ -100,7 +92,7 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
       else if (position.x===x && position.z===z) route = []
     }
     draw()
-    if (forward || right || route.length) frameId = requestAnimationFrame(tick)
+    if (step.x || step.z || route.length) frameId = requestAnimationFrame(tick)
   }
 
   function animate() {
@@ -124,62 +116,30 @@ export async function createViewer(stage, visit, pictures, rooms, title, enlarge
   visit.addEventListener('navigate', () => jump(visit.index))
   center.onclick = start
   window.addEventListener('resize', resize)
-  window.addEventListener('blur', stop)
-  window.addEventListener('keydown', event => {
-    if (document.querySelector('dialog[open]') || event.ctrlKey || event.metaKey || event.altKey) return
-    if (!['KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowDown'].includes(event.code)) return
-    event.preventDefault()
-    keys.add(event.code)
-    animate()
+  const input=walkInput({
+    canvas,surface:stage,stick,button:document.querySelector('#mouseLook'),
+    enabled:()=>true,
+    begin:()=>{route=[]},
+    change:animate,stop,
+    onLock:locked=>stage.classList.toggle('locked',locked),
+    look(dx,dy,touch){
+      // Preserve touch panning. A mouse turns the camera in the direction of travel.
+      const delta=turn(dx,dy)
+      route=[]
+      yaw+=touch?dx*.005:delta.yaw
+      pitch=clamp(pitch+(touch?dy*.005:delta.pitch),-1.35,1.35)
+      animate()
+    },
+    tap(event,locked){
+      route=[]
+      const rect=canvas.getBoundingClientRect()
+      const x=locked?rect.left+rect.width/2:event.clientX
+      const y=locked?rect.top+rect.height/2:event.clientY
+      if(radio?.pick(x,y))return
+      if(locked)return view.pick(.5,.5)
+      view.pick((event.clientX-rect.left)/rect.width,1-(event.clientY-rect.top)/rect.height)
+    }
   })
-  window.addEventListener('keyup', event => keys.delete(event.code))
-
-  let stickOrigin
-  function steer(event) {
-    const dx = event.clientX-stickOrigin.x, dy = event.clientY-stickOrigin.y
-    const radius = Math.max(stickOrigin.radius,Math.hypot(dx,dy))
-    pad.x = dx/radius
-    pad.y = dy/radius
-    stick.firstElementChild.style.transform = 'translate('+pad.x*27+'px,'+pad.y*27+'px)'
-    animate()
-  }
-  stick.onpointerdown = event => {
-    const rect = stick.getBoundingClientRect()
-    stickOrigin = {x:rect.left+rect.width/2,y:rect.top+rect.height/2,radius:rect.width*.32}
-    stick.setPointerCapture(event.pointerId)
-    steer(event)
-  }
-  stick.onpointermove = event => {
-    if (stick.hasPointerCapture(event.pointerId)) steer(event)
-  }
-  stick.onlostpointercapture = () => {
-    pad.x = pad.y = 0
-    stick.firstElementChild.style.transform = ''
-  }
-
-  canvas.onpointerdown = event => {
-    route = []
-    drag = {x:event.clientX, y:event.clientY, yaw:yaw, pitch}
-    canvas.setPointerCapture(event.pointerId)
-  }
-  canvas.onpointermove = event => {
-    if (!drag) return
-    const dx = event.clientX - drag.x, dy = event.clientY - drag.y
-    if (Math.hypot(dx,dy)>5) drag.moved = true
-    if (!drag.moved) return
-    entrance = false
-    yaw = drag.yaw+dx*.005
-    pitch = clamp(drag.pitch+dy*.005,-1.18,1.18)
-    draw()
-  }
-  canvas.onpointercancel = () => { drag = null }
-  canvas.onpointerup = event => {
-    const tap = drag && !drag.moved
-    drag = null
-    if (!tap) return
-    const rect = canvas.getBoundingClientRect()
-    view.pick((event.clientX-rect.left)/rect.width,1-(event.clientY-rect.top)/rect.height)
-  }
 
   function onPick(index,x,z) {
     if (index>=0 && visit.atWork && index===visit.index) return enlarge()

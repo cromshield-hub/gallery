@@ -21,7 +21,7 @@ namespace Gallery.Presentation
         float fov=56;
         Vector2 velocity;
         Vector3 down,previous;
-        bool dragging,menu,hidden;
+        bool dragging,menu,hidden,chord;
         Vector2 lookDelta;
         Material[] prints;
         VisitorPose beforeFocus;
@@ -199,23 +199,31 @@ namespace Gallery.Presentation
                 view.Target(hit.collider,out int idx))
             {
                 hoverWork=idx;
-                floor=idx<0;
+                floor=idx==-1;
                 point=hit.point;
             }
             if(Input.GetMouseButtonDown(0)||Input.GetMouseButtonDown(1))
             {
+                if(!dragging)chord=false;
                 dragging=!over;
                 down=previous=cursor;
             }
+            bool both=dragging && Input.GetMouseButton(0) && Input.GetMouseButton(1);
             if(dragging)
             {
+                chord|=both;
                 var delta=cursor-previous;
                 previous=cursor;
                 float sensitivity=pose.fov/Screen.height*Mathf.Deg2Rad*1.15f;
                 lookDelta+=new Vector2(-delta.x,delta.y)*sensitivity;
-                if(Input.GetMouseButtonUp(0) && (cursor-down).sqrMagnitude<25)
+                if(!chord && Input.GetMouseButtonUp(0) && (cursor-down).sqrMagnitude<25)
                 {
                     if(hidden) hidden=false;
+                    else if(hoverWork==HallView.RadioTarget)
+                    {
+                        walking=false;
+                        Application.OpenURL("https://cromshield-hub.github.io/gallery/radio/");
+                    }
                     else if(hoverWork>=0 && current!=hoverWork) Focus(hoverWork);
                     else if(hoverWork==current && HasMotion) OpenPainting();
                     else if(current>=0) { hidden=true; toast="클릭하거나 Esc로 해설 열기"; toastUntil=Time.unscaledTime+2; }
@@ -234,14 +242,16 @@ namespace Gallery.Presentation
             pose.yaw+=turn.x;
             pose.pitch=Mathf.Clamp(pose.pitch+turn.y,-1.2f,1.2f);
             int Key(KeyCode k) => Input.GetKey(k)?1:0;
-            var move=new Vector2(Key(KeyCode.D)-Key(KeyCode.A),Key(KeyCode.W)-Key(KeyCode.S)).normalized;
+            var move=new Vector2(
+                Key(KeyCode.D)+Key(KeyCode.E)+Key(KeyCode.C)-Key(KeyCode.A)-Key(KeyCode.Q)-Key(KeyCode.Z),
+                Key(KeyCode.W)+Key(KeyCode.Q)+Key(KeyCode.E)-Key(KeyCode.S)-Key(KeyCode.Z)-Key(KeyCode.C)+(both?1:0)).normalized;
             if(move.sqrMagnitude>0)
             {
                 walking=false;
                 intro=0;
                 if(current>=0) { Leave(); fov=56; }
             }
-            velocity=Vector2.MoveTowards(velocity,move*(Key(KeyCode.LeftShift)>0?4.5f:2.55f),dt*14);
+            velocity=Vector2.MoveTowards(velocity,move*(Key(KeyCode.LeftShift)+Key(KeyCode.RightShift)>0?4.59f:2.55f),dt*14);
             float s=Mathf.Sin(pose.yaw),c=Mathf.Cos(pose.yaw);
             float x=pose.x+(velocity.x*c-velocity.y*s)*dt;
             float z=pose.z-(velocity.x*s+velocity.y*c)*dt;

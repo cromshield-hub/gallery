@@ -116,7 +116,7 @@ aside:has(#greetings){grid-template-columns:minmax(0,1fr);row-gap:7px}
 /*GAME_STYLE*/
 </style>
 <body data-mode="intro">
-<main><button id="walk" hidden title="마우스로 둘러보기 · 휠로 확대 · 서서 보기로 처음 위치 복귀">마우스로 둘러보기</button>
+<main><button id="walk" hidden title="오른쪽 버튼으로 둘러보기 · 양쪽 버튼으로 전진 · 휠로 확대">F · 마우스 고정</button>
 <button id="joystick" aria-label="끌어서 걷기"><i></i></button>
 <div id="effects" hidden>
   <button id="face" aria-pressed="true" title="종이 인형과 소품의 면이 나를 향합니다. 가까이 가면 표정도 바뀝니다.">정면 보기</button>
@@ -137,9 +137,10 @@ aside:has(#greetings){grid-template-columns:minmax(0,1fr);row-gap:7px}
   <div id="controls">
     <strong class="destination">사람에게 다가가 눈을 맞춰 보세요</strong>
     <strong class="blocked">클릭하거나 움직이면 음악이 시작됩니다</strong>
-    <span class="desk"><kbd>W A S D</kbd>걷기</span>
+    <span class="desk"><kbd>WASD</kbd>걷기</span>
+    <span class="desk"><kbd>Shift</kbd>달리기</span>
     <span class="desk"><kbd>Q E Z C</kbd>대각선</span>
-    <span class="desk">화면 클릭 후 마우스로 둘러보기</span>
+    <span class="desk">우클릭 드래그 · 양쪽 버튼 전진</span>
     <span class="desk extra"><kbd>Esc</kbd>마우스 해제</span>
     <span class="touch">왼쪽 스틱으로 걷고 화면을 끌어 둘러보세요</span>
   </div>

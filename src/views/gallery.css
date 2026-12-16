@@ -133,7 +133,18 @@ h2 { font:600 24px var(--serif); margin-top:16px; letter-spacing:-.06em }
 #stick span { width:42px; height:42px; border-radius:50%; background:#fffbedeb; box-shadow:0 2px 8px #0004; pointer-events:none }
 #stick::before { content:''; position:absolute; width:9px; height:9px; border:solid #fffe; border-width:1.5px 0 0 1.5px; transform:translateY(-36px) rotate(45deg) }
 #hint { font-size:15px; line-height:1.8; text-shadow:0 1px 5px #000,0 1px 12px #000 }
-.near #hint { display:none }
+#mouseLook { margin-top:9px; font-size:13px; min-height:36px; padding:0 14px; background:#18191588 }
+.near #hint,.touchHint { display:none }
+#stage.locked::after {
+  content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:5px; height:5px; border-radius:50%; background:#fff; box-shadow:0 0 3px 1px #0009; pointer-events:none
+}
+#gallery:has(#stage.locked) :is(#stick,.mouseHint,.touchHint) { display:none }
+#gallery:has(#stage.locked) #hint { display:block }
+@media(pointer:coarse) {
+  .touchHint { display:inline }
+  .mouseHint,#mouseLook { display:none }
+}
 #versions { display:flex; padding:3px; background:#191917a8; border-radius:26px; border:1px solid #fff6; pointer-events:auto }
 #versions button { min-height:38px; padding:0 12px; border:none; font-size:14px; background:transparent; backdrop-filter:none }
 #versions [aria-pressed=true] { color:#2c251a; background:#efd6a8 }

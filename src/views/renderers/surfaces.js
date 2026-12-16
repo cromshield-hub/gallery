@@ -64,9 +64,9 @@ export function floorMap(hall) {
       }
     }
     for (const b of hall.blocks) {
-      if(b.type==='tree'){
+      if(b.type==='radio'){
         pool(b.x,b.z,2,2,'#ffbf4c42')
-        pool(b.x,b.z,1.32,1.32,'#140f0ec0')
+        pool(b.x,b.z,1.62,.92,'#140f0ec0')
         continue
       }
       pool(b.x,b.z,b.w*.9+.32,b.d*1.2+.32,'#0000009b')

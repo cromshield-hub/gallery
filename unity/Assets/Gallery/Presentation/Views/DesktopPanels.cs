@@ -123,8 +123,9 @@ namespace Gallery.Presentation
             Text(new Rect(list.x+52,list.y,85,46),"작품 목록",17,paper);
             if(Tap(list)) OpenMenu();
             string tip=null;
-            if(hoverWork>=0) tip=hall.works[hoverWork].title+"     ·     클릭하여 감상";
-            else if(Time.unscaledTime<intro) tip="WASD  걷기      ·      드래그  둘러보기      ·      작품 클릭  감상";
+            if(hoverWork==HallView.RadioTarget) tip="옥상 위의 크리스마스   ·   클릭하여 라디오 듣기";
+            else if(hoverWork>=0) tip=hall.works[hoverWork].title+"     ·     클릭하여 감상";
+            else if(Time.unscaledTime<intro) tip="WASD 걷기  ·  Shift 달리기  ·  우클릭 드래그  ·  작품 클릭";
             else if(walking) tip="이동 중     ·     바닥을 다시 클릭하면 멈춥니다";
             if(tip!=null)
             {

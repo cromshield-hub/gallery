@@ -3,7 +3,7 @@
     "width": 26,
     "pitch": 18.5,
     "staggered": true,
-    "tree": true
+    "radio": true
   },
   "rooms": [
     {

@@ -35,7 +35,9 @@
     <button id="center" hidden data-icon="target">입구로</button>
     <div id="walk">
       <div id="stick" aria-label="드래그로 걷기"><span></span></div>
-      <div id="hint">스틱으로 걷고, 드래그로 둘러보세요.<br>바닥이나 그림을 눌러도 이동합니다.</div>
+      <div id="hint"><span class="touchHint">스틱으로 걷고, 드래그로 둘러보세요.<br>바닥이나 그림을 눌러도 이동합니다.</span>
+        <span class="mouseHint">WASD 이동 · Shift 달리기 · 우클릭 드래그로 둘러보기<br>양쪽 버튼으로 전진 · 그림을 클릭하면 감상</span>
+        <button id="mouseLook">F · 마우스 고정</button></div>
     </div>
     <footer hidden>
       <section id="docent" hidden>
@@ -77,7 +79,7 @@
     <p id="description"></p>
     <figure><div id="scale"></div><figcaption>실물 크기 비교 · 액자 제외 · 가로 × 세로</figcaption></figure>
     <div id="items"></div>
-    <p>홀에서는 화면의 조이스틱이나 키보드 W A S D로 걷습니다. 목록에서 작품을 고르면 바로 앞으로 이동합니다. 저장한 작품은 이번 관람 동안 표시됩니다.</p>
+    <p>WASD로 걷고 Q·E·Z·C로 대각선 이동을 합니다. Shift를 누르면 달립니다. 마우스 오른쪽 버튼을 누른 채 둘러보고 두 버튼을 함께 누르면 전진합니다. F로 마우스를 고정하고 Esc로 해제합니다. 터치 화면에서는 스틱으로 걷고 화면을 끌어 둘러봅니다. 목록에서 작품을 고르면 바로 앞으로 이동합니다. 저장한 작품은 이번 관람 동안 표시됩니다.</p>
   </dialog>
   <dialog id="detail">
     <button aria-label="확대 닫기" data-icon="close"></button>

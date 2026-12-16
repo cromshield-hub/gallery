@@ -32,3 +32,27 @@ test('종이 극장에서 식탁, 인물과 꺾인 벽을 통과하지 않고 �
   move(q,0,15,room)
   assert.ok(q.z<5.95)
 })
+
+test('양쪽 Shift는 이동 속도를 한 번만 올리고, 대각선과 마우스 전진도 같은 속도다',()=>{
+  const keys=new Set(['KeyW'])
+  for(const key of ['ShiftLeft','ShiftRight']){
+    keys.add(key)
+    assert.equal(stride(keys,0).z,-1.8)
+    keys.delete(key)
+    assert.equal(stride(keys,0).z,-1)
+  }
+  assert.deepEqual(stride(['ShiftLeft','ShiftRight'],0),{x:0,z:0})
+  for(const codes of [['KeyQ'],['KeyW','KeyD'],['MouseForward'],['KeyW','MouseForward']]){
+    const p=stride([...codes,'ShiftLeft','ShiftRight'],.53)
+    assert.ok(Math.abs(Math.hypot(p.x,p.z)-1.8)<1e-10)
+  }
+})
+
+test('마우스를 오른쪽 위로 돌리면 시선과 W 전진 방향이 함께 오른쪽으로 바뀐다',async()=>{
+  const {turn}=await import('../src/logic/walk.js')
+  const {yaw,pitch}=turn(240,-120)
+  assert.ok(yaw<0&&pitch>0)
+  const p=stride(['KeyW'],-yaw)
+  assert.ok(p.x>0&&p.z<0)
+  assert.equal(turn(240,0,2).yaw,yaw/2)
+})
