@@ -98,7 +98,7 @@ h2 { font:600 24px var(--serif); margin-top:16px; letter-spacing:-.06em }
   #caption { font-size:15px }
 }
 @media (max-width:480px) {
-  #title { position:absolute; left:var(--gutter); top:calc(47px + max(env(safe-area-inset-top),3.7vh)); font-size:13px }
+  #title { max-width:calc(100vw - 2 * var(--gutter)); position:absolute; left:var(--gutter); top:calc(47px + max(env(safe-area-inset-top),3.7vh)); font-size:13px }
   header button { min-width:42px; padding:0 10px }
   .tools button svg { width:16px }
   #docent { padding:4px 14px 12px; margin-bottom:10px }
@@ -226,6 +226,9 @@ h1 { font-size:clamp(24px,2.2vw,35px) }
   #specials { position:absolute; left:var(--gutter); top:calc(62px + max(env(safe-area-inset-top),3.7vh)) }
   #specials button { padding:0 11px; font-size:13px; min-height:39px }
 }
+@media(max-width:480px) {
+  #specials { top:calc(80px + max(env(safe-area-inset-top),3.7vh)) }
+}
 @media(max-width:460px){ #detail #waltz,#detail #magnify{ font-size:13px; padding:9px 12px } }
 
 #entrance { max-width:1240px; margin:auto; padding:clamp(32px,9vh,110px) 5vw; color:#fff9ef }
@@ -254,7 +257,7 @@ h1 { font-size:clamp(24px,2.2vw,35px) }
 #studio input,#studio select { min-width:0 }
 #studio #warning { color:#ffd7a7 }
 @media (max-width:600px) {
-  #title { max-width:32vw; text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
+  #title { text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
   .brand svg { display:none }
   .brand { font-size:14px }
   header .tools button { font-size:12px; padding:0 8px; white-space:nowrap }
