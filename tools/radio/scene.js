@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {moonDisc} from './moon.js'
+import {columns,rows} from './spectrum.js'
 const {sin,cos,PI,abs,max,min}=Math, tau=2*PI
 let seed=2412
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -9,7 +11,10 @@ export function make(){
  function part(parent,x=0,y=0,z=0){
   const g=new T.Group();parent.add(g);g.position.set(x,y,z);g.userData={p:[],c:[],glow:[]};parts.push(g);return g
  }
- const stage=part(root)
+ const stage=part(root),lamps=part(stage)
+ function light(x,y,z,r,c,group,position){
+  lamps.userData.glow.push([x,y,z,r,parseInt(c.slice(1),16),group,position])
+ }
  function build(g,geo,x,y,z,w,h,d,col,rx=0,ry=0,rz=0){
   const q=rx?.isQuaternion?rx:new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ'))
   const p=geo.attributes.position,n=geo.attributes.normal,ix=geo.index,v=new T.Vector3(),D=g.userData
@@ -64,6 +69,7 @@ export function make(){
   box(stage,0,8,s*5,14,.024,.024,'#93acbe')
   for(let i=-12;i<=12;i++){
    box(stage,i*.48,-.38,s*5.14,.34,.063,.018,i%4?'36426b':gold)
+   if(i%4===0)light(i*.48,-.38,s*5.16,.35,'#ffb651','edge',abs(i)/12)
   }
  }
  // Layered silhouettes and lit apartment windows
@@ -169,28 +175,35 @@ export function make(){
  cyl(clock,0,3.65,0,.67,.21,.67,ir,24,PI/2)
  cyl(clock,0,3.65,.025,.59,.21,.59,warm,24,PI/2)
  for(let i=0;i<12;i++){
-  let a=i*PI/6;box(clock,sin(a)*.495,3.65+cos(a)*.495,.15,.036,.095,.028,dark,0,0,-a)
+  const a=i*PI/6,major=i%3===0
+  box(clock,sin(a)*.505,3.65+cos(a)*.505,.15,major?.056:.036,major?.128:.084,.026,dark,0,0,-a)
  }
- const hand=part(clock,0,3.65,.17)
- box(hand,0,.218,0,.042,.48,.038,dark)
- line(clock,0,3.65,.174,-.096,3.97,.174,.065,red)
+ const hour=part(clock,0,3.65,.18),minute=part(clock,0,3.65,.21),second=part(clock,0,3.65,.24)
+ box(hour,0,.14,0,.084,.37,.026,'#bf273b')
+ box(minute,0,.196,0,.054,.482,.024,dark)
+ box(second,0,.19,0,.022,.62,.014,'#bc722e')
+ orb(clock,0,3.65,.255,.061,.061,.03,dark)
  // Suspended fairy lights and a gilded crescent
  for(let s of [-1,1]){
   cyl(stage,s*6.65,3.41,.2,.046,6.82,.06,ir)
   bulb(stage,s*6.65,6.89,.2,.103)
  }
- for(let j=0;j<=32;j++){
+ const palette=['#3ed5ff','#39efcf','#88f19d','#ffe06e','#ffad47','#ff785e','#ff4f79']
+ for(let j=0;j<columns;j++){
   let x=(j-16)*.415, y=5.21+1.5*(x/6.64)**2
   if(j)line(stage,x-.415,5.21+1.5*((x-.415)/6.64)**2,.2,x,y,.2,.027,dark)
   box(stage,x,y-.073,.2,.046,.15,.046,dark)
-  bulb(stage,x,y-.193,.2,.088,j%3?warm:lights[(j+1)%5])
+  const c=j%3?warm:lights[(j+1)%5]
+  orb(stage,x,y-.193,.2,.088,.088,.088,c)
+  light(x,y-.193,.2,.62,palette[Math.round(j*(rows-1)/(columns-1))],'cable',j)
+  // Each string follows the contour of the cable under the top of the frame.
+  const spacing=Math.min(.255,(7.94-y)/rows)
+  for(let r=0;r<rows;r++)light(x,y+(r+1)*spacing,.2,.58,palette[r],'led',j*rows+r)
  }
- const moon=part(stage,-2.2,6.23,-3);moon.rotation.z=-.49
- for(let i=0;i<=28;i++){
-  const a=.82+i*.17,r=.76
-  orb(moon,sin(a-.4)*r,cos(a-.4)*r,0,.047+.127*sin(i/28*PI),.05+.12*sin(i/28*PI),.13,warm)
- }
- glow(moon,-.3,-.23,0,1.6,'ffa644')
+ const moon=part(stage,-2.2,7.34,-3)
+ const disc=part(moon),halo=part(disc,0,0,.02)
+ const updateMoon=moonDisc(disc,halo)
+ glow(halo,0,0,0,2.5,'ffcb70')
  // Keyboard, amplifiers and monitors
  function speaker(x,z,h){
   box(stage,x,.34+h/2,z,h*.73,h,h*.62,dark)
@@ -306,5 +319,5 @@ export function make(){
   if(i%7==0)star(stage,x,y,z,.107,gold)
   else orb(stage,x,y,z,.024,.024,.024,warm)
  }
- return {root,parts,keyboard,setKey,performers,meters,train,hand}
+ return {root,parts,moon,updateMoon,lamps,keyboard,setKey,performers,meters,train,hands:{hour,minute,second}}
 }

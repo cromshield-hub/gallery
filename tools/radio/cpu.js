@@ -40,7 +40,13 @@ export function software(parts){
   for(let g of parts){
    let a=m.multiplyMatrices(vp,g.matrixWorld).elements
    if(g.scale.x<.01)continue
-   for(let [x,y,z,size,color] of g.userData.glow){
+   const {glow,power}=g.userData
+   for(let n=0;n<glow.length;n++){
+    let [x,y,z,size,color]=glow[n]
+    const pulse=power?power.array[n]:0
+    const led=glow[n][5]==='led'
+    if(led&&!pulse)continue
+    if(!led)size*=1+2.65*pulse
     if(size<0){y=.4+((y-t*(.45+.35*(color>>16)/255))%7.5+7.5)%7.5;x+=.33*Math.sin(t*.7+z*6+x);color=0xe3efff}
     let d=1/(x*a[3]+y*a[7]+z*a[11]+a[15])
     const X=w*.5*(1+(x*a[0]+y*a[4]+z*a[8]+a[12])*d),Y=h*.5*(1-(x*a[1]+y*a[5]+z*a[9]+a[13])*d)
@@ -51,7 +57,15 @@ export function software(parts){
       if(zbuf[i]>d+.00002)continue
       let f=1-Math.sqrt((j-Y)**2+(k-X)**2)/rad
       if(f<=0)continue
-      f=f*f*.76;i*=4
+      if(led){
+       const lamp=Math.hypot(k-X,(j-Y)*1.65)/rad
+       const q=Math.max(0,Math.min(1,(.52-lamp)/.28))
+       f=Math.min(1,pulse*(.84*q*q*(3-2*q)+.44*f*f))
+      }else{
+       const ray=pulse?Math.max(0,1-18*Math.min(Math.abs(j-Y),Math.abs(k-X))/rad):0
+       f=Math.min(1,f*f*(.76+.38*pulse)+pulse*ray*ray*f*.7)
+      }
+      i*=4
       let old=rgba[i+3]/255,alpha=Math.min(1,old+f)
       rgba[i]=(old*rgba[i]+(color>>16)*f)/alpha
       rgba[i+1]=(old*rgba[i+1]+(color>>8&255)*f)/alpha

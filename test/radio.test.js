@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {lunarPhase} from '../tools/radio/moon.js'
 import {band} from '../tools/radio/stage.js'
 import {phrases} from '../tools/radio/singer.js'
+import {pitchColumn,columns,readBands,ripples} from '../tools/radio/spectrum.js'
 
 function sample(quiet=false){
  const {performers:[lead],pose}=band()
@@ -92,4 +94,118 @@ test('분석한 음에 맞춰 앞 건반이 눌렸다가 소리가 멎으면 제
  assert.deepEqual(down.map(k=>k.n),[69])
  for(let i=0;i<8;i++)pose({...frame,playing:false})
  assert.ok(down[0].depth<.00001)
+})
+
+test('두 음이 서로 다른 전구에서 시작해 좌우로 퍼지며 한 박자 뒤 사라진다',()=>{
+ const bins=new Float32Array(2048).fill(-Infinity)
+ bins[10]=-22;bins[160]=-20
+ const bands=readBands(bins,40960,new Float32Array(columns))
+ assert.deepEqual([...bands.keys()].filter(i=>bands[i]),[pitchColumn(100),pitchColumn(1600)])
+ const {lamps,pose}=band()
+ const {glow,power}=lamps.userData
+ const cable=k=>power.array[glow.findIndex(g=>g[5]==='cable'&&g[6]===k)]
+ const tick=()=>pose({phase:1,dt:.025,time:1,beat:0,energy:.8,bass:.9,high:.8,key:65,playing:true,spread:true,bands,bpm:120})
+ const k=pitchColumn(100)
+ tick()
+ assert.ok(cable(k)>.95&&cable(k)<.97)
+ assert.equal(cable(pitchColumn(1600)),cable(k))
+ assert.equal(cable(k+1),0)
+ for(let i=0;i<4;i++)tick()
+ assert.ok(cable(k+1)>.5&&cable(k+1)<1)
+ assert.equal(cable(k-1),cable(k+1))
+ assert.ok(cable(k+2)<cable(k+1))
+ for(let i=0;i<18;i++)tick()
+ assert.ok(power.array.every(v=>v===0))
+})
+
+test('BPM이 두 배면 파문과 잔광도 같은 거리를 두 배 빠르게 진행한다',()=>{
+ const slow=ripples(),fast=ripples(),tone=new Float32Array(columns)
+ tone[14]=1
+ const step=()=>{
+  slow.update(.025,60,tone,true,true,false,true)
+  fast.update(.0125,120,tone,true,true,false,true)
+ }
+ step()
+ tone.fill(0)
+ for(let i=1;i<=40;i++){
+  step()
+  assert.deepEqual(slow.height,fast.height)
+  assert.deepEqual(slow.peak,fast.peak)
+  if(i===12)assert.ok(slow.peak[14]>slow.height[14])
+ }
+ assert.ok(fast.height.every(v=>v===0))
+ assert.ok(fast.peak.every(v=>v===0))
+})
+
+test('무대 가장자리는 저음에 반응하고 트리 조명은 고정된다',()=>{
+ const sample=(bass,high,opts={})=>{
+  const {lamps,pose}=band()
+  const {glow,power}=lamps.userData
+  assert.ok(!glow.some(g=>g[5]==='tree'))
+  const bands=new Float32Array(columns).fill(1)
+  for(let i=0;i<4;i++)pose({bands,dt:.02,time:1,phase:1,beat:1,energy:1,bass,high,key:64,playing:true,...opts})
+  return group=>Math.max(...power.array.filter((v,i)=>glow[i][5]===group))
+ }
+ const low=sample(1,0),high=sample(0,1)
+ assert.ok(low('edge')>high('edge'))
+ assert.equal(high('edge'),sample(0,0)('edge'))
+ assert.ok(low('led')>0)
+ assert.ok(sample(1,1,{quiet:true})('cable')<.3*low('cable'))
+ assert.equal(sample(1,1,{lights:false})('led'),0)
+ assert.equal(sample(1,1,{lights:false})('cable'),0)
+ assert.equal(sample(1,1,{playing:false})('edge'),0)
+})
+
+test('옥상 시계는 음악 재생, 집중 모드와 무관하게 현지 시각을 표시한다',()=>{
+ const {hands,pose}=band()
+ const frame={dt:.025,time:0,phase:0,beat:0,bass:0,energy:0,high:0,key:-1,playing:false}
+ const check=(h,m,s)=>{
+  for(const [hand,deg] of [[hands.hour,h],[hands.minute,m],[hands.second,s]]){
+   assert.ok(Math.abs(hand.rotation.z+deg*Math.PI/180)<1e-8)
+  }
+ }
+ pose({...frame,now:new Date(2026,11,16,15,30,30).getTime()})
+ check(105.25,183,180)
+ pose({...frame,time:600,playing:true,quiet:true,now:new Date(2026,11,16,23,59,59).getTime()})
+ check(360-1/120,359.9,354)
+ pose({...frame,now:new Date(2026,11,17,0,0,0).getTime()})
+ check(0,0,0)
+ pose({...frame,now:new Date(2026,11,17,12,0,0).getTime()})
+ check(0,0,0)
+})
+
+test('기본 설정에서는 해당 음역만 밝아지고 옆 전구로 번지지 않는다',()=>{
+ const tone=new Float32Array(columns),eq=ripples()
+ tone[11]=.5
+ eq.update(0,120,tone,true,true,false)
+ eq.update(.1,120,tone,true,true,false)
+ assert.ok(eq.height[11]>0)
+ assert.ok(eq.peak.every((v,i)=>i===11||v===0))
+})
+
+test('파문을 끄면 옆 전구의 잔광까지 꺼지고 본래 음역의 조명은 유지된다',()=>{
+ const tone=new Float32Array(columns),eq=ripples()
+ tone[11]=.5
+ eq.update(0,120,tone,true,true,false,true)
+ assert.ok(Math.abs(eq.height[11]-.48)<.001)
+ eq.update(.1,120,tone,true,true,false,true)
+ assert.ok(eq.peak[10]>0)
+ eq.update(.01,120,tone,true,true,false,false)
+ assert.ok(eq.height[11]>0)
+ assert.equal(eq.height[10],0)
+ assert.equal(eq.peak[12],0)
+})
+
+test('미 해군천문대의 2026년 12월 기준 시각에 달의 밝은 비율이 일치한다',()=>{
+ for(const [date,fraction] of [['09T00:52',0],['17T05:42',.5],['24T01:28',1],['30T18:59',.5]]){
+  const {fraction:actual}=lunarPhase(Date.parse('2026-12-'+date+'Z'))
+  assert.ok(Math.abs(actual-fraction)<.015)
+ }
+})
+
+test('같은 시각 서울과 시드니의 달은 위상이 비슷하고 밝은 쪽의 방향이 다르다',()=>{
+ const now=Date.parse('2026-12-17T05:42Z')
+ const a=lunarPhase(now),b=lunarPhase(now,{lat:-33.87,lon:151.21})
+ assert.ok(Math.abs(a.fraction-b.fraction)<.02)
+ assert.ok(Math.abs(a.angle-b.angle)>.5)
 })

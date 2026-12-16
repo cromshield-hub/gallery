@@ -1,7 +1,10 @@
 import * as T from 'three'
 import {choreography} from './singer.js'
+import {lighting} from './lighting.js'
 import {make} from './scene.js'
 import {software} from './cpu.js'
+export {startPlaylist,skipUnavailable} from './playlist.js'
+export {readBands,columns} from './spectrum.js'
 export {groove} from './groove.js'
 export {phrases} from './singer.js'
 export {detect} from './floor.js'
@@ -9,10 +12,26 @@ const {sin,cos,PI,exp,min,max}=Math
 
 export function band(){
  const set=make()
+ const light=lighting(set.lamps)
  const sing=choreography(set.performers[0])
- const {performers,meters,train,hand,setKey}=set
+ const {performers,meters,train,hands,setKey}=set
+ let lastSecond
+ function updateClock(now){
+  // The station clock follows the viewer's wall time even on pause or after a hidden tab resumes.
+  const second=Math.floor(now/1000)
+  if(second===lastSecond)return
+  lastSecond=second
+  const local=new Date(now),seconds=local.getSeconds()
+  const minutes=local.getMinutes()+seconds/60
+  const hours=local.getHours()%12+minutes/60
+  hands.second.rotation.z=-seconds*PI/30
+  hands.minute.rotation.z=-minutes*PI/30
+  hands.hour.rotation.z=-hours*PI/6
+ }
  let drive=0,attack=0,delayed=0,release=0,follow=0
- function pose({dt,time,phase,playing,beat,bass,high,energy,key,quiet,action}){
+ function pose(frame){
+  const {dt,time,phase,playing,beat,bass,high,energy,key,quiet,action,place,now=Date.now()}=frame
+  light(frame)
   const mix=(v,to,hz)=>v+(to-v)*(1-exp(-dt*hz))
   drive=mix(drive,playing?(quiet?.48:1):0,playing?10:14)
   attack=mix(attack,playing?beat:0,beat>attack?56:15)
@@ -44,7 +63,8 @@ export function band(){
    }
   }
   train.position.x=3.17*sin(time*PI/12-.4)
-  hand.rotation.z=1.46-time*PI/30
+  updateClock(now)
+  set.updateMoon(now,place)
   for(let i=0;i<meters.length;i++){
    const band=i<11?bass:i<22?energy:high
    meters[i].scale.y=.065+drive*(.12+.64*band+.44*attack)*(.6+.37*cos(i*.82+phase*PI))
@@ -56,7 +76,7 @@ export function band(){
 }
 
 export function mount(cv){
- const {parts,pose,root}=band()
+ const {parts,pose,root,moon}=band()
  const gl=!location.search.includes('cpu')&&cv.getContext('webgl2',{alpha:true,antialias:true})
  const renderer=gl&&new T.WebGLRenderer({canvas:cv,context:gl,alpha:true,antialias:true})
  const cam=new T.PerspectiveCamera(33,1,.1,90),world=new T.Scene()
@@ -69,28 +89,47 @@ const solid=new T.ShaderMaterial({
  fragmentShader:'varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}',side:T.DoubleSide
 })
 const point=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{px,t},
- vertexShader:`attribute vec3 tint; attribute float size; uniform float px,t; varying vec3 col;
+ vertexShader:`attribute vec3 tint; attribute float size,power,led; uniform float px,t; varying vec3 col; varying float pulse,dotLight;
  void main(){
- vec3 a=position; col=tint;
+ vec3 a=position; col=tint; pulse=power; dotLight=led;
  if(size<0.){a.y=.4+mod(a.y-t*(.45+.35*tint.x),7.5);a.x+=.33*sin(t*.7+a.z*6.+a.x);col=vec3(.89,.94,1.);}
  vec4 p=modelViewMatrix*vec4(a,1.);
- gl_Position=projectionMatrix*p;gl_PointSize=max(1.25,abs(size)*px*length(modelMatrix[0].xyz)/-p.z);
+ gl_Position=projectionMatrix*p;gl_PointSize=max(1.25,abs(size)*(led>.5?1.:1.+2.65*power)*px*length(modelMatrix[0].xyz)/-p.z);
  if(length(modelMatrix[0].xyz)<.01) col=vec3(0.);
- if(size>0.) col*=.89+.11*cos(12.56637*t);
+ if(led>.5&&power==0.)gl_Position=vec4(2.,2.,2.,1.);
  }`,
- fragmentShader:`varying vec3 col;void main(){float a=max(0.,1.-length(gl_PointCoord-.5)*2.);gl_FragColor=vec4(col,a*a*.76);}`
+ fragmentShader:`varying vec3 col; varying float pulse,dotLight;
+ void main(){
+  vec2 d=abs(gl_PointCoord-.5)*2.;
+  float a=max(0.,1.-length(d));
+  float ray=max(0.,1.-min(d.x,d.y)*18.);
+  float glow=a*a*(.76+pulse*.38)+pulse*ray*ray*a*.7;
+  if(dotLight>.5){
+   float lamp=length(vec2(d.x,d.y*1.65));
+   glow=pulse*(.84*(1.-smoothstep(.24,.52,lamp))+.44*a*a);
+  }
+  gl_FragColor=vec4(col,min(1.,glow));
+ }`
 })
 function geo(p,c){
  const m=new T.BufferGeometry();m.setAttribute('position',new T.Float32BufferAttribute(p,3));m.setAttribute('tint',new T.Uint8BufferAttribute(c,3,true));return m
 }
 for(let g of parts){
  const {p,c,glow}=g.userData
- if(p.length)g.add(new T.Mesh(geo(p,c),solid))
+ if(p.length){
+  const mesh=geo(p,c)
+  if(g.userData.positions)mesh.setAttribute('position',g.userData.positions)
+  g.add(new T.Mesh(mesh,solid))
+ }
  if(g===parts[0])for(let i=0;i<740;i++)glow.push([Math.random()*13.2-6.6,Math.random()*7.5,Math.random()*9.8-4.9,-.042-Math.random()*.105,Math.random()*16777216|0])
  if(glow.length){
   let P=[],C=[],S=[]
   for(let [x,y,z,r,k] of glow){P.push(x,y,z);C.push(k>>16,k>>8&255,k&255);S.push(r)}
-  const m=geo(P,C);m.setAttribute('size',new T.Float32BufferAttribute(S,1));let obj=new T.Points(m,point);obj.frustumCulled=false;g.add(obj)
+  const m=geo(P,C)
+  m.setAttribute('size',new T.Float32BufferAttribute(S,1))
+  m.setAttribute('led',new T.Float32BufferAttribute(glow.map(v=>v[5]==='led'?1:0),1))
+  m.setAttribute('power',g.userData.power||new T.BufferAttribute(new Float32Array(S.length),1))
+  const obj=new T.Points(m,point);obj.frustumCulled=false;g.add(obj)
  }
 }
  function render(frame){
@@ -111,6 +150,7 @@ for(let g of parts){
   const center=2.49-.34*min(1,max(0,zoom-1))
   cam.position.set(D*sin(yaw)*cos(tilt),center+D*sin(tilt),D*cos(yaw)*cos(tilt))
   cam.lookAt(0,center,0)
+  moon.quaternion.copy(cam.quaternion)
   px.value=H*D/span*zoom
   if(gl)renderer.render(world,cam)
   else {raster(pixels.data,W,H,cam,time,px.value);ctx2.putImageData(pixels,0,0)}

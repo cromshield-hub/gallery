@@ -22,6 +22,8 @@ header,footer,.flex,nav,.tools{display:flex;align-items:center;justify-content:s
 header{padding:22px 0 10px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--paper);font:20px Georgia,serif;letter-spacing:.02em}
 .brand svg{width:31px;height:35px}
+#region{font:13px system-ui;color:var(--paper);padding:7px 3px;background:#101d32;border-radius:12px;border:1px solid var(--line)}
+#spread:disabled{cursor:default;opacity:.45}
 #clock{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ice);border-color:var(--line);border-radius:26px;padding:10px 16px;font-size:14px}
 #clock.live{color:var(--gold);border-color:#edc89580}
 #reset{padding:7px;font-size:19px}
@@ -29,13 +31,22 @@ header{padding:22px 0 10px}
 figure{margin:0;position:relative;min-width:0;text-align:center}
 canvas{touch-action:none;display:block;width:100%;height:clamp(355px,51vw,77svh);margin:auto;cursor:grab;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas:active{cursor:grabbing}
-figcaption{color:#c0d6e2b5;font-size:13px;display:flex;justify-content:center;gap:12px;align-items:center;margin-top:0}
+figcaption{flex-wrap:wrap;color:#c0d6e2b5;font-size:13px;display:flex;justify-content:center;gap:12px;align-items:center;margin-top:0}
 figcaption button[aria-pressed=true]{color:var(--gold)}figcaption button{font-size:13px;padding:6px 8px;color:var(--ice)}
 .panel{max-width:505px;width:100%;padding:15px 15px 15px 0;justify-self:center}
 .eyebrow{color:#9acbcf;font-size:11px;font-weight:600;letter-spacing:.23em;text-transform:uppercase}
 h1{margin:12px 0 14px;font:normal clamp(44px,5.7vw,77px)/.99 Georgia,"Times New Roman",serif;letter-spacing:-.047em;color:var(--paper)}
 h1 i{color:var(--gold);font-weight:400}
 p{margin:0 0 20px;color:#c1d3dd;word-break:keep-all}
+.chart{display:flex;gap:7px;margin-bottom:10px}
+#shuffle{padding:8px 12px;border-color:var(--line);color:var(--ice);font-size:13px}
+#shuffle[aria-pressed=true]{color:#a7e0dd;background:#9ed8db12;border-color:#8ccccf66}
+#korea,#koreaList{display:flex;flex:1;align-items:center;gap:7px;padding:12px;border:1px solid #ffcf8166;border-radius:15px;background:linear-gradient(110deg,#ffce7d1f,#ffdd9205);color:var(--gold)}
+#korea:hover,#koreaList:hover{border-color:var(--gold);background:#ffcf8129;text-decoration:none}
+#korea b,#koreaList b{font-size:14px;letter-spacing:.055em}
+#korea span,#koreaList span{margin-left:auto;font-size:13px;color:var(--paper)}
+#korea svg{width:20px;height:20px}
+@media(max-width:380px){#korea,#koreaList{padding:10px;gap:5px}#shuffle{padding:8px;font-size:12px}#korea svg{display:none}#korea b,#koreaList b{font-size:13px}#korea span,#koreaList span{font-size:12px}}
 #ytForm{display:flex;align-items:center;gap:6px;border:1px solid #aed3ec48;background:#081425bb;border-radius:17px;padding:6px}
 #link{border:0;background:transparent;outline:none;flex:1;padding:9px 5px 9px 9px;font-size:16px}
 #ytForm:focus-within{border-color:#ffdaa0}#link::placeholder{color:#a5bfce;font-size:14px}
@@ -60,7 +71,7 @@ nav button.on,#tap.active{color:var(--gold);border-color:#e7c78c87}
 iframe{width:100%;height:100%;min-height:200px;display:block;border:none}
 .playing h1{font-size:37px;margin:3px 0 15px}
 .playing br,.playing .eyebrow,.playing #desc{display:none}
-.tools{margin-top:10px}#untap{flex:none;padding:10px 8px}
+.tools{margin-top:10px;flex-wrap:wrap;gap:5px}.tools button{padding:10px 6px;font-size:13px}#untap{flex:none;padding:10px 8px}
 #localBox{margin-top:13px}
 audio{display:block;width:100%;height:42px}
 footer{font-size:12px;color:var(--fog);border-top:1px solid #acc8d51c;padding:14px 0;flex-wrap:wrap}
@@ -71,34 +82,48 @@ summary{cursor:pointer} details p{margin:8px 0}
 @media(max-width:880px){
 main{width:min(94%,650px)}header{padding:11px 0 3px}.brand{font-size:17px;gap:5px}.brand svg{width:25px}
 #clock{padding:8px 12px;font-size:13px}.stage{display:flex;flex-direction:column;justify-content:center;gap:0}
-figure{width:100%}canvas{width:100%;height:min(78vw,49svh);min-height:230px}figcaption{font-size:12px;margin-top:0;gap:4px}
+figure{width:100%}canvas{width:100%;height:min(78vw,49svh);min-height:230px}figcaption{font-size:12px;margin-top:0;gap:4px;flex-wrap:wrap}figcaption span{width:100%}
 .panel{padding:7px 0 19px}.eyebrow,h1,#desc{display:none}
 .playing h1{display:none}.playing canvas{width:100%;height:min(73vw,40svh)}
 .playing .panel{display:flex;flex-direction:column}
 .playing #tube{order:-2;margin:0 0 10px}.playing .tools{order:-1;margin:0 0 12px}
 #info{font-size:12px}footer{font-size:11px;padding:10px 0}
 }
-@media(max-width:380px){.brand{font-size:15px}.primary{padding:12px}nav button{font-size:12px}#link::placeholder{font-size:12px}}
+@media(max-width:380px){#region{font-size:11px;max-width:76px}.brand svg{display:none}figcaption button{padding:5px 4px;font-size:12px}.brand{font-size:15px}.primary{padding:12px}nav button{font-size:12px}#link::placeholder{font-size:12px}}
 </style>
 </head>
 <body>
 <main>
 <header>
 <div class="brand"><svg viewBox="0 0 32 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M2 10L16 3l14 7v16l-14 7-14-7ZM2 10l14 7 14-7M16 17v16M7 17v6m4-4v6m10-6v6m4-8v6"/></svg>Rooftop Radio</div>
-<div class="flex"><button id="reset" hidden title="타이머 초기화" aria-label="타이머 초기화">↺</button><button id="clock" title="25분 집중과 5분 휴식">▷ 집중 25:00</button></div>
+<div class="flex">
+<select id="region" aria-label="달 관측 지역" title="달을 바라볼 지역을 선택하세요">
+<option value="seoul">☾ 서울</option><option value="here">☾ 내 위치</option>
+<option value="35.18,129.08">☾ 부산</option><option value="33.50,126.53">☾ 제주</option>
+<option value="35.68,139.69">☾ 도쿄</option><option value="51.51,-0.13">☾ 런던</option>
+<option value="40.71,-74.01">☾ 뉴욕</option><option value="-33.87,151.21">☾ 시드니</option>
+</select><button id="reset" hidden title="타이머 초기화" aria-label="타이머 초기화">↺</button><button id="clock" title="25분 집중과 5분 휴식">▷ 집중 25:00</button></div>
 </header>
 <div class="stage">
 <figure>
 <canvas width="960" height="700" tabindex="0" id="view" aria-label="겨울밤 옥상 3인조와 건반이 담긴 입체 무대. 방향키로 회전하고 더하기와 빼기로 확대하거나 축소해요."></canvas>
-<figcaption>드래그로 회전 · 휠 / 핀치로 확대 <button id="orbit" aria-pressed="false">자동 회전</button><button id="home">↺ 원위치</button></figcaption>
+<figcaption><span>드래그로 회전 · 휠 / 핀치로 확대</span>
+<button id="lights" aria-pressed="true" aria-label="음악에 맞춰 조명 반짝이기">✧ 조명 켜짐</button><button id="spread" aria-pressed="false" aria-label="전구의 좌우 파문 효과">파문 꺼짐</button><button id="orbit" aria-pressed="false">자동 회전</button><button id="home">↺ 원위치</button></figcaption>
 </figure>
 <section class="panel" aria-label="음악 선택">
 <div class="eyebrow">✧ &nbsp; Seoul &nbsp; / &nbsp; Rooftop Session</div>
 <h1>Rooftop<br> <i>Radio</i></h1>
 <p id="desc">좋아하는 노래로 옥상 위 세 사람을 깨워 보세요.</p>
+<div class="chart">
+<button id="korea" type="button" aria-label="YouTube KOREA TOP 100 재생" aria-controls="tube">
+<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8v4m4-8v12M10 2v16m4-12v8m4-6v4" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+<b>KOREA TOP 100</b><span>YouTube ▶</span></button>
+<a id="koreaList" href="https://www.youtube.com/playlist?list=PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m" target="_blank" rel="noopener" hidden><b>KOREA TOP 100</b><span>YouTube ↗</span></a>
+<button id="shuffle" type="button" aria-pressed="true" aria-label="KOREA TOP 100 셔플" title="한국 인기곡 재생 순서 바꾸기">셔플 켜짐</button>
+</div>
 <form id="ytForm"><input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="YouTube 곡 또는 재생목록 링크" placeholder="YouTube 곡 또는 재생목록 링크"><button class="primary" type="submit">듣기 ▶</button></form>
 <div id="tube" hidden><div id="player"></div></div>
-<div id="ytTools" class="tools" hidden><button id="tap" title="곡의 박자에 맞춰 네 번 이상 눌러 주세요">박자 맞추기</button><button id="untap" aria-label="저장된 박자 지우기" title="저장된 박자 지우기" hidden>↺</button><button id="share">곡 공유</button><button id="closeYT">닫기</button></div>
+<div id="ytTools" class="tools" hidden><button id="tap" title="곡의 박자에 맞춰 네 번 이상 눌러 주세요">박자 맞추기</button><button id="untap" aria-label="저장된 박자 지우기" title="저장된 박자 지우기" hidden>↺</button><button id="nextSong" hidden>다음 곡</button><button id="share">곡 공유</button><button id="closeYT">닫기</button></div>
 <div id="localBox" hidden><audio controls loop id="music"></audio></div>
 <div class="sync">
 <div class="flex"><button id="tab" aria-pressed="false">탭 소리 연결</button><button id="carol">♫ 캐럴로 테스트</button></div>
@@ -110,7 +135,9 @@ figure{width:100%}canvas{width:100%;height:min(78vw,49svh);min-height:230px}figc
 </nav>
 <input hidden type="file" accept="audio/*" id="file">
 <p role="status" id="info">미리 듣기를 누르면 건반과 세 연주자가 함께 움직여요.</p>
-<details><summary>박자와 건반을 맞추려면</summary>
+<details><summary>음악과 무대 설정</summary>
+<p>KOREA TOP 100은 처음부터 순서를 섞어 재생해요. 셔플을 끄면 차트 순서로 들어요. 재생목록에서 비공개이거나 외부 재생이 제한된 곡은 건너뛰어요.</p>
+<p>기본으로 해당 음역의 전구만 반응해요. 파문을 켜면 불빛이 양옆으로 번져요. 달은 현재 시각과 선택한 지역에 맞춰 모양과 기울기가 바뀌어요. ‘내 위치’는 이 화면에서만 사용하며 저장하지 않아요.</p>
 <p>‘탭 소리 연결’은 PC에서 지원하는 브라우저로 사용할 수 있어요. 브라우저가 화면과 소리 공유를 함께 요청해요. 화면은 분석하지 않고 소리는 녹음하거나 전송하지 않아요. 다른 탭으로 이동하면 연결이 해제돼요.</p>
 <p>건반은 가장 두드러지는 음을 추정해 연주 범위에 맞춰 눌러요. 박자와 음정은 여러 악기가 겹칠 때 실제 연주와 다를 수 있어요.</p>
 <p>유튜브를 틀면 세 사람이 재생 시간에 따라 가볍게 움직여요. 이어폰을 쓸 때는 ‘박자 맞추기’를 음악에 맞춰 네 번 누르세요. 이 기기에 영상별 박자가 저장되고 ‘곡 공유’로 함께 전달돼요. 건반은 박자에 맞춘 조명 연출이에요.</p>

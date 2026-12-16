@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id),canvas=$('view');
 const {min,max,exp,floor,cos,PI}=Math;
 const bound=(x,lo,hi)=>min(hi,max(lo,x));
 let stage=Rooftop.mount(canvas);
+const bands=new Float32Array(Rooftop.columns);
 let yaw=.23,tilt=.31,angle=yaw,pitch=tilt,zoom=1,targetZoom=1,orbit=false;
 let key=-1,bass=0,high=0,energy=0,beat=0,phase=0,playing=false,time=0;
 let activeMode='',resting=false,focus=0;
@@ -29,6 +30,22 @@ function linkFor({video,playlist}){
  if(playlist)u.searchParams.set('list',playlist);
  return u.href
 }
+const korea=parseLink($('koreaList').href);
+let shuffle=true,skip,ytReady=false,advance=false;
+$('korea').onclick=()=>loadYT(korea,true);
+$('shuffle').onclick=()=>{
+ shuffle=!shuffle;
+ $('shuffle').setAttribute('aria-pressed',String(shuffle));
+ $('shuffle').textContent=shuffle?'셔플 켜짐':'셔플 꺼짐';
+ if(ytReady&&selection?.playlist===korea.playlist){
+  player.setShuffle(shuffle);
+  status(shuffle?'현재 곡에 이어 무작위 순서로 재생해요.':'현재 곡에 이어 차트 순서로 재생해요.')
+ }
+};
+$('nextSong').onclick=()=>{
+ if(!ytReady||!selection?.playlist)return;
+ skip?.reset();advance=true;player.nextVideo()
+};
 const status=(msg,error=false)=>{$('info').textContent=msg;$('info').classList.toggle('error',error)};
 let audio=$('music'),ac,ana,bins,source,stream,inputSource,blob,serial=0;
 let player,ytApi,selection,ytPlaying=false,ytTime=0,previousId='',pace=.68,offset=0,taps=[],ytNext=0;
@@ -55,6 +72,7 @@ function tones(){
 setInterval(tones,115);
 function stopPlayback(){
  serial++;activeMode='';playing=ytPlaying=false;
+ skip?.cancel();skip=null;advance=ytReady=false;$('nextSong').hidden=true;
  if(master){master.gain.setTargetAtTime(0,ac.currentTime,.042);const old=master;setTimeout(()=>old.disconnect(),400);master=null}
  if(player){try{player.destroy()}catch{}player=null}
  releaseInput();resetAnalysis();
@@ -66,6 +84,7 @@ function stopPlayback(){
  if(ac&&ac.state==='running')ac.suspend().catch(()=>{});
  document.body.classList.remove('playing');
  $('tube').hidden=$('ytTools').hidden=$('localBox').hidden=true;
+ $('korea').hidden=false;$('koreaList').hidden=true;
  $('demo').textContent='♫ 미리 듣기';$('mic').textContent='마이크 반응';
  for(let b of ['demo','mic','pick'])$(b).classList.remove('on');
  previousId='';sharedPulse=null;key=-1;selection=null;resetTempo();
@@ -78,7 +97,7 @@ $('demo').onclick=async()=>{
  const token=serial;
  try{
   await context();if(token!==serial)return;
-  activeMode='demo';master=ac.createGain();master.connect(ac.destination);
+  activeMode='demo';master=ac.createGain();master.connect(ac.destination);master.connect(ana);
   toneIndex=0;nextTone=barStart=ac.currentTime+.035;tones();
   $('demo').classList.add('on');$('demo').textContent='■ 정지';
   status('미리 듣기 · 잔잔한 오르골과 옥상 밴드가 함께 움직여요.')
@@ -116,7 +135,7 @@ const defaultHint=canShare?hint:'이 환경에서는 탭 오디오를 공유할 
 $('tabHint').textContent=defaultHint;
 function resetAnalysis(){
  heldTone=pendingTone=-1;repeats=0;lastLevel=0;lastPeak=0;lastAttack=-10;meanJump=.035;
- prevBins.fill(0);energy=beat=bass=high=0;key=-1;
+ prevBins.fill(0);bands.fill(0);energy=beat=bass=high=0;key=-1;
  trackBeat=Rooftop.groove();motion=null;playing=false;
  $('analysis').hidden=true
 }
@@ -188,6 +207,7 @@ function showMusic(){
 }
 function analyse(now,quiet){
  ana.getFloatFrequencyData(bins);kick.getFloatFrequencyData(spectrum);
+ Rooftop.readBands(bins,ac.sampleRate,bands);
  const hz=ac.sampleRate/kick.fftSize,level=db=>bound((db+78)/55,0,1);
  let lo=0,hi=0,mid=0,flux=0;
  for(let i=1;i<spectrum.length&&i*hz<7800;i++){
@@ -279,32 +299,59 @@ async function loadYT(song,start,timing=null){
  if(location.protocol==='file:'){location.href='https://cromshield-hub.github.io/gallery/radio/'+new URL(shareURL(song)).hash;return}
  stopPlayback();const token=serial;activeMode='yt';selection=song;
  if(timing&&song.video){sharedPulse={id:song.video,timing};previousId=song.video;resetTempo(timing)}
- $('link').value=linkFor(song);$('tube').hidden=$('ytTools').hidden=false;document.body.classList.add('playing');
+ const isKorea=song.playlist===korea.playlist;
+ $('korea').hidden=isKorea;$('koreaList').hidden=!isKorea;
+ if(song!==korea)$('link').value=linkFor(song);
+ $('tube').hidden=$('ytTools').hidden=false;document.body.classList.add('playing');
  $('tube').replaceChildren(Object.assign(document.createElement('div'),{id:'player'}));
- status('YouTube에 연결하는 중…');
+ if(start&&isKorea)$('tube').scrollIntoView({block:'nearest'});
+ status(isKorea?'YouTube 한국 인기곡 목록을 불러오는 중…':'YouTube에 연결하는 중…');
  try{
   await api();if(token!==serial)return;
+  const visible=()=>{
+   const box=$('tube').getBoundingClientRect();
+   return !document.hidden&&box.top>=0&&box.bottom<=innerHeight
+  };
   const vars={playsinline:1,autoplay:0,origin:location.origin,rel:0};
   if(song.playlist){vars.listType='playlist';vars.list=song.playlist}
   player=new YT.Player('player',{width:'100%',height:'100%',...(song.video?{videoId:song.video}:{}),playerVars:vars,events:{
    onReady:e=>{
     if(token!==serial)return;
     status('YouTube에서 재생을 누르면 밴드가 움직여요.');
-    const box=$('tube').getBoundingClientRect();
-    if(start&&box.top>=0&&box.bottom<=innerHeight&&!document.hidden)e.target.playVideo()
+    ytReady=true;
+    if(song.playlist){
+     $('nextSong').hidden=false;
+     skip=Rooftop.skipUnavailable(e.target,status,()=>token===serial&&advance&&visible())
+    }
+    if(start&&visible()){
+     advance=true;
+     Rooftop.startPlaylist(e.target,isKorea&&shuffle&&!song.video)
+    }else if(isKorea&&shuffle){
+     e.target.setShuffle(true)
+    }
    },
    onStateChange:e=>{
     if(token!==serial)return;
     syncYT();
-    if(e.data===1)status(ytHint());
-    if(e.data===2)status('일시 정지 · 다시 재생하면 연주가 이어져요.');
+    if(e.data===1){advance=true;skip?.reset();status(ytHint())}
+    if(e.data===2){skip?.cancel();status('일시 정지 · 다시 재생하면 연주가 이어져요.')}
     if(e.data===0)status('곡이 끝났어요.')
    },
-   onAutoplayBlocked:()=>{if(token===serial)status('영상의 재생 버튼을 눌러 시작하세요.')},
-   onError:e=>{if(token===serial){ytPlaying=false;status(e.data===153?'YouTube 연결에 사이트 주소가 필요해요. 공개 페이지를 열어 주세요.':'재생할 수 없는 영상이에요. 공개된 다른 곡이나 목록을 넣어 주세요.',true)}}
+   onAutoplayBlocked:()=>{if(token===serial){advance=false;skip?.cancel();status('영상의 재생 버튼을 눌러 시작하세요.')}},
+   onError:e=>{
+    if(token!==serial)return;
+    ytPlaying=false;
+    if(skip?.error(e.data))return;
+    if(isKorea)status('이 곡을 여기서 재생할 수 없어요. 다음 곡을 선택하거나 YouTube에서 목록을 열어 주세요.',true);
+    else status(e.data===153?'YouTube 연결에 사이트 주소가 필요해요. 공개 페이지를 열어 주세요.':'재생할 수 없는 영상이에요. 공개된 다른 곡이나 목록을 넣어 주세요.',true)
+   }
   }});
   refreshAddress()
- }catch{if(token===serial)fail('YouTube에 연결하지 못했어요. 인터넷이나 콘텐츠 차단 설정을 확인해 주세요.')}
+ }catch{
+  if(token!==serial)return;
+  fail('YouTube에 연결하지 못했어요. 인터넷이나 콘텐츠 차단 설정을 확인해 주세요.');
+  if(isKorea){$('koreaList').hidden=false;$('korea').hidden=true}
+ }
 }
 $('ytForm').onsubmit=e=>{
  e.preventDefault();const song=parseLink($('link').value);
@@ -343,6 +390,44 @@ $('tap').onclick=()=>{
  status(ytHint())
 };
 $('untap').onclick=()=>{storeTempo(null);sharedPulse=null;resetTempo();refreshAddress();status(ytHint())};
+let place,spread=false;
+const region=$('region');
+region.onchange=()=>{
+ const selected=region.value;
+ if(selected!=='here'){
+  if(selected==='seoul')place=undefined;
+  else{
+   const [lat,lon]=selected.split(',').map(Number);
+   place={lat,lon}
+  }
+  return
+ }
+ const fallback=()=>{
+  if(region.value!=='here')return;
+  region.value='seoul';place=undefined;
+  status('위치를 확인할 수 없어 서울 기준으로 달을 표시해요.',true)
+ };
+ if(!navigator.geolocation)return fallback();
+ navigator.geolocation.getCurrentPosition(({coords})=>{
+  if(region.value!=='here')return;
+  const round=n=>Math.round(n*10)/10;
+  place={lat:round(coords.latitude),lon:round(coords.longitude)}
+ },fallback,{maximumAge:600000,timeout:8000})
+};
+$('spread').onclick=()=>{
+ spread=!spread;
+ $('spread').setAttribute('aria-pressed',String(spread));
+ $('spread').textContent=spread?'파문 켜짐':'파문 꺼짐'
+};
+let lights=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function setLights(on){
+ lights=on;
+ $('spread').disabled=!on;
+ $('lights').setAttribute('aria-pressed',String(on));
+ $('lights').textContent=on?'✧ 조명 켜짐':'✧ 조명 꺼짐'
+}
+setLights(lights);
+$('lights').onclick=()=>setLights(!lights);
 function rotate(on){orbit=on;$('orbit').setAttribute('aria-pressed',String(on))}
 $('orbit').onclick=()=>rotate(!orbit);
 const pointers=new Map();
@@ -402,6 +487,10 @@ function frame(now){
   if(now>=analysisNext){analyse(now*.001,quiet);analysisNext=now+23}
  }else if(activeMode==='demo'||youtube){
   const demo=activeMode==='demo',grid=demo||calibrated;
+  if(demo){
+   ana.getFloatFrequencyData(bins);
+   Rooftop.readBands(bins,ac.sampleRate,bands)
+  }
   phase=demo?max(0,ac.currentTime-barStart)/.44:(ytTime-offset)/pace;
   const i=(floor(phase)%32+32)%32,p=phase-floor(phase);
   // No decoded audio is exposed by a YouTube iframe. Before a tap calibration
@@ -412,10 +501,13 @@ function frame(now){
   bass=beat*.78;high=beat*.51;playing=true
  }else{if(motion)resetAnalysis();key=-1;energy*=.74;high*=.74;bass*=.74;playing=false}
  time+=dt*(quiet?.55:1);
- stage.render({yaw,tilt,zoom,dt,time,phase,playing,quiet,beat,bass,energy,high,key,action:motion?.action})
+ const demo=activeMode==='demo';
+ const bpm=demo?60/.44:motion?.bpm||(youtube&&calibrated?60/pace:0);
+ stage.render({yaw,tilt,zoom,dt,time,phase,playing,quiet,lights,spread,place,beat,bass,energy,high,key,
+  action:motion?.action,bpm,bands:listen||demo?bands:null})
 }
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&activeMode==='yt')player?.pauseVideo?.();
+ if(document.hidden&&activeMode==='yt'){skip?.cancel();advance=false;player?.pauseVideo?.()}
  if(document.hidden&&input)disconnectInput()
 });
 window.addEventListener('pagehide',()=>{if(input)disconnectInput()});
