@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Rooftop Radio · 옥상 위의 크리스마스</title>
+<meta name="description" content="좋아하는 음악을 틀어 두고 작은 옥상 공연을 둘러보세요. 유튜브 곡과 재생목록, 내 음악 파일, 집중 타이머를 지원해요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='18' r='17' fill='%23367992'/%3E%3Cpath fill='white' d='M20 3L8 28H32Z'/%3E%3Cpath fill='%23ffc486' d='M6 31H34V39H6Z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#fff4dc;--ice:#acd1dc;--fog:#9bb4c5;--line:#b8ddee30;--night:#0b192a;--gold:#ffda9d}
+body{margin:0;color:#e9f4f7;font:15px/1.58 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.02em;background:radial-gradient(ellipse 60% 88% at 30% 43%,#2d3e65 0%,#111c32 47%,transparent 87%),linear-gradient(130deg,#090f21,#060b1a 80%);min-height:100svh}
+body:before{content:"";position:fixed;pointer-events:none;inset:0;opacity:.54;background-image:radial-gradient(circle at 37px 81px,#d4f2ff77 0.75px,transparent 1.35px),radial-gradient(circle at 13px 42px,#fff6 0.6px,transparent 1px),radial-gradient(circle at 116px 13px,#d8fbff88 .7px,transparent 1.15px);background-size:217px 191px,141px 171px,283px 253px}
+button,input{font:inherit;color:inherit;letter-spacing:inherit;min-width:0}
+button{cursor:pointer;border:1px solid transparent;background:none;border-radius:12px;white-space:nowrap;padding:9px 13px;line-height:1.4;transition:background .2s,color .2s;touch-action:manipulation}
+button:hover{color:white;background:#c1e6ff12}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.6;cursor:wait}
+[hidden]{display:none!important}
+main{position:relative;width:min(1600px,96%);margin:auto;min-height:100svh;display:flex;flex-direction:column}
+header,footer,.flex,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:22px 0 10px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--paper);font:20px Georgia,serif;letter-spacing:.02em}
+.brand svg{width:31px;height:35px}
+#clock{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ice);border-color:var(--line);border-radius:26px;padding:10px 16px;font-size:14px}
+#clock.live{color:var(--gold);border-color:#edc89580}
+#reset{padding:7px;font-size:19px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(375px,32%);align-items:center;flex:1;gap:1.8%}
+figure{margin:0;position:relative;min-width:0;text-align:center}
+canvas{touch-action:none;display:block;width:100%;height:clamp(355px,51vw,77svh);margin:auto;cursor:grab;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas:active{cursor:grabbing}
+figcaption{color:#c0d6e2b5;font-size:13px;display:flex;justify-content:center;gap:12px;align-items:center;margin-top:0}
+figcaption button[aria-pressed=true]{color:var(--gold)}figcaption button{font-size:13px;padding:6px 8px;color:var(--ice)}
+.panel{max-width:505px;width:100%;padding:15px 15px 15px 0;justify-self:center}
+.eyebrow{color:#9acbcf;font-size:11px;font-weight:600;letter-spacing:.23em;text-transform:uppercase}
+h1{margin:12px 0 14px;font:normal clamp(44px,5.7vw,77px)/.99 Georgia,"Times New Roman",serif;letter-spacing:-.047em;color:var(--paper)}
+h1 i{color:var(--gold);font-weight:400}
+p{margin:0 0 20px;color:#c1d3dd;word-break:keep-all}
+#ytForm{display:flex;align-items:center;gap:6px;border:1px solid #aed3ec48;background:#081425bb;border-radius:17px;padding:6px}
+#link{border:0;background:transparent;outline:none;flex:1;padding:9px 5px 9px 9px;font-size:16px}
+#ytForm:focus-within{border-color:#ffdaa0}#link::placeholder{color:#a5bfce;font-size:14px}
+.primary{background:var(--gold);color:#292218;font-weight:700;padding:12px 18px}
+.primary:hover{background:#ffebc8;color:#201809}
+nav{gap:7px;margin-top:12px;justify-content:flex-start}
+nav button,.tools button{flex:1;padding:10px 8px;background:#b2dfff09;border-color:var(--line);font-size:14px;color:#c8dee6}
+nav button.on,#tap.active{color:var(--gold);border-color:#e7c78c87}
+#info{font-size:13px;color:var(--fog);margin:13px 1px 0;min-height:22px}
+.sync{margin-top:12px;border:1px solid #8ccccf40;background:#0b1b2bc9;border-radius:15px;padding:12px}
+.sync .flex{gap:6px}
+.sync button{font-size:14px;padding:9px 10px;background:#a7e0dd;color:#0d2534;font-weight:650;flex:1}
+.sync #carol{color:var(--gold);background:#ffda9d0b;border-color:#ffda9d50}
+.sync #tab.on{background:var(--gold)}
+.sync p{font-size:12px;line-height:1.5;margin:8px 0 0;color:#b2cdd8}
+#live{display:flex;justify-content:space-between;gap:4px;align-items:center;font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
+#live b{font-weight:500;color:#a7e0dd}
+#meter{height:4px;border-radius:2px;background:#254259;margin:11px 0 6px;overflow:hidden}
+#signal{display:block;height:100%;background:linear-gradient(90deg,#71ddcb,#ffe2a7);transform-origin:left;transform:scaleX(0);transition:transform 90ms}
+#info.error{color:#ffb6a3}
+#tube{margin:14px 0 0;min-height:200px;aspect-ratio:16/9;width:100%;background:#071523}
+iframe{width:100%;height:100%;min-height:200px;display:block;border:none}
+.playing h1{font-size:37px;margin:3px 0 15px}
+.playing br,.playing .eyebrow,.playing #desc{display:none}
+.tools{margin-top:10px}#untap{flex:none;padding:10px 8px}
+#localBox{margin-top:13px}
+audio{display:block;width:100%;height:42px}
+footer{font-size:12px;color:var(--fog);border-top:1px solid #acc8d51c;padding:14px 0;flex-wrap:wrap}
+a{color:var(--ice);text-decoration:none}a:hover{text-decoration:underline}
+footer a{padding:6px}
+details{max-width:100%;font-size:12px;color:var(--fog);margin-top:10px}
+summary{cursor:pointer} details p{margin:8px 0}
+@media(max-width:880px){
+main{width:min(94%,650px)}header{padding:11px 0 3px}.brand{font-size:17px;gap:5px}.brand svg{width:25px}
+#clock{padding:8px 12px;font-size:13px}.stage{display:flex;flex-direction:column;justify-content:center;gap:0}
+figure{width:100%}canvas{width:100%;height:min(78vw,49svh);min-height:230px}figcaption{font-size:12px;margin-top:0;gap:4px}
+.panel{padding:7px 0 19px}.eyebrow,h1,#desc{display:none}
+.playing h1{display:none}.playing canvas{width:100%;height:min(73vw,40svh)}
+.playing .panel{display:flex;flex-direction:column}
+.playing #tube{order:-2;margin:0 0 10px}.playing .tools{order:-1;margin:0 0 12px}
+#info{font-size:12px}footer{font-size:11px;padding:10px 0}
+}
+@media(max-width:380px){.brand{font-size:15px}.primary{padding:12px}nav button{font-size:12px}#link::placeholder{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 32 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M2 10L16 3l14 7v16l-14 7-14-7ZM2 10l14 7 14-7M16 17v16M7 17v6m4-4v6m10-6v6m4-8v6"/></svg>Rooftop Radio</div>
+<div class="flex"><button id="reset" hidden title="타이머 초기화" aria-label="타이머 초기화">↺</button><button id="clock" title="25분 집중과 5분 휴식">▷ 집중 25:00</button></div>
+</header>
+<div class="stage">
+<figure>
+<canvas width="960" height="700" tabindex="0" id="view" aria-label="겨울밤 옥상 3인조와 건반이 담긴 입체 무대. 방향키로 회전하고 더하기와 빼기로 확대하거나 축소해요."></canvas>
+<figcaption>드래그로 회전 · 휠 / 핀치로 확대 <button id="orbit" aria-pressed="false">자동 회전</button><button id="home">↺ 원위치</button></figcaption>
+</figure>
+<section class="panel" aria-label="음악 선택">
+<div class="eyebrow">✧ &nbsp; Seoul &nbsp; / &nbsp; Rooftop Session</div>
+<h1>Rooftop<br> <i>Radio</i></h1>
+<p id="desc">좋아하는 노래로 옥상 위 세 사람을 깨워 보세요.</p>
+<form id="ytForm"><input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="YouTube 곡 또는 재생목록 링크" placeholder="YouTube 곡 또는 재생목록 링크"><button class="primary" type="submit">듣기 ▶</button></form>
+<div id="tube" hidden><div id="player"></div></div>
+<div id="ytTools" class="tools" hidden><button id="tap" title="곡의 박자에 맞춰 네 번 이상 눌러 주세요">박자 맞추기</button><button id="untap" aria-label="저장된 박자 지우기" title="저장된 박자 지우기" hidden>↺</button><button id="share">곡 공유</button><button id="closeYT">닫기</button></div>
+<div id="localBox" hidden><audio controls loop id="music"></audio></div>
+<div class="sync">
+<div class="flex"><button id="tab" aria-pressed="false">탭 소리 연결</button><button id="carol">♫ 캐럴로 테스트</button></div>
+<p id="tabHint">유튜브 재생 후 이 탭을 선택하고 ‘탭 오디오 공유’를 켜세요. 소리는 이 기기에서만 분석해요.</p>
+<div id="analysis" hidden><div id="meter"><i id="signal"></i></div><div id="live"><span id="tempo">박자 감지 중</span><b id="note">—</b><span id="gesture">소리 대기 중</span></div></div>
+</div>
+<nav aria-label="다른 듣기 방법">
+<button id="demo">♫ 미리 듣기</button><button id="pick">내 음악</button><button id="mic">마이크 반응</button>
+</nav>
+<input hidden type="file" accept="audio/*" id="file">
+<p role="status" id="info">미리 듣기를 누르면 건반과 세 연주자가 함께 움직여요.</p>
+<details><summary>박자와 건반을 맞추려면</summary>
+<p>‘탭 소리 연결’은 PC에서 지원하는 브라우저로 사용할 수 있어요. 브라우저가 화면과 소리 공유를 함께 요청해요. 화면은 분석하지 않고 소리는 녹음하거나 전송하지 않아요. 다른 탭으로 이동하면 연결이 해제돼요.</p>
+<p>건반은 가장 두드러지는 음을 추정해 연주 범위에 맞춰 눌러요. 박자와 음정은 여러 악기가 겹칠 때 실제 연주와 다를 수 있어요.</p>
+<p>유튜브를 틀면 세 사람이 재생 시간에 따라 가볍게 움직여요. 이어폰을 쓸 때는 ‘박자 맞추기’를 음악에 맞춰 네 번 누르세요. 이 기기에 영상별 박자가 저장되고 ‘곡 공유’로 함께 전달돼요. 건반은 박자에 맞춘 조명 연출이에요.</p>
+<p>스피커라면 ‘마이크 반응’을 켜 보세요. 마이크로 들리는 소리 또는 ‘내 음악’ 파일을 이 기기에서 분석해 강한 박자와 가장 두드러지는 음에 반응해요. 마이크는 허용한 동안만 작동하며 녹음하거나 전송하지 않아요.</p>
+<p>집중 버튼을 누르면 동작이 잔잔해져요. 25분이 지나면 5분 휴식으로 전환돼요.</p></details>
+</section>
+</div>
+<footer><span>Rooftop Radio &nbsp; · &nbsp; 02</span><span><a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 약관</a> · <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a></span></footer>
+</main>
+<script>/*STAGE*/</script>
+<script>/*RADIO*/</script>
+</body>
+</html>
