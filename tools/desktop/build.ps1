@@ -18,12 +18,17 @@ if ($player.ExitCode -ne 0 -or !(Test-Path $exe)) {
 & node.exe tools/desktop/catalogue.mjs
 if ($LASTEXITCODE) { throw 'Invalid catalogue' }
 & ./tools/desktop/signs.ps1
+$living=Join-Path $env:gallerySource "build/living/unity"
+if (Test-Path (Join-Path $living "motion.json")) {
+    Copy-Item -LiteralPath $living -Destination "Windows/Exhibition/Living" -Recurse -Force
+}
 $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut("$env:LOCALAPPDATA\RiverGallery\RiverGallery.lnk")
+Set-Content -Encoding Ascii -LiteralPath "Windows\gallery-format.txt" -Value "river-gallery/1"
 $shortcut.TargetPath=$exe
 $shortcut.WorkingDirectory=Split-Path $exe
 $shortcut.Save()
 Write-Host "Starting $exe"
-Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -ArgumentList "-logFile `"$PWD\Player.log`" -galleryCheck"
+Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -ArgumentList "-logFile `"$PWD\Player.log`""
 
 if ($env:useNeural -eq '1' -or (Test-Path "$env:LOCALAPPDATA\RiverGallery\Supertonic3\onnx\vector_estimator.onnx")) {
     try { & ./tools/desktop/voice.ps1 -Exhibition (Join-Path $PWD 'Windows\Exhibition') }

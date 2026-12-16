@@ -6,13 +6,13 @@
 
 - **전시 홀**에서 조이스틱을 밀거나 W A S D 키로 걷습니다. 화면을 드래그하면 시선이 바뀝니다. 바닥이나 그림을 누르면 걸어서 이동하고, 이동 중 화면을 다시 누르면 걸음을 멈춥니다. 작품 앞에서 그림을 다시 누르면 확대합니다. 작품 목록에서 선택하면 즉시 이동합니다.
 - **도슨트**는 그림 가까이에서 작품을 바라볼 때 나타납니다. ‘짧은 해설’과 ‘긴 이야기’ 중 하나를 고르고 재생합니다. 음성 합성을 지원하지 않는 기기에서는 문장별 자막을 읽을 수 있습니다. 질문에서 돌아오면 듣던 문장부터 재개합니다. 다른 작품으로 이동하면 해설이 끝납니다.
-- **[편집실](http://127.0.0.1:5173/?edit)** 에서 작품을 선택합니다. 순서를 바꾸거나 다른 벽에 설치하고 전시실의 벽 색상, 작품명, 크기, 해설을 수정합니다. ‘초안 저장 후 관람’을 눌러 결과를 확인합니다. 새 초안은 같은 주소와 브라우저에 저장된 시사본 한 개를 교체합니다. 기본 전시로 돌아가려면 편집실에서 ‘기본 전시 관람’을 누릅니다.
+- **[편집실](http://127.0.0.1:5173/?edit)** 에서 작품을 선택합니다. 순서를 바꾸거나 다른 벽에 설치하고 전시실의 벽 색상, 작품명, 크기, 해설을 수정합니다. ‘초안 저장 후 관람’을 눌러 결과를 확인합니다. 새 초안은 같은 주소와 브라우저에 저장된 해당 전시의 시사본 한 개를 교체합니다. 기본 전시로 돌아가려면 편집실에서 ‘기본 전시 관람’을 누릅니다.
 
 ## 다른 전시로 확장하기
 
-1. `public/rooms.json`의 구역을 복사해 고유한 `id`, 구역 이름 `name`, 벽 색상 `paint`를 지정합니다. 구역마다 전시 홀의 길이가 약 18.3m씩 늘어납니다.
-2. 새 이미지 파일을 `public/art/`에 넣고 `public/collection.json`에 작품 카드를 추가합니다. 그림 한 점당 파일 하나를 사용합니다. `widthCm`, `heightCm`는 액자를 제외한 가로, 세로입니다. 현재 가벽의 편집 범위는 1~300cm입니다. `matCm`는 매트의 한쪽 폭입니다. `reference`, `date`, `sizeSource`에 크기를 참고한 원작명, 연도와 근거 링크를 넣습니다. `guide`는 짧은 해설, `story`는 긴 이야기, `answer`는 질문의 답입니다. 배열 하나에 문장별로 저장합니다. `source`에는 자료의 HTTPS 주소를 넣습니다.
-3. `public/gallery.json`의 전시명과 소개를 바꾸고 `tour`에 작품을 관람할 순서대로 놓습니다. 예를 들어 `{"room":"cities","wall":"back","work":"window"}`는 두 도시 구역의 가벽 뒷면에 〈노을을 담은 창〉을 겁니다. 왼쪽 벽은 `front`, 오른쪽 벽은 `right`입니다. 한 벽에 한 점씩 설치합니다.
+1. `public/data/spaces/chagall.json`의 구역을 복사해 고유한 `id`, 구역 이름 `name`, 벽 색상 `paint`를 지정합니다. 구역마다 전시 홀의 길이가 약 18.3m씩 늘어납니다.
+2. 새 이미지 파일을 `public/data/artworks/chagall-studies/images/`에 넣고 `public/data/artworks/chagall-studies/collection.json`에 작품 카드를 추가합니다. 그림 한 점당 파일 하나를 사용합니다. `widthCm`, `heightCm`는 액자를 제외한 가로, 세로입니다. 현재 가벽의 편집 범위는 1~300cm입니다. `matCm`는 매트의 한쪽 폭입니다. `reference`, `date`, `sizeSource`에 크기를 참고한 원작명, 연도와 근거 링크를 넣습니다. `public/data/docents/ko/chagall-studies.json`에서 같은 작품 ID로 원고를 작성합니다. `guide`는 짧은 해설, `story`는 긴 이야기, `answer`는 질문의 답입니다. 배열 하나에 문장별로 저장합니다. `source`에는 자료의 HTTPS 주소를 넣습니다.
+3. `public/data/galleries/chagall.json`의 전시명과 소개를 바꾸고 `tour`에 작품을 관람할 순서대로 놓습니다. 예를 들어 `{"room":"cities","wall":"back","work":"window"}`는 두 도시 구역의 가벽 뒷면에 〈노을을 담은 창〉을 겁니다. 왼쪽 벽은 `front`, 오른쪽 벽은 `right`입니다. 한 벽에 한 점씩 설치합니다.
 4. `npm test`로 방 추가와 재배치, 작품 전환 시 해설 취소를 검증합니다. 실제 편성은 전시실을 열 때 읽어 설치 위치 충돌과 누락된 참조를 검사합니다.
 
 ## Unity Web 빌드
@@ -50,15 +50,15 @@
 
 도슨트가 언급하는 샤갈 작품의 배경은 [퐁피두센터 한화 전시 소개](https://www.centrepompidou-hanwha.kr/exhibition/detail?seq=174)를 참고했습니다. 전시 이미지는 내장 이미지 생성 도구로 제작한 독립 습작과 가상의 한강 풍경입니다.
 
-### [dream.png](../../public/art/dream.png)
+### [dream.png](../../public/data/artworks/chagall-studies/images/dream.png)
 
 > Create ONE original panoramic painted triptych texture for a virtual museum, a landscape 3:1 aspect ratio, ideally 3072 x 1024. Precisely THREE EQUAL WIDTH painted panels edge to edge with hard joins at 1/3 and 2/3, no gaps, borders or divider lines. Three distinct independent art compositions with all major subjects fully inside their respective third. This is the flat fine art image itself, paint covering the entire image area to all edges. A lyrical modernist dream of cities and lovers. Rich gouache and weathered oils on canvas, confident loose broken contours, layered translucency, broad angular expressive brushmarks, early 20th century modernist visual poetry, tactile luminous rich pigment. LEFT THIRD: crimson orange sun, an enormous inclined face of a woman with black hair and below a tiny violinist in a verdant teal village of peaked cottages. CENTER THIRD: two lovers in profile, cream and scarlet, suspended cheek to cheek above Paris rooftops with the Eiffel Tower and a little village in the sky, in a dazzling deep ultramarine and cerulean night with a little golden moon. RIGHT THIRD: vivid cobalt blue circus night, beautifully drawn white horse leaping through a bright vermilion red hoop, tiny acrobat and stars. Original new compositions, no replicas of existing works. No text, signatures, logos or frames.
 
-### [echo.png](../../public/art/echo.png)
+### [echo.png](../../public/data/artworks/chagall-studies/images/echo.png)
 
 > Create ONE original panoramic painted triptych texture for a virtual museum, a landscape 3:1 aspect ratio, ideally 3072 x 1024. Precisely THREE EQUAL WIDTH painted panels edge to edge with hard joins at 1/3 and 2/3, no gaps, borders or divider lines. Three distinct independent art compositions with all major subjects fully inside their respective third. This is the flat fine art image itself, paint covering the entire image area to all edges. A lyrical modernist dream of cities and lovers. Rich gouache and weathered oils on canvas, confident loose broken contours, layered translucency, broad angular expressive brushmarks, early 20th century modernist visual poetry, tactile luminous rich pigment. LEFT THIRD: pale yellow and emerald fields dotted with tiny houses embracing a very large ochre golden cello and a red bird. CENTER THIRD: wide open cobalt shutters of a window with a little green vase of large poppies overlooking a luminous pink sunset on a river between two distinct cities. RIGHT THIRD: teal black night sky, billowing gold drapes and a single enormous luminous white dove in midflight above a midnight blue big top. Original new compositions, no replicas of existing works. No text, signatures, logos or frames.
 
-### [river.png](../../public/art/river.png)
+### [river.png](../../public/data/artworks/chagall-studies/images/river.png)
 
 > Ultra realistic panoramic architectural backdrop photograph of Seoul seen across the Han river from an elevated riverside vantage point at late golden hour in spring. Calm glowing pale blue water with ripples, sunset light on textured water, a long low concrete bridge receding across the middle, layers of hazy delicate blue mountains and soft clusters of distant modern city towers in muted grey blues, warm light coming from the left, clear hazy warm ivory pale sky with delicate peach cloud streaks. Horizon exactly in middle. Full bleed landscape panorama 3:1. For use as a background texture. Only the landscape, no foreground, no frames or windows or walls, no text.
 
@@ -67,26 +67,26 @@
 
 기존 세 폭의 각 패널을 독립적인 습작으로 확장했습니다. 다음은 내장 이미지 도구에 전달한 편집 지시입니다.
 
-### [violin.png](../../public/art/violin.png)
+### [violin.png](../../public/data/artworks/chagall-studies/images/violin.png)
 
 > Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 1056x1248, by extracting and extending the LEFT panel only: giant tilted face with closed eyes, red sun, violinist with hat at lower left and small green village. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.
 
-### [night.png](../../public/art/night.png)
+### [night.png](../../public/data/artworks/chagall-studies/images/night.png)
 
 > Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 1088x1200, by extracting and extending the CENTER panel only: two faces with eyes closed floating over Paris, with the Eiffel tower to the right, a village directly above the tower, yellow moon in blue. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.
 
-### [leap.png](../../public/art/leap.png)
+### [leap.png](../../public/data/artworks/chagall-studies/images/leap.png)
 
 > Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 976x1280, by extracting and extending the RIGHT panel only: white horse through the vermilion hoop, trapeze acrobat upper left, red striped big top below. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.
 
-### [cello.png](../../public/art/cello.png)
+### [cello.png](../../public/data/artworks/chagall-studies/images/cello.png)
 
 > Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 896x1536, by extracting and extending the LEFT panel only: keep the golden cello in full from scroll to endpin, red bird on cello, two adult lovers at its base, distant green hills and small village with bell tower. Extend the sky and the valley foreground. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.
 
-### [window.png](../../public/art/window.png)
+### [window.png](../../public/data/artworks/chagall-studies/images/window.png)
 
 > Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 1104x1280, by extracting and extending the CENTER panel only: azure shutters flanking sunset over a river and poppies in green vase. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.
 
-### [dove.png](../../public/art/dove.png)
+### [dove.png](../../public/data/artworks/chagall-studies/images/dove.png)
 
 > Edit this existing triptych for a gallery. Create just ONE portrait format standalone canvas, EXACT aspect 976x1296, by extracting and extending the RIGHT panel only: white dove, yellow drapes and moon, blue tent with little people below. Keep that ONE panel composition, figures, palette, textured brushstrokes, exactly recognizable. Outpaint vertically for the new taller aspect ratio, keeping the whole scene within its edges, preserving proportions and character. Show only the flat painting, paint covering the entire canvas edge to edge. No frame, no signature, no typography, no side panels, no other subjects.

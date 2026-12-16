@@ -1,0 +1,15 @@
+{
+  "title": "샤갈, 한 화면에 사는 두 도시",
+  "description": "샤갈의 작품에서 영감을 받은 AI 습작전",
+  "space": "data/spaces/chagall.json",
+  "collection": "data/artworks/chagall-studies/collection.json",
+  "docent": "data/docents/ko/chagall-studies.json",
+  "tour": [
+    {"room": "memory", "wall": "front", "work": "violin"},
+    {"room": "cities", "wall": "front", "work": "night"},
+    {"room": "light", "wall": "front", "work": "leap"},
+    {"room": "memory", "wall": "right", "work": "cello"},
+    {"room": "cities", "wall": "right", "work": "window"},
+    {"room": "light", "wall": "right", "work": "dove"}
+  ]
+}

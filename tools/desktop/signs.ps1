@@ -1,6 +1,6 @@
+param([string]$folder = (Join-Path $PWD 'Windows\Exhibition'))
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
-$folder = Join-Path $PWD 'Windows\Exhibition'
 $plan = Get-Content -Encoding UTF8 -Raw "$folder\plan.json" | ConvertFrom-Json
 function Draw-Sign($name, $width, $height, $paper, $lines) {
     $bitmap = [Drawing.Bitmap]::new($width,$height)
@@ -20,14 +20,15 @@ function Draw-Sign($name, $width, $height, $paper, $lines) {
     $bitmap.Dispose()
 }
 Draw-Sign 'Entrance' 2048 800 $false @(
-    @('M A R C    C H A G A L L',185,160,108,1,'#342C26'),
+    @($plan.heading,185,160,108,1,'#342C26'),
     @($plan.title,197,375,75,0,'#342C26'),
-    @('1887     /     1985',202,565,44,0,'#875C37')
+    @($plan.period,202,565,44,0,'#875C37')
 )
 foreach($bay in $plan.bays) {
+    $letter=if ([Drawing.ColorTranslator]::FromHtml($bay.paint).GetBrightness() -lt 0.4) { '#FCEBCC' } else { '#302B27' }
     Draw-Sign "Name$($bay.number)" 1120 440 $false @(
-        @(('0'+$bay.number+'    /    CHAGALL'),80,76,48,1,'#8B6740'),
-        @($bay.name,70,165,132,1,'#302B27')
+        @(('0'+$bay.number+'    /    '+$plan.heading),80,76,48,1,'#8B6740'),
+        @($bay.name,70,165,102,1,$letter)
     )
 }
 $i=0

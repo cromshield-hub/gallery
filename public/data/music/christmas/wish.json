@@ -1,0 +1,14 @@
+{
+  "id": "wish",
+  "title": "We Wish You a Merry Christmas",
+  "seconds": 96,
+  "bpm": 90,
+  "instruments": [
+    "clarinet",
+    "guitar",
+    "felt",
+    "violin",
+    "viola",
+    "cello"
+  ]
+}

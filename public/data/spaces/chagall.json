@@ -1,0 +1,30 @@
+{
+  "layout": {
+    "width": 25.5,
+    "pitch": 18.333333333333332,
+    "staggered": true
+  },
+  "rooms": [
+    {
+      "id": "memory",
+      "name": "두 사람",
+      "paint": "#e7dfd6",
+      "size": 6.8,
+      "bench": true
+    },
+    {
+      "id": "cities",
+      "name": "두 도시",
+      "paint": "#d2dadd",
+      "size": 7.4,
+      "bench": true
+    },
+    {
+      "id": "light",
+      "name": "남은 빛",
+      "paint": "#dddde5",
+      "size": 6.4,
+      "bench": true
+    }
+  ]
+}

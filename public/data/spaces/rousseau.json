@@ -1,0 +1,30 @@
+{
+  "layout": {
+    "width": 25.5,
+    "pitch": 18.333333333333332,
+    "staggered": true
+  },
+  "rooms": [
+    {
+      "id": "river",
+      "name": "강의 오후",
+      "paint": "#ede8d9",
+      "size": 6.8,
+      "bench": true
+    },
+    {
+      "id": "forest",
+      "name": "숲의 문턱",
+      "paint": "#ced7c4",
+      "size": 7.4,
+      "bench": true
+    },
+    {
+      "id": "jungle",
+      "name": "밀림의 눈",
+      "paint": "#abbfb1",
+      "size": 6.4,
+      "bench": true
+    }
+  ]
+}

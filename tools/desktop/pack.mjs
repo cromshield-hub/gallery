@@ -2,7 +2,7 @@
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {resolve} from 'node:path'
-const works=Object.entries(JSON.parse(readFileSync('tools/desktop/docent.json','utf8')))
+const works=Object.entries(JSON.parse(readFileSync('tools/data/private/chagall/docent.ko.json','utf8')))
   .map(([id,work])=>({id,...work}))
 const root=resolve('build/docent')
 mkdirSync(root,{recursive:true})

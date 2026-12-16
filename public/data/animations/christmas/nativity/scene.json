@@ -1,0 +1,37 @@
+{
+  "id": "nativity",
+  "width": 960,
+  "height": 666,
+  "effects": [
+    {
+      "id": "cloud",
+      "label": "구름",
+      "periods": [80],
+      "enabled": true
+    },
+    {
+      "id": "dawn",
+      "label": "금빛과 붉은빛",
+      "periods": [45],
+      "enabled": true
+    },
+    {
+      "id": "angel",
+      "label": "천사의 빛",
+      "periods": [20],
+      "enabled": true
+    },
+    {
+      "id": "cloth",
+      "label": "천에 비친 빛",
+      "periods": [35],
+      "enabled": true
+    },
+    {
+      "id": "dust",
+      "label": "먼지",
+      "periods": [40,45],
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "magpie",
+  "width": 960,
+  "height": 651,
+  "effects": [
+    {
+      "id": "breath",
+      "label": "가슴",
+      "periods": [4],
+      "enabled": true
+    },
+    {
+      "id": "head",
+      "label": "고개",
+      "periods": [35],
+      "enabled": true
+    },
+    {
+      "id": "blink",
+      "label": "눈꺼풀",
+      "periods": [16],
+      "enabled": true
+    },
+    {
+      "id": "tail",
+      "label": "꼬리",
+      "periods": [12],
+      "enabled": true
+    },
+    {
+      "id": "branch",
+      "label": "나뭇가지",
+      "periods": [18],
+      "enabled": true
+    },
+    {
+      "id": "powder",
+      "label": "가지의 눈",
+      "periods": [126],
+      "enabled": true
+    },
+    {
+      "id": "sun",
+      "label": "햇살",
+      "periods": [80],
+      "enabled": true
+    },
+    {
+      "id": "crystal",
+      "label": "눈 결정",
+      "periods": [45],
+      "enabled": true
+    },
+    {
+      "id": "wings",
+      "label": "날갯짓",
+      "periods": [280],
+      "enabled": true
+    }
+  ]
+}

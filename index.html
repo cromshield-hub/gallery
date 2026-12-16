@@ -5,9 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="./gallery-icon.svg">
   <title>강 위의 미술관</title>
-  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/views/gallery.css">
 </head>
 <body>
+  <section id="entrance" hidden>
+    <small>GALLERY ON THE RIVER</small>
+    <p class="museumTitle">강 위의 미술관</p>
+    <div class="shelves"></div>
+    <div class="imports">
+      <button id="import">전시 파일 열기</button>
+      <input type="file" accept=".json" hidden>
+      <span>편집실에서 저장한 .gallery.json 파일을 추가하세요.</span>
+    </div>
+    <p role="status"></p>
+  </section>
   <main id="gallery" hidden>
     <div id="stage"></div>
     <header>
@@ -17,6 +28,7 @@
       </div>
       <div class="tools">
         <div id="specials"></div>
+        <button id="change">전시 선택</button>
         <button id="list" data-icon="grid">작품 목록</button>
       </div>
     </header>
@@ -26,7 +38,6 @@
       <div id="hint">스틱으로 걷고, 드래그로 둘러보세요.<br>바닥이나 그림을 눌러도 이동합니다.</div>
     </div>
     <footer hidden>
-      <button id="animate" hidden></button>
       <section id="docent" hidden>
         <div class="row">
           <strong id="mode"></strong>
@@ -62,8 +73,9 @@
   <dialog id="catalog">
     <div class="row"><strong>작품 목록</strong><button aria-label="목록 닫기" data-icon="close"></button></div>
     <h2></h2>
+    <a id="editLink">전시 편집실 ↗</a>
     <p id="description"></p>
-    <figure><div id="scale"></div><figcaption>전시 크기 비교 · 액자 제외 · 가로 × 세로</figcaption></figure>
+    <figure><div id="scale"></div><figcaption>실물 크기 비교 · 액자 제외 · 가로 × 세로</figcaption></figure>
     <div id="items"></div>
     <p>홀에서는 화면의 조이스틱이나 키보드 W A S D로 걷습니다. 목록에서 작품을 고르면 바로 앞으로 이동합니다. 저장한 작품은 이번 관람 동안 표시됩니다.</p>
   </dialog>
@@ -71,11 +83,23 @@
     <button aria-label="확대 닫기" data-icon="close"></button>
     <div id="scroll"></div>
     <a id="dimensions" target="_blank" rel="noopener noreferrer"></a>
-    <button id="magnify" data-icon="zoom">두 배로 보기</button>
+    <section hidden id="performance" aria-label="움직이는 그림">
+      <small role="status"></small>
+      <output hidden aria-live="polite"></output>
+      <div>
+        <button id="paper" hidden>종이 극장 3D</button>
+        <button id="original">원작 보기</button>
+        <button id="pause">일시정지</button>
+        <button id="narrate">도슨트</button>
+        <details><summary>효과와 소리</summary><fieldset aria-label="효과와 음량"></fieldset></details>
+      </div>
+    </section>
+    <button id="waltz" hidden>♫ 움직이는 그림</button>
+    <button id="magnify" title="확대 비율 변경" data-icon="zoom">두 배로 보기</button>
   </dialog>
   <dialog id="theatre">
     <button data-icon="close">전시실로</button>
-    <iframe title="작품 애니메이션"></iframe>
+    <iframe title="눈 위의 왈츠" allow="fullscreen; autoplay"></iframe>
   </dialog>
   <script type="module" src="/src/main.js"></script>
 </body>

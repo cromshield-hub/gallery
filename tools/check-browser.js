@@ -4,11 +4,39 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
 
 const engine = process.argv[2] ?? 'unity'
+if (engine === 'skating-release') {
+  await import('./check-skating-release.js')
+  process.exit(0)
+}
+if (engine === 'skating') {
+  await import('./check-skating.js')
+  process.exit(0)
+}
+if (engine === 'rousseau') {
+  await import('./check-rousseau.js')
+  process.exit(0)
+}
+if (engine === 'christmas') {
+  await import('./check-christmas.js')
+  process.exit(0)
+}
+if (engine === 'christmas-sources') {
+  await import('./check-plates.js')
+  process.exit(process.exitCode ?? 0)
+}
+if (engine === 'living') {
+  await import('./living/check.mjs')
+  process.exit(0)
+}
 assert.ok(['preview','unity'].includes(engine))
-const url = new URL(process.argv[3] ?? 'http://127.0.0.1:4173/')
+const local=process.argv[3]==='local'
+const server=local?await (await import('vite')).preview({preview:{host:'127.0.0.1',port:4173,strictPort:true}}):null
+const url = new URL(local?'http://127.0.0.1:4173/':process.argv[3] ?? 'http://127.0.0.1:4173/')
 const output = 'build/screenshots/'+engine
 await mkdir(output,{recursive:true})
-const browser = await chromium.launch({executablePath:process.env.GALLERY_BROWSER,args:['--enable-unsafe-swiftshader']})
+const env={...process.env}
+if(local && process.argv[4])env.FONTCONFIG_FILE=process.argv[4]
+const browser = await chromium.launch({env,executablePath:process.env.GALLERY_BROWSER,args:['--enable-unsafe-swiftshader']})
 const errors = []
 try {
   for (const mobile of [true,false]) {
@@ -69,7 +97,8 @@ try {
       console.log(path,colors,'colors')
     }
     try {
-      await page.goto(url.href,{waitUntil:'domcontentloaded'})
+      await page.goto(url.search ? url.href : new URL('?exhibitions',url).href,{waitUntil:'domcontentloaded'})
+      if (!url.search) await page.locator('#entrance article').filter({hasText:'샤갈'}).getByText('입장하기').click()
       await ready()
       if (engine==='unity') assert.equal(await page.locator('#stage canvas').getAttribute('id'),'unity-canvas')
       if (engine==='unity') for (const ext of ['loader.js','framework.js','wasm','data']) {
@@ -92,9 +121,10 @@ try {
       await page.click('#center')
       const tour = await page.evaluate(async () => {
         const read = async path => (await fetch(path)).json()
-        const config = await read('gallery.json')
+        const config = await read('data/galleries/chagall.json')
         const works = await read(config.collection)
-        return config.tour.map(stop=>works.find(w=>w.id===stop.work))
+        const scripts = await read(config.docent)
+        return config.tour.map(({work})=>({...works.find(w=>w.id===work),...scripts[work]}))
       })
       for (const [i,work] of tour.entries()) {
         await page.click('#list')
@@ -112,6 +142,22 @@ try {
         if (mobile) await canvas.tap({position})
         else await canvas.click({position})
         await page.locator('#detail[open]').waitFor()
+        if(work.id==='violin'){
+          await page.click('#waltz')
+          const frame=page.frameLocator('#theatre iframe')
+          await frame.locator('body[data-ready="yes"]').waitFor()
+          assert.ok((await frame.locator('#credit').textContent()).includes('AI 습작'))
+          await frame.locator('#listen').click()
+          await frame.locator('#listen[aria-pressed=true]').waitFor()
+          await page.screenshot({path:output+'/'+size+'-waltz.png'})
+          if(local && process.argv[5]){
+            await frame.locator('#local').setInputFiles(process.argv[5])
+            await frame.locator('#credit').filter({hasText:'개인 감상용'}).waitFor()
+            await frame.locator('#choose').click()
+            await frame.locator('#credit').filter({hasText:'AI 습작'}).waitFor()
+          }
+          await page.click('#theatre [data-icon=close]')
+        }else assert.ok(await page.isHidden('#waltz'))
         await page.click('#magnify')
         await page.click('#detail [data-icon=close]')
       }
@@ -146,6 +192,22 @@ try {
         await capture('draft-back')
         await page.locator('#stage canvas').click({position:{x:720,y:414}})
         await page.locator('#detail[open]').waitFor()
+        await page.goto(new URL('?edit',url).href)
+        await page.fill('#width','28')
+        await page.fill('#exhibition','저장한 전시')
+        await page.fill('#guide','교체한 해설')
+        const download=page.waitForEvent('download')
+        await page.click('#export')
+        const file=await (await download).path()
+        await page.goto(new URL('?exhibitions',url).href)
+        await page.locator('#entrance').waitFor()
+        await page.setInputFiles('#entrance input',file)
+        await page.locator('#entrance article').filter({hasText:'저장한 전시'}).getByText('입장하기').click()
+        await ready()
+        await page.click('#list')
+        await page.locator('#items button').first().click()
+        await page.click('#listen')
+        assert.equal(await page.textContent('#caption'),'교체한 해설')
       }
       assert.deepEqual(errors,[])
     } catch (error) {
@@ -158,4 +220,4 @@ try {
     } finally { await page.close() }
   }
   await writeFile(output+'/result.json',JSON.stringify({url:url.href,engine,errors},null,2))
-} finally { await browser.close() }
+} finally { await browser.close(); await server?.close() }

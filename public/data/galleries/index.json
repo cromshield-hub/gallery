@@ -1,0 +1,33 @@
+[
+  {
+    "id": "christmas",
+    "path": "data/galleries/christmas.json",
+    "artist": "2026 크리스마스 특별전",
+    "edition": "움직이는 그림 8점",
+    "title": "눈이 내리면, 그림이 깨어난다",
+    "accent": "#142d31",
+    "cover": "christmas-eve"
+  },
+  {
+    "id": "rousseau",
+    "path": "data/galleries/rousseau.json",
+    "artist": "앙리 루소",
+    "latin": "Henri Rousseau",
+    "title": "꿈꾸는 밀림",
+    "years": "1844 – 1910",
+    "edition": "공개 도판",
+    "accent": "#173e34",
+    "cover": "monkeys"
+  },
+  {
+    "id": "chagall",
+    "path": "data/galleries/chagall.json",
+    "artist": "마르크 샤갈",
+    "latin": "Marc Chagall",
+    "title": "한 화면에 사는 두 도시",
+    "years": "1887 – 1985",
+    "edition": "AI 습작",
+    "accent": "#20304b",
+    "cover": "violin"
+  }
+]

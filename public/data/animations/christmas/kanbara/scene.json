@@ -1,0 +1,75 @@
+{
+  "id": "kanbara",
+  "width": 599,
+  "height": 407,
+  "effects": [
+    {
+      "id": "flakes",
+      "label": "세 겹 눈발",
+      "periods": [40,45,80],
+      "enabled": true
+    },
+    {
+      "id": "wind",
+      "label": "돌풍",
+      "periods": [24],
+      "enabled": true
+    },
+    {
+      "id": "eaves",
+      "label": "처마",
+      "periods": [20],
+      "enabled": true
+    },
+    {
+      "id": "walk",
+      "label": "걸음",
+      "periods": [90],
+      "enabled": true
+    },
+    {
+      "id": "coat",
+      "label": "옷과 모자",
+      "periods": [5,90],
+      "enabled": true
+    },
+    {
+      "id": "prints",
+      "label": "발자국",
+      "periods": [90],
+      "enabled": true
+    },
+    {
+      "id": "lamp",
+      "label": "등불",
+      "periods": [63],
+      "enabled": true
+    },
+    {
+      "id": "calm",
+      "label": "맑은 하늘",
+      "periods": [210],
+      "enabled": true
+    }
+  ],
+  "masks": {
+    "walker0": {
+      "path": "M198 253 Q221 254 245 270 L237 284 L247 288 L251 316 L244 326 L242 348 L219 348 L222 309 L213 297 L207 296Z",
+      "donor": [
+        250,
+        246,
+        30,
+        92
+      ]
+    },
+    "pair": {
+      "path": "M403 309 Q399 264 430 263 L439 249 L454 239 L467 241 L460 260 L463 280 L451 313 L433 314 L429 320 L422 331 L411 330 L411 312Z",
+      "donor": [
+        467,
+        229,
+        48,
+        89
+      ]
+    }
+  }
+}

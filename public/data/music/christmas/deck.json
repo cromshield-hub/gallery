@@ -1,0 +1,49 @@
+{
+  "id": "deck",
+  "title": "Deck the Halls · 아름답게 장식하세",
+  "seconds": 210,
+  "bpm": 128,
+  "instruments": [
+    "piano",
+    "glock",
+    "violin",
+    "flute",
+    "pizz",
+    "clarinet",
+    "bass",
+    "sleigh",
+    "viola",
+    "cello",
+    "celesta"
+  ],
+  "sections": [
+    [
+      0,
+      "piano"
+    ],
+    [
+      30,
+      "clarinet"
+    ],
+    [
+      60,
+      "violin"
+    ],
+    [
+      90,
+      "celesta"
+    ],
+    [
+      120,
+      "flute"
+    ],
+    [
+      150,
+      "violin"
+    ],
+    [
+      180,
+      "piano"
+    ]
+  ]
+}

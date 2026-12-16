@@ -1,0 +1,12 @@
+{
+  "id": "jingle",
+  "title": "징글벨 · 장난감 오케스트라",
+  "seconds": 80,
+  "bpm": 96,
+  "instruments": [
+    "box",
+    "bassoon",
+    "bass",
+    "bells"
+  ]
+}

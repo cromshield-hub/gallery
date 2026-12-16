@@ -16,7 +16,7 @@ namespace Gallery.Editor
             PlayerSettings.productName = "River Gallery";
             PlayerSettings.companyName = "River Gallery";
             PlayerSettings.SplashScreen.show = false;
-            PlayerSettings.enableFrameTimingStats = true;
+            PlayerSettings.enableFrameTimingStats = false;
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.resizableWindow = true;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);

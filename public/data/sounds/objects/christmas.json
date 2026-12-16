@@ -1,0 +1,42 @@
+[
+  {
+    "id": "skates",
+    "tone": "noise",
+    "hz": 3900,
+    "duration": 1.2,
+    "period": 5,
+    "gain": 0.09
+  },
+  {
+    "id": "bells",
+    "tone": "bell",
+    "hz": 1950,
+    "duration": 0.55,
+    "period": 0,
+    "gain": 0.08
+  },
+  {
+    "id": "wood",
+    "tone": "creak",
+    "hz": 145,
+    "duration": 0.65,
+    "period": 24,
+    "gain": 0.065
+  },
+  {
+    "id": "dishes",
+    "tone": "bell",
+    "hz": 1150,
+    "duration": 0.75,
+    "period": 0,
+    "gain": 0.16
+  },
+  {
+    "id": "chime",
+    "tone": "bell",
+    "hz": 2350,
+    "duration": 1.1,
+    "period": 0,
+    "gain": 0.09
+  }
+]

@@ -4,7 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../unity/Assets/Model/*.cs" />
-    <Compile Include="../../unity/Assets/Logic/*.cs" />
+    <Compile Include="../../unity/Assets/Gallery/Models/*.cs" />
+    <Compile Include="../../unity/Assets/Gallery/Logic/*.cs" />
+    <Compile Include="../../unity/Assets/Gallery/ViewModels/*.cs" />
   </ItemGroup>
 </Project>

@@ -39,7 +39,7 @@
 
 ## Windows에서 바로 관람하기
 
-[Windows용 소스 ZIP](https://github.com/cromshield-hub/gallery/archive/refs/heads/unity/webgl-validation.zip)을 다운로드하고 파일 탐색기에서 **모두 압축 풀기**를 선택한다. 내 PC의 다운로드 폴더처럼 드라이브 문자로 시작하는 경로에 풀고, 그 안의 [Start-Gallery.cmd](../../Start-Gallery.cmd)를 두 번 클릭한다. 압축 창이나 WSL 공유 경로에서 바로 열면 명령 프롬프트가 UNC 경고를 표시할 수 있다.
+[Windows용 소스 ZIP](https://github.com/cromshield-hub/gallery/archive/refs/heads/main.zip)을 다운로드하고 파일 탐색기에서 **모두 압축 풀기**를 선택한다. 내 PC의 다운로드 폴더처럼 드라이브 문자로 시작하는 경로에 풀고, 그 안의 [Start-Gallery.cmd](../../Start-Gallery.cmd)를 두 번 클릭한다. 압축 창이나 WSL 공유 경로에서 바로 열면 명령 프롬프트가 UNC 경고를 표시할 수 있다.
 
 실행기는 먼저 Windows 로컬 앱 데이터 폴더로 이동한다. 소스, 이미지와 배포용 플레이어를 실행 전용 폴더에 복사한 다음 그 안에서 PowerShell 스크립트를 실행한다. 명령 창에 표시되는 Local working directory가 드라이브 문자로 시작하는지 확인한다. 로그인 또는 약관 동의 화면이 나오면 Hub에서 처리한다. 실행 중에는 명령 창을 열어 둔다.
 
