@@ -34,7 +34,7 @@ function form(s,g,rings,color=paper){
  })
  s.build(g,shape,0,0,0,1,1,1,color)
 }
-function portrait(s,head,oval){
+function portrait(s,head,oval,face){
  const ink=pen(s,head)
  const profile=[[-.342,.011,.018,.131],[-.319,.083,.097,.111],[-.269,.146,.155,.072],[-.174,.224,.209,.039],[-.058,.273,.259,.014],[.033,.281,.27,.009],[.161,.283,.264,0],[.25,.241,.231,0],[.33,.11,.146,0],[.354,0,0,0]]
  form(s,head,profile)
@@ -43,7 +43,8 @@ function portrait(s,head,oval){
   const t=(y-a[0])/(b[0]-a[0]),mix=j=>a[j]*(1-t)+b[j]*t
   return mix(3)+mix(2)*sqrt(max(0,1-(x/mix(1))**2))
  }
- const draw=(w,pts,c)=>ink(w,pts.map(([x,y])=>[x,y,front(x,y)+.004]),c)
+ const trace=pts=>pts.map(([x,y])=>[x,y,front(x,y)+.004])
+ const draw=(w,pts,c)=>ink(w,trace(pts),c)
  const lids=[]
  for(const k of [-1,1]){
   oval(head,k*.266,-.054,.016,.059,.095,.048,paper,0,0,-k*.26)
@@ -62,9 +63,37 @@ function portrait(s,head,oval){
   oval(lid,x-.005,.001,front(x-.005,-.035)+.015,.004,.004,.002,paper)
   lids.push(lid)
  }
- ink(.0055,[[-.036,-.006,.282],[-.028,-.071,.301],[-.043,-.15,.309],[-.035,-.159,.296],[.017,-.166,.268]])
- draw(.0055,[[-.026,-.22],[.001,-.217],[.034,-.203],[.06,-.182]])
- draw(.003,[[-.011,-.258],[.007,-.259],[.029,-.251]],grey)
+ const nose=face?s.part(head):head,mouth=face?s.part(head):head
+ pen(s,nose)(.0055,[[-.036,-.006,.282],[-.028,-.071,.301],[-.043,-.15,.309],[-.035,-.159,.296],[.017,-.166,.268]])
+ const lips=pen(s,mouth)
+ lips(.0055,trace([[-.026,-.22],[.001,-.217],[.034,-.203],[.06,-.182]]))
+ lips(.003,trace([[-.011,-.258],[.007,-.259],[.029,-.251]]),grey)
+ if(face){
+  // Match the two original pen strokes vertex for vertex, including their tapered tips.
+  const pout={userData:{p:[],c:[]}},line=pen(s,pout)
+  line(.0065,[[-.025,-.216,.259],[-.012,-.211,.28],[.006,-.212,.281],[.023,-.217,.258]])
+  line(.004,[[-.019,-.232,.256],[-.002,-.237,.275],[.017,-.232,.256]],grey)
+  mouth.userData.pucker=pout.userData.p
+  const glasses=s.part(head),frame=pen(s,glasses)
+  for(const k of [-1,1]){
+   const mirror=pts=>pts.map(([x,y,z])=>[k*x,y,z])
+   frame(.006,mirror([[.018,-.028,.306],[.039,.006,.308],[.131,.019,.296],[.237,.006,.242],[.248,-.028,.226],[.225,-.085,.239],[.155,-.11,.277],[.069,-.103,.305],[.035,-.081,.31],[.018,-.028,.306]]))
+   frame(.005,mirror([[.233,-.012,.25],[.269,-.012,.198],[.292,.003,.084],[.283,-.007,.018]]))
+   frame(.003,mirror([[.174,-.094,.28],[.201,-.083,.268],[.222,-.057,.25]]),'#9ca6b0')
+  }
+  frame(.006,[[-.026,-.036,.312],[-.005,-.027,.315],[.026,-.036,.312]])
+  face.apply=(pose,equipped)=>{
+   glasses.visible=equipped.has('glasses')
+   const lift=pose?.lift??0
+   glasses.position.y=lift
+   glasses.rotation.z=-lift*.85
+   nose.scale.y=1-lift*5
+   nose.position.z=lift*.31
+   lids[0].scale.y=1-.92*(pose?.left??0)
+   lids[1].scale.y=1-.92*(pose?.right??0)
+   mouth.children[0].morphTargetInfluences[0]=pose?.pucker??0
+  }
+ }
  // Swept forelock, with a high part and a long pointed silhouette.
  form(s,head,[[.006,.255,.162,-.097],[.079,.309,.225,-.079],[.174,.339,.283,-.042],[.289,.345,.312,-.006,.007],[.37,.292,.271,-.004,.012],[.431,.207,.182,.002,.01],[.466,.098,.105,.022],[.474,0,0,.02]])
  oval(head,-.239,.202,.111,.108,.193,.113,paper,0,0,-.241)
@@ -106,7 +135,7 @@ function flower(s,hand,oval){
  return g
 }
 
-export function evening(s,rig,oval){
+export function evening(s,rig,oval,face){
  const {hips,spine,chest,neck,head,arms}=rig
  const ink=pen(s,chest)
  oval(hips,0,.083,0,.313,.191,.219,black)
@@ -115,7 +144,7 @@ export function evening(s,rig,oval){
  s.cyl(neck,0,.009,0,.103,.299,.119,paper,20)
  head.position.y=.32
  head.scale.setScalar(1.077)
- const expression=portrait(s,head,oval)
+ const expression=portrait(s,head,oval,face)
  for(const k of [-1,1]){
   ink(.006,[[k*.116,.592,.087],[k*.209,.493,.182],[k*.168,.458,.206],[k*.24,.43,.191],[k*.121,.199,.229],[0,-.118,.226]])
   ink(.005,[[k*.135,.602,.067],[k*.128,.478,.208],[k*.067,.231,.239],[0,.058,.238]])
@@ -127,6 +156,7 @@ export function evening(s,rig,oval){
  for(let j=0;j<3;j++)oval(chest,0,.367-j*.103,.235,.014,.014,.009,black)
  ink(.008,[[.189,.272,.204],[.259,.286,.178],[.324,.303,.145]])
  const rose=flower(s,arms[0].hand,oval)
+ arms[0].rose=rose
  const down=v(0,-1,0)
  return (t,move,close)=>{
   const {beat,finish}=move

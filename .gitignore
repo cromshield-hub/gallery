@@ -22,3 +22,6 @@ tools/**/obj/
 
 # npm run build:radio creates the gallery copy from the standalone package.
 /public/radio/
+
+# Unpublished local model review files
+/radio/studio/

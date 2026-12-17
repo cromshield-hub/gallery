@@ -9,8 +9,8 @@ const inline=code=>code.replaceAll('</script','<\\/script')
 const threeLicense=new URL('../LICENSE',import.meta.resolve('three'))
 
 // The host chooses where to publish the two files. All resource URLs are relative.
-export async function buildRadio(outDir=join(here,'dist')){
- const result=await build({entryPoints:[join(here,'src/venues.js')],format:'iife',globalName:'Rooftop',
+export async function buildRadio(outDir=join(here,'dist'),entry=join(here,'src/venues.js')){
+ const result=await build({entryPoints:[entry],format:'iife',globalName:'Rooftop',
   bundle:true,minify:true,write:false,legalComments:'none'})
  const html=read('src/page.html')
   .replace('/*STAGE*/',()=>inline(result.outputFiles[0].text))

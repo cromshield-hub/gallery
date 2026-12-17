@@ -69,7 +69,9 @@ nav button.on,#tap.active{color:var(--gold);border-color:#e7c78c87}
 .sync{margin-top:12px;border:1px solid #8ccccf40;background:#0b1b2bc9;border-radius:15px;padding:12px}
 .sync .flex{gap:6px}
 .sync button{font-size:14px;padding:9px 10px;background:#a7e0dd;color:#0d2534;font-weight:650;flex:1}
-.sync #carol{color:var(--gold);background:#ffda9d0b;border-color:#ffda9d50}
+.sync #demo{color:var(--gold);background:#ffda9d0b;border-color:#ffda9d50}
+.sync #carol{display:block;font-size:12px;margin-top:2px}
+.sync #demo.on{background:#ffda9d22}
 .sync #tab.on{background:var(--gold)}
 .sync p{font-size:12px;line-height:1.5;margin:8px 0 0;color:#b2cdd8}
 #live{display:flex;justify-content:space-between;gap:4px;align-items:center;font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
@@ -140,12 +142,12 @@ figcaption{font-size:12px;margin-top:0;gap:4px}figcaption button{padding:7px 5px
 <div id="ytTools" class="tools" hidden><button id="tap" title="곡의 박자에 맞춰 네 번 이상 눌러 주세요">박자 맞추기</button><button id="untap" aria-label="저장된 박자 지우기" title="저장된 박자 지우기" hidden>↺</button><button id="nextSong" hidden>다음 곡</button><button id="share">곡 공유</button><button id="closeYT">닫기</button></div>
 <div id="localBox" hidden><audio controls loop id="music"></audio></div>
 <div class="sync">
-<div class="flex"><button id="tab" aria-pressed="false">탭 소리 연결</button><button id="carol">♫ Deck the Halls</button></div>
+<div class="flex"><button id="tab" aria-pressed="false">탭 소리 연결</button><button id="demo"><span id="demoAction">♫ 미리 듣기</span> <span id="carol" lang="en">Deck the Halls</span></button></div>
 <p id="tabHint">유튜브 재생 후 이 탭을 선택하고 ‘탭 오디오 공유’를 켜세요. 소리는 이 기기에서만 분석해요.</p>
 <div id="analysis" hidden><div id="meter"><i id="signal"></i></div><div id="live"><span id="tempo">박자 감지 중</span><b id="note">—</b><span id="gesture">소리 대기 중</span></div></div>
 </div>
 <nav aria-label="다른 듣기 방법">
-<button id="demo">♫ 미리 듣기</button><button id="pick">내 음악</button><button id="mic">마이크 반응</button>
+<button id="pick">내 음악</button><button id="mic">마이크 반응</button>
 </nav>
 <input hidden type="file" accept="audio/*" id="file">
 <p role="status" id="info">음악을 듣는 동안에도 무대를 바꿀 수 있어요.</p>

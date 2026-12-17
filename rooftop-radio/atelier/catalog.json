@@ -1,0 +1,7 @@
+{
+  "version":"0.3", "stage":"review", "source":"rose-v1",
+  "cast":[
+    {"id":"lee","model":"rose-v1-lee","name":"장미 신사","title":"The Gentleman","description":"최초 장미 신사에 쇄골과 팔 회전축, 손가락 관절을 합쳐 총 16개를 추가했어요. 직사각형 은색 커프스 링크의 각인을 확대해 보세요.","shots":["front","side","back","portrait","lee"]},
+    {"id":"original","model":"rose-v1","name":"원본","title":"The Gentleman","description":"처음 스케치를 보고 만든 장미 신사예요. 검은 바지와 흑백 구두, 장미를 든 손과 미소를 같은 각도로 비교해 보세요.","shots":["front","side","back","portrait","hand"]}
+  ]
+}

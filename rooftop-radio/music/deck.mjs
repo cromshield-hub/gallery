@@ -9,7 +9,7 @@ const G=[43,55,59,62],C=[36,55,60,64],D=[38,54,57,62],Em=[40,55,59,64],
   Am=[45,57,60,64],A=[45,55,61,64],Bm=[47,54,59,62],D7=[38,54,60,62]
 const chords=[G,G,G,G,D,G,G,G, G,Bm,Em,G,Am,G,G,G,
   D,D,G,G,Bm,D,D,D7, G,G,G,Em,C,G,G,G]
-export function deck(score,play){
+export function deck(score,play,onChord){
   for(const [i,[start,lead]] of score.sections.entries()){
     const home=start*score.bpm/60
     const key=[0,0,2,2,0,0,2][i]
@@ -30,6 +30,8 @@ export function deck(score,play){
       let [root,...triad]=chords[b/2]
       if((b===6||b===22||b===54)&&i%2)triad=Em.slice(1)
       const t=home+b, end=b===62
+      // Optional visual accompaniment, independent of the audio events.
+      onChord?.(t,triad.map(n=>n+key))
       // The leading tone resolves on the second beat of each cadence.
       const resolve=b===12||b===28||b===60
       const low=b%4&&!end&&root===chords[b/2-1][0]?root+7:root

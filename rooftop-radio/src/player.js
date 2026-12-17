@@ -5,27 +5,31 @@ const bound=(x,lo,hi)=>min(hi,max(lo,x));
 const bands=new Float32Array(Rooftop.columns);
 const query=new URLSearchParams(location.search),rose=location.hash==='#rose';
 const library=Rooftop.modelLibrary(),venues=Rooftop.venues,scenes=new Map();
+const orbitHint=canvas.title;
 const singer=$('singer'),camera=$('camera');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let venue,stage,orbit=false,view,target;
 let key=-1,bass=0,high=0,energy=0,beat=0,phase=0,playing=false,time=0;
 let activeMode='',resting=false,focus=0;
 function chooseView(i,instant=false){
+ stage.navigation?.reset();
  rotate(false);
  camera.selectedIndex=i;
  target=Object.values(venue.views)[i].slice();
  if(instant||reduced.matches)view=target.slice();
  else target[0]+=Math.round((view[0]-target[0])/(2*PI))*2*PI;
 }
-camera.onchange=()=>chooseView(camera.selectedIndex);
-singer.onchange=()=>{if(stage.cast.choose(singer.value))stage.select(singer.value)};
+camera.onchange=()=>{chooseView(camera.selectedIndex);if(stage.navigation)canvas.focus({preventScroll:true})};
+singer.onchange=()=>{if(stage.cast.choose(singer.value))stage.select(singer.value);if(stage.navigation)canvas.focus({preventScroll:true})};
 function switchVenue(next,initial=false){
  if(venue===next)return;
+ stage?.navigation?.reset();
  if(!initial)pointers.clear();
  const previous=stage?.canvas;
  if(previous)previous.hidden=true;
  venue=next;
  document.body.dataset.stage=venue.id;
+ if(!initial)setLights(lights);
  for(const b of $('venues').children)b.setAttribute('aria-pressed',String(b.value===venue.id));
  if(!scenes.has(venue)){
   const cv=document.createElement('canvas');
@@ -44,7 +48,8 @@ function switchVenue(next,initial=false){
  stage.canvas.hidden=false;
  $('venueTitle').textContent=venue.title;
  $('part').textContent=venue.part;
- canvas.setAttribute('aria-label',venue.name+' · 방향키로 회전, 더하기와 빼기로 확대 및 축소');
+ canvas.title=stage.navigation?'WASD 또는 방향키로 이동 · Shift로 빠르게 · '+orbitHint:orbitHint;
+ canvas.setAttribute('aria-label',venue.name+' · '+(stage.navigation?canvas.title:'방향키로 회전, 더하기와 빼기로 확대 및 축소'));
  camera.replaceChildren(...Object.keys(venue.views).map(label=>new Option(label)));
  const manualOption=new Option('자유 시점');manualOption.disabled=true;camera.add(manualOption);
  singer.replaceChildren(...stage.cast.options.map(m=>new Option(m.label,m.id)));
@@ -147,31 +152,14 @@ $('nextSong').onclick=()=>{
 const status=(msg,error=false)=>{$('info').textContent=msg;$('info').classList.toggle('error',error)};
 let audio=$('music'),ac,ana,bins,source,stream,inputSource,blob,serial=0;
 let player,ytApi,selection,ytPlaying=false,ytTime=0,previousId='',pace=.68,offset=0,taps=[],ytNext=0;
-let nextTone=0,barStart=0,toneIndex=0,master=null;
 const tune=[60,67,71,74,76,74,71,67,57,64,67,71,72,71,67,64,53,60,64,67,69,72,67,64,55,62,65,69,71,69,65,62];
 function context(){
  if(!ac){ac=new AudioContext();ana=ac.createAnalyser();ana.fftSize=4096;ana.smoothingTimeConstant=.26;bins=new Float32Array(ana.frequencyBinCount);kick=ac.createAnalyser();kick.fftSize=1024;kick.smoothingTimeConstant=0;spectrum=new Float32Array(kick.frequencyBinCount)}
  return ac.resume()
 }
-function tones(){
- if(activeMode!=='demo'||!master)return;
- if(nextTone<ac.currentTime-.06){toneIndex=Math.ceil((ac.currentTime-barStart)/.44);nextTone=barStart+toneIndex*.44}
- while(nextTone<ac.currentTime+.25){
-  const k=tune[toneIndex%32];
-  for(const [semi,amp,len] of [[k,.078,2.7],[k+12,.016,1.1],...(toneIndex%8===0?[[k-12,.075,3.7]]:[])]){
-   const osc=ac.createOscillator(),g=ac.createGain();
-   osc.frequency.value=440*2**((semi-69)/12);
-   g.gain.setValueAtTime(0,nextTone);g.gain.linearRampToValueAtTime(amp,nextTone+.024);g.gain.exponentialRampToValueAtTime(.0001,nextTone+len);
-   osc.connect(g);g.connect(master);osc.start(nextTone);osc.stop(nextTone+len+.05)
-  }
-  toneIndex++;nextTone=barStart+toneIndex*.44
- }
-}
-setInterval(tones,115);
 function stopPlayback(){
  serial++;activeMode='';playing=ytPlaying=false;
  skip?.cancel();skip=null;advance=ytReady=false;$('nextSong').hidden=true;
- if(master){master.gain.setTargetAtTime(0,ac.currentTime,.042);const old=master;setTimeout(()=>old.disconnect(),400);master=null}
  if(player){try{player.destroy()}catch{}player=null}
  releaseInput();resetAnalysis();
 
@@ -183,32 +171,21 @@ function stopPlayback(){
  document.body.classList.remove('playing');
  $('tube').hidden=$('ytTools').hidden=$('localBox').hidden=true;
  $('korea').hidden=false;$('koreaList').hidden=true;
- $('demo').textContent='♫ 미리 듣기';$('mic').textContent='마이크 반응';
+ $('demoAction').textContent='♫ 미리 듣기';$('mic').textContent='마이크 반응';
  for(let b of ['demo','mic','pick'])$(b).classList.remove('on');
  previousId='';sharedPulse=null;key=-1;selection=null;resetTempo();
  if(location.hash.startsWith('#song='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
  status('음악을 듣는 동안에도 무대를 바꿀 수 있어요.')
 }
 function fail(msg){stopPlayback();status(msg,true)}
-$('demo').onclick=async()=>{
- if(activeMode==='demo')return stopPlayback();stopPlayback();
- const token=serial;
- try{
-  await context();if(token!==serial)return;
-  activeMode='demo';master=ac.createGain();master.connect(ac.destination);master.connect(ana);
-  toneIndex=0;nextTone=barStart=ac.currentTime+.035;tones();
-  $('demo').classList.add('on');$('demo').textContent='■ 정지';
-  status('미리 듣기 · 오르골 선율에 맞춰 무대가 움직여요.')
- }catch{if(token===serial)fail('이 브라우저에서는 오디오를 재생할 수 없어요.')}
-};
 $('pick').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;e.target.value='';
  playFile(file)
 };
 const carol='./deck.ogg';
-$('carol').hidden=location.protocol==='file:'&&!carol.startsWith('data:');
-$('carol').onclick=()=>playFile(null);
+$('demo').hidden=location.protocol==='file:'&&!carol.startsWith('data:');
+$('demo').onclick=()=>activeMode==='file'&&!blob?stopPlayback():playFile(null);
 async function playFile(file){
  stopPlayback();const token=serial;
  try{
@@ -217,7 +194,9 @@ async function playFile(file){
   activeMode='file';blob=file?URL.createObjectURL(file):null;
   audio.src=blob||carol;
   audio.onseeked=resetAnalysis;
-  $('localBox').hidden=false;if(file)$('pick').classList.add('on');
+  $('localBox').hidden=false;
+  $(file?'pick':'demo').classList.add('on');
+  if(!file)$('demoAction').textContent='■ 정지';
   status(file?file.name+' · 박자와 음높이를 실시간으로 추정해요.':'Deck the Halls · 청계천에서는 악보에 맞춰 두 사람이 춤을 춰요.');
   await audio.play()
  }catch(e){if(token===serial){if(e.name==='NotAllowedError')status('오디오 플레이어에서 재생을 눌러 주세요.');else fail('이 파일은 재생할 수 없어요. 다른 음악 파일을 골라 주세요.')}}
@@ -260,7 +239,7 @@ async function connectInput(kind){
  if(input===kind)return disconnectInput();
  const tab=kind==='tab',button=$(kind);
  if(!tab&&!navigator.mediaDevices?.getUserMedia)return status('마이크는 HTTPS 또는 localhost에서 사용할 수 있어요.',true);
- if(tab&&(activeMode==='demo'||activeMode==='file'))return status('이 음악은 이미 연주와 연결돼 있어요. 유튜브 링크로 재생한 뒤 탭 소리를 연결해 주세요.');
+ if(tab&&activeMode==='file')return status('이 음악은 이미 연주와 연결돼 있어요. 유튜브 링크로 재생한 뒤 탭 소리를 연결해 주세요.');
  if(activeMode!=='yt'){stopPlayback();activeMode='input'}
  else {releaseInput();resetAnalysis()}
  const token=++streamRequest;input=kind;button.textContent='연결 취소';
@@ -530,13 +509,15 @@ function setLights(on){
  lights=on;
  $('spread').disabled=!on;
  $('lights').setAttribute('aria-pressed',String(on));
- $('lights').textContent=on?'✧ 조명 켜짐':'✧ 조명 꺼짐'
+ const label=venue?.lightLabel||'조명';
+ $('lights').setAttribute('aria-label',venue?.lightLabel?'음악에 맞춰 나팔꽃 피우기':'음악에 맞춰 조명 반짝이기');
+ $('lights').textContent='✧ '+label+(on?' 켜짐':' 꺼짐')
 }
 setLights(lights);
 $('lights').onclick=()=>setLights(!lights);
 function rotate(on){
  orbit=on;$('orbit').setAttribute('aria-pressed',String(on));
- if(on)manual()
+ if(on){stage.navigation?.reset();manual()}
 }
 function manual(){
  camera.selectedIndex=camera.length-1
@@ -544,22 +525,41 @@ function manual(){
 $('orbit').onclick=()=>rotate(!orbit);
 const pointers=new Map();
 function span(){let [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
-canvas.onpointerdown=e=>{rotate(false);canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})};
+const typing=el=>el.isContentEditable||el.closest?.('input,textarea,select,audio,iframe,[role=textbox]');
+window.addEventListener('keydown',e=>{
+ const nav=stage.navigation;
+ if(!nav||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||typing(e.target))return;
+ if(nav.key(e.code,true,e.shiftKey,e.repeat)){
+  e.preventDefault();
+  if(!e.repeat){rotate(false);manual();canvas.focus({preventScroll:true})}
+ }
+});
+window.addEventListener('keyup',e=>stage.navigation?.key(e.code,false,e.shiftKey));
+const stopMoving=()=>stage.navigation?.stop();
+window.addEventListener('blur',stopMoving);
+document.addEventListener('visibilitychange',stopMoving);
+document.addEventListener('focusin',e=>{if(typing(e.target))stopMoving()});
+canvas.onpointerdown=e=>{if(stage.navigation)canvas.focus({preventScroll:true});rotate(false);canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})};
 canvas.onpointermove=e=>{
  let a=pointers.get(e.pointerId);if(!a)return;
  manual();let old=pointers.size===2?span():0;
- if(pointers.size===1){target[0]-=(e.clientX-a.x)*.009;target[1]=bound(target[1]+(e.clientY-a.y)*.005,-.025,1.31)}
- a.x=e.clientX;a.y=e.clientY;if(old>2)target[2]=bound(target[2]*span()/old,.72,8)
+ if(stage.navigation){
+  const dx=e.clientX-a.x,dy=e.clientY-a.y;
+  if(pointers.size===1)stage.navigation.turn(target,dx,dy);
+  else if(old>2)stage.navigation.slide(target,-dx*.003,-dy*.003)
+ }else if(pointers.size===1){target[0]-=(e.clientX-a.x)*.009;target[1]=bound(target[1]+(e.clientY-a.y)*.005,-.025,1.31)}
+ a.x=e.clientX;a.y=e.clientY;if(old>2)target[2]=bound(target[2]*span()/old,.72,stage.navigation?20:8)
 };
 canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
-canvas.addEventListener('wheel',e=>{e.preventDefault();manual();target[2]=bound(target[2]*Math.exp(-e.deltaY*.001),.72,8)},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();manual();target[2]=bound(target[2]*Math.exp(-e.deltaY*.001),.72,stage.navigation?20:8)},{passive:false});
 $('home').onclick=()=>{chooseView(0)};
 canvas.ondblclick=$('home').onclick;
 canvas.onkeydown=e=>{
  if(e.key==='Home')return $('home').click();
+ if(stage.navigation&&e.key.startsWith('Arrow'))return;
  if(e.key==='ArrowLeft')target[0]-=.19;
  else if(e.key==='ArrowRight')target[0]+=.19;
- else if(e.key==='+'||e.key==='=')target[2]=min(8,target[2]+.12);
+ else if(e.key==='+'||e.key==='=')target[2]=min(stage.navigation?20:8,target[2]+.12);
  else if(e.key==='-')target[2]=max(.72,target[2]-.12);
  else return;
  manual();e.preventDefault()
@@ -590,6 +590,7 @@ function frame(now){
  if(last>=0&&now-last<1000/fps-1)return;
  const dt=last<0?0:min(.12,(now-last)/1000);last=now;
  const q=1-exp(-dt*14);
+ stage.navigation?.tick(target,dt);
  if(orbit)target[0]+=dt*(quiet?.066:.144);
  for(let i=0;i<view.length;i++)view[i]+=(target[i]-view[i])*q;
  const [yaw,tilt,zoom,x,center,z,portrait]=view;
@@ -599,13 +600,9 @@ function frame(now){
  const listen=stream&&(activeMode==='input'||youtube)||activeMode==='file'&&!audio.paused;
  if(listen){
   if(now>=analysisNext){analyse(now*.001,quiet);analysisNext=now+23}
- }else if(activeMode==='demo'||youtube){
-  const demo=activeMode==='demo',grid=demo||calibrated;
-  if(demo){
-   ana.getFloatFrequencyData(bins);
-   Rooftop.readBands(bins,ac.sampleRate,bands)
-  }
-  phase=demo?max(0,ac.currentTime-barStart)/.44:(ytTime-offset)/pace;
+ }else if(youtube){
+  const grid=calibrated;
+  phase=(ytTime-offset)/pace;
   const i=(floor(phase)%32+32)%32,p=phase-floor(phase);
   // No decoded audio is exposed by a YouTube iframe. Before a tap calibration
   // use gentle time-based movement and a sweep rather than simulated beat detection.
@@ -615,13 +612,12 @@ function frame(now){
   bass=beat*.78;high=beat*.51;playing=true
  }else{if(motion)resetAnalysis();key=-1;energy*=.74;high*=.74;bass*=.74;playing=false}
  time+=dt*(quiet?.55:1);
- const demo=activeMode==='demo';
- const bpm=demo?60/.44:motion?.bpm||(youtube&&calibrated?60/pace:0);
+ const bpm=motion?.bpm||(youtube&&calibrated?60/pace:0);
  const scored=activeMode==='file'&&!blob;
  stage.render({yaw,tilt,zoom,x,center,z,portrait,dt,time,phase,playing,quiet,lights,spread,place,beat,bass,energy,high,key,
-  live:!scored,songTime:scored?audio.currentTime:time,liveKey:listen||demo?key:-1,
-  sourceId:inputEpoch,attack:demo?floor(phase):lastAttack,
-  action:motion?.action,bpm,bands:listen||demo?bands:null})
+  live:!scored,songTime:scored?audio.currentTime:time,liveKey:listen?key:-1,
+  sourceId:inputEpoch,attack:lastAttack,
+  action:motion?.action,bpm,bands:listen?bands:null})
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&activeMode==='yt'){skip?.cancel();advance=false;player?.pauseVideo?.()}

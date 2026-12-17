@@ -1,0 +1,49 @@
+{
+ "version": 8,
+ "id": "anam-2003",
+ "release": "review",
+ "place": {
+  "year": 2003, "level": 3, "label": "고려대 이공대 앞 자취 옥탑방",
+  "people": 5, "major": "컴퓨터학과", "computers": 5,
+  "computerDirection": "도면 위쪽 긴 벽을 바라보는 한 줄",
+  "fromDoor": {"left":"좁고 긴 옷방","ahead":"화장실과 세면대","right":"다섯 명이 자는 큰방","connected":"큰방에 이어진 매우 좁은 부엌"},
+  "memories":["나팔꽃 줄기가 전깃줄을 감고 있었다.","주머니가 가벼웠던 시절, 평상에 신문지를 깔고 부루스타 위 프라이팬에 고기를 구워 소주를 마셨다."],
+  "platform": ["밥 먹기","낮잠","술 한잔","고기 굽기","기타 연주"]
+ },
+ "chapters":[
+  {"id":"origin","title":"안암동 2003","parent":null},
+  {"id":"band","title":"옥상 밴드","parent":"origin"},
+  {"id":"stream","title":"청계천","parent":"origin"}
+ ],
+ "performance": {
+  "location": "deck",
+  "setting":"가을 밤 9시 무렵, 달이 뜬 맑은 밤하늘",
+  "friends":{"men":2,"women":2,"action":"고기와 소주에 열중한다. 음악의 하이라이트에만 가끔 한두 명이 두 사람을 바라본다."},
+  "effects":[{"id":"morning-glory-v1","anchor":"나팔꽃이 감긴 전깃줄","motion":"왼쪽 저음에서 오른쪽 고음까지 음의 세기에 따라 천천히 피고 오므라든다. 활짝 핀 꽃 아래로 금빛 꽃가루가 더 많이 흐른다."}],
+  "music":{"preview":"Deck the Halls","audio":"기존 원곡 그대로 재생. 합성음이나 기타 소리를 추가하지 않는다.","hands":"주요 선율과 화음에 맞춰 느슨하게 연주하고 빈 박을 남긴다."},
+  "feel":"빠른 곡에서도 느슨하게, 가끔은 기타를 쉬고 음악을 듣는다. 우리는 낭만만 있으면 돼.",
+  "cast": [
+   {"model":"ruby-v1","seat":"left","role":"sit-sway"},
+   {"model":"rose-v1","personas":["classic","lee"],"defaultPersona":"lee","accessories":["glasses"],"seat":"right","role":"acoustic-guitar"}
+  ]
+ },
+ "ideas":[
+  {"id":"stage-camera-slide","status":"implemented","note":"공연을 보면서 WASD 또는 방향키로 시점을 이동한다. 이동 후 드래그하면 그 자리에서 둘러본다."},
+  {"id":"rose-campus","status":"later","model":"rose-v1","note":"군 복무를 마치고 돌아온 대학 3학년. 주머니는 가벼워도 그때부터 신사였다. 복학생 의상은 별도 스킨으로 검토한다."}
+ ],
+ "placeholders":{
+  "unit":"metre","metresPerPixel":0.01,"roomExtraDepth":0.74,
+  "height":{"deck":0.39,"room":0.115,"container":0.135,"street":-6.15},
+  "deck":{"width":3.7,"depth":2.1},
+  "meal":{"x":-0.69,"z":0.10},
+  "friends":[
+   {"id":"denim","role":"man","x":-1.47,"z":0.68,"yaw":1.47,"prop":"glass"},
+   {"id":"apricot","role":"woman","x":-1.54,"z":-0.21,"yaw":1.01,"prop":"chopsticks"},
+   {"id":"green","role":"man","x":-0.86,"z":-0.76,"yaw":0.42,"prop":"chopsticks"},
+   {"id":"lilac","role":"woman","x":0.36,"z":-0.72,"yaw":-0.48,"prop":"glass"}
+  ],
+  "seats":{"left":{"x":0.36,"yaw":0.162,"scale":0.484},"right":{"x":1.22,"yaw":-0.23,"scale":0.514}},
+  "deskSpacing":1.28,"bedSpacing":0.96,
+  "notes":["축척과 층고","외부 계단이 왼쪽으로 내려가는 방향","주변 건물과 골목","보름달의 크기와 위치, 동네 창문 불빛과 은행잎","창문과 재료","가구 형태와 색상","내부 칸막이 위치","기타 종류와 줄을 짚는 위치","시연곡 Deck the Halls"]
+ }
+}

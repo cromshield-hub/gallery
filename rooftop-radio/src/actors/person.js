@@ -17,7 +17,7 @@ function knee(hip,ankle,yaw){
  return hip.clone().lerp(ankle,.5).addScaledVector(normal,sqrt(max(0,.785**2-length**2*.25)))
 }
 
-export function person(s,model){
+export function person(s,model,{expressive=false}={}){
  const ruby=model.look==='beret'
  const side=ruby?-1:1
  const sketch=model.style==='ink'
@@ -112,7 +112,8 @@ export function person(s,model){
   oval(hand,-k*.082,-.082,.043,.053,.081,.049,scarf)
   arms.push({k,shoulder,elbow,hand})
  }
- const flourish=sketch&&evening(s,{hips,spine,chest,neck,head,arms},oval)
+ const face=sketch&&expressive?{}:null
+ const flourish=sketch&&evening(s,{hips,spine,chest,neck,head,arms},oval,face)
  function setFeet(feet,yaw=0){
   for(const [i,{k,thigh,calf,ankle,toe}] of legs.entries()){
    const hip=v(k*.163,0,0).applyQuaternion(hips.quaternion).add(hips.position)
@@ -125,5 +126,5 @@ export function person(s,model){
    link(thigh,joint,hip);link(calf,end,joint)
   }
  }
- return {setFeet,flourish,tail,eyes,model,root:p,legs,hips,spine,chest,neck,head,arms}
+ return {setFeet,flourish,face,tail,eyes,model,root:p,legs,hips,spine,chest,neck,head,arms}
 }

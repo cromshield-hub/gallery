@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>안암동 옥탑 · 2003</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#27241e;color:#fff5dc;font:14px/1.5 system-ui,'Malgun Gothic',sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none;outline:none;width:100%;height:100%}#stage{position:absolute;inset:0}
+header,footer{position:fixed;left:0;right:0;padding:20px 3vw;display:flex;gap:14px;align-items:center;justify-content:space-between;pointer-events:none}
+header{top:0;background:linear-gradient(#3022129c,transparent);padding-bottom:40px}footer{bottom:0;background:linear-gradient(transparent,#180f0cc7);padding-top:52px}
+h1{font:26px/1.2 Georgia,serif;letter-spacing:-.04em;margin:0;text-shadow:0 1px 9px #2819116b}h1 b{font:600 20px system-ui}
+aside{font-size:11px;letter-spacing:.15em}.bar{display:flex;border-radius:11px;padding:4px;background:#252421e8;box-shadow:0 4px 20px #0002;pointer-events:auto;gap:3px}
+button,a{color:inherit;border:0;text-decoration:none;font:inherit;cursor:pointer;background:none;padding:8px 12px;border-radius:8px;white-space:nowrap}
+button:hover,a:hover{background:#ffffff1a}button[aria-pressed=true]{background:#ffe5ab;color:#402917;font-weight:600}
+#hint{text-shadow:0 1px 4px black;white-space:pre-line}#map{position:fixed;top:0;left:0;pointer-events:none}
+#pad{position:fixed;bottom:97px;left:18px;touch-action:none;width:112px;height:112px;border:1px solid #fffc;border-radius:50%;background:#30261b68;display:none}
+#pad i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#ffe5ab}
+#reset{font-size:17px;padding:5px 10px}
+@media(max-width:970px){header,footer{flex-direction:column;gap:9px}header{padding-top:12px}footer{padding-bottom:12px}button,a{padding:7px 7px;font-size:12px}aside{display:none}h1{font-size:22px}h1 b{font-size:17px}#hint{font-size:12px;text-align:center}.bar{gap:0;max-width:98vw;overflow-x:auto}}
+@media(pointer:coarse){body.walk #pad{display:block}}
+</style></head><body>
+<div id="stage"></div><canvas id="map"></canvas>
+<header><div><h1><b>안암동 옥탑</b> &nbsp;<i>2003</i></h1><aside>고려대 이공대 앞　 /　 3층</aside></div>
+<nav class="bar" id="views"><button data-v="overview">전체</button><button data-v="plan">평면도</button><button data-v="walk">계단</button><button data-v="deck">평상</button><button data-v="seat">앉기</button><button data-v="vine">나팔꽃</button><button data-v="container">컨테이너</button><button data-v="room">방</button></nav></header>
+<div id="pad"><i></i></div>
+<footer><div id="hint"></div><div class="bar"><button id="lid">지붕</button><button id="reset" aria-label="시점 초기화">↻</button><a id="compare" href="compare.html" target="_top">기존 무대와 비교 ↗</a></div></footer>
+<script>/*APP*/</script></body></html>

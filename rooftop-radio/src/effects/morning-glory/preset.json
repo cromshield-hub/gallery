@@ -1,0 +1,9 @@
+{
+ "id":"morning-glory-v1",
+ "title":"달빛 나팔꽃",
+ "count":15,
+ "radius":0.145,
+ "palette":["#809dfa","#a488f8","#cc8be4","#8796fe","#9777ef"],
+ "response":{"threshold":0.15,"attack":0.18,"release":0.46,"hold":0.11,"rest":0.12},
+ "pollen":{"limit":192,"perSecond":17,"lifetime":2.45,"fall":1.18,"drift":0.13,"color":"#ffcf61"}
+}

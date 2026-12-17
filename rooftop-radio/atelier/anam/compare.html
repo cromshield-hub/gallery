@@ -1,0 +1,23 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rooftop Radio · 두 옥상</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6ecd4;background:#0c121c;font:14px system-ui,sans-serif}
+header,nav,section{display:flex;align-items:center;gap:12px}header{justify-content:space-between;height:70px;padding:0 2vw;border-bottom:1px solid #ffffff24}
+strong{font:25px Georgia,serif;letter-spacing:-.03em}i{color:#ffd790}
+button,a{border:none;cursor:pointer;text-decoration:none;color:inherit;background:transparent;font:inherit;white-space:nowrap}
+button{padding:8px 14px;border-radius:20px}button.active{color:#201a16;background:#ffd790}
+main{display:flex;height:calc(100svh - 70px);gap:2px;background:#263041}article{flex:1;background:#101925;min-width:0}section{height:46px;padding:0 18px;justify-content:space-between;font-weight:600}a{font-size:12px;color:#ffd595}
+iframe{width:100%;height:calc(100% - 46px);border:none;display:block}main[data-mode=old] article+article,main[data-mode=new] article:first-child{display:none}
+@media(max-width:800px){main[data-mode=both]{display:block;height:auto}main[data-mode=both] article{height:80svh}header{height:70px}strong{display:none}header{justify-content:center}button{font-size:12px;padding:7px}nav{gap:1px}}
+</style>
+<header><strong>Rooftop <i>Radio</i></strong><nav><a style="color:#ffe0a8" href="../origin/index.html">평상 공연 ▶</a><button value="both" class="active">나란히</button><button value="old">옥상 밴드</button><button value="new">안암동 옥탑</button></nav></header>
+<main data-mode="both">
+<article><section>01　겨울밤 · 옥상 밴드 <a href="../../index.html?singer=ruby-v1" target="_blank">새 창 ↗</a></section><iframe src="../../index.html?singer=ruby-v1" title="기존 옥상 밴드" allow="fullscreen; autoplay; microphone; display-capture"></iframe></article>
+<article><section>02　2003년 · 안암동 옥탑 <a href="index.html" target="_blank">새 창 ↗</a></section><iframe src="index.html" title="2003년 옥탑 공간"></iframe></article>
+</main>
+<script>
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{
+ document.querySelector('main').dataset.mode=b.value
+ for(const a of b.parentNode.children)a.classList.toggle('active',a===b)
+}
+</script></html>

@@ -1,0 +1,7 @@
+[
+ {"id":"classic","model":"rose-v1","label":"기존 신사","notes":"원래의 펜선과 미소를 유지한다."},
+ {"id":"lee","model":"rose-v1","label":"윙크 신사","notes":"안경을 쓰던 습관이 남아 맨얼굴일 때도 가끔 코끝을 찡긋한다. 집중하면 모르게 입술이 앞으로 모인다. 한쪽 눈은 늘 윙크할 듯 여유롭다.",
+  "nose":{"first":3.6,"period":13.8,"lift":0.021,"duration":0.72},
+  "focus":{"hold":1.48,"threshold":0.46,"pucker":0.95,"attack":0.28,"release":0.4,"rest":5.8},
+  "eyes":{"squint":0.31,"blinkPeriod":3.85,"winkPeriod":15.7,"firstWink":7.2,"duration":0.66}}
+]
