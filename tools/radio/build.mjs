@@ -1,11 +1,11 @@
 // Gallery adapter. Keep the standalone player independent of the host.
-import {buildRadio} from '../../rooftop-radio/build.mjs'
+import {buildAnamRadio} from '../../rooftop-radio/atelier/anam/radio-build.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {basename,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const out=fileURLToPath(new URL('../../public/radio/',import.meta.url))
-const html=await buildRadio(out)
+const html=await buildAnamRadio(out)
 if(process.argv[2]){
  const music=readFileSync(out+'deck.ogg','base64')
  const standalone=html.replace('./deck.ogg','data:audio/ogg;base64,'+music)

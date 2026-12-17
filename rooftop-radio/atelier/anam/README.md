@@ -54,4 +54,4 @@ WASD나 방향키로 시선 기준 앞뒤와 좌우로 이동한다. Shift를 �
 - `rhythm.js`에서 기타 반주를 분당 84박 이내로 낮추고 여덟 박마다 잠깐 쉰다. 시연곡의 첫 종소리 응답과 브리지 등 일부 구간에서만 친구가 약 2초간 바라본다. 실시간 음원은 최근 5초에 비해 소리가 지속해서 커질 때 반응하며, 다음 반응까지 최소 14초를 둔다. 음량 변화가 적은 곡에선 반응이 없을 수도 있다.
 - `rose.js`에서 장미를 입에 무는 동작과 손으로 되가져오는 동작을 계산한다. 파일과 유튜브는 재생 상태를 사용한다. 마이크와 단독 탭 입력은 약 2초간 소리가 없을 때 손으로 가져온다.
 - `performance.js`에서 기존 출연진을 앉히고 연주 자세를 만든다. 기본곡은 재생 위치를 기준으로 두 박마다 악보의 화음에 맞춰 왼손을 옮기고 주선율의 강세와 길이에 따라 오른손의 움직임을 달리한다. 기타 소리를 추가하지 않는다. 다른 곡은 박자와 뚜렷한 음높이를 추정한다. 유튜브의 실제 소리 분석에는 탭 소리 연결이 필요하다.
-- 저장소 루트에서 `node rooftop-radio/atelier/anam/build.mjs`와 `node rooftop-radio/atelier/anam/radio-build.mjs`를 실행한다. 검수 파일은 `radio/studio/anam/`과 `radio/studio/origin/`에 생긴다. 일반 배포는 기존 두 무대만 빌드한다.
+- 저장소 루트에서 `node rooftop-radio/atelier/anam/build.mjs`와 `node rooftop-radio/atelier/anam/radio-build.mjs`를 실행한다. 검수 파일은 `radio/studio/anam/`과 `radio/studio/origin/`에 생긴다. 갤러리 배포는 같은 빌드 함수로 세 무대를 묶는다. [공개 옥탑방](https://cromshield-hub.github.io/gallery/radio/?stage=origin)은 안암동에서 시작한다.

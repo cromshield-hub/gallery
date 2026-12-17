@@ -9,10 +9,10 @@ const inline=code=>code.replaceAll('</script','<\\/script')
 const threeLicense=new URL('../LICENSE',import.meta.resolve('three'))
 
 // The host chooses where to publish the two files. All resource URLs are relative.
-export async function buildRadio(outDir=join(here,'dist'),entry=join(here,'src/venues.js')){
+export async function buildRadio(outDir=join(here,'dist'),entry=join(here,'src/venues.js'),page=read('src/page.html')){
  const result=await build({entryPoints:[entry],format:'iife',globalName:'Rooftop',
   bundle:true,minify:true,write:false,legalComments:'none'})
- const html=read('src/page.html')
+ const html=page
   .replace('/*STAGE*/',()=>inline(result.outputFiles[0].text))
   .replace('/*RADIO*/',()=>inline(read('src/player.js')))+
   '\n<!-- Three.js\n'+readFileSync(threeLicense,'utf8')+' -->\n'

@@ -6,7 +6,7 @@
 
 [다른 전시 고르기](https://cromshield-hub.github.io/gallery/?exhibitions) · [루프탑 라디오 듣기](https://cromshield-hub.github.io/gallery/radio/) · [내 전시 만들기](https://cromshield-hub.github.io/gallery/?edit)
 
-[**Rooftop Radio**](rooftop-radio/)는 독립 실행할 수 있는 음악 플레이어입니다. [옥상 밴드](https://cromshield-hub.github.io/gallery/radio/)와 [청계천 건반 듀엣](https://cromshield-hub.github.io/gallery/radio/?stage=stream)을 바로 열 수 있습니다. 갤러리는 시작 및 빌드 시 `npm run build:radio`로 두 배포 파일을 `public/radio/`에 가져옵니다.
+[**Rooftop Radio**](rooftop-radio/)는 독립 실행할 수 있는 음악 플레이어입니다. [안암동 2003 옥탑방](https://cromshield-hub.github.io/gallery/radio/?stage=origin), [옥상 밴드](https://cromshield-hub.github.io/gallery/radio/?stage=band), [청계천 건반 듀엣](https://cromshield-hub.github.io/gallery/radio/?stage=stream)을 바로 열 수 있습니다. 갤러리는 시작 및 빌드 시 `npm run build:radio`로 두 배포 파일을 `public/radio/`에 가져옵니다.
 
 ## 전시 소개
 
