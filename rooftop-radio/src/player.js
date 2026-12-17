@@ -613,8 +613,9 @@ function frame(now){
  }else{if(motion)resetAnalysis();key=-1;energy*=.74;high*=.74;bass*=.74;playing=false}
  time+=dt*(quiet?.55:1);
  const bpm=motion?.bpm||(youtube&&calibrated?60/pace:0);
+ const trackActive=activeMode==='input'?null:youtube||activeMode==='file'&&!audio.paused&&!audio.ended;
  const scored=activeMode==='file'&&!blob;
- stage.render({yaw,tilt,zoom,x,center,z,portrait,dt,time,phase,playing,quiet,lights,spread,place,beat,bass,energy,high,key,
+ stage.render({yaw,tilt,zoom,x,center,z,portrait,dt,time,phase,playing,trackActive,quiet,lights,spread,place,beat,bass,energy,high,key,
   live:!scored,songTime:scored?audio.currentTime:time,liveKey:listen?key:-1,
   sourceId:inputEpoch,attack:lastAttack,
   action:motion?.action,bpm,bands:listen?bands:null})

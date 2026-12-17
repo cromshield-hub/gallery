@@ -44,7 +44,7 @@ function mount(canvas){
   }
  }
  refresh()
- return performanceStage(canvas,look.equipped,query.get('rose')==='mouth')
+ return performanceStage(canvas,look.equipped,query.get('rose'))
 }
 const views={
  '가을밤':[.794,.065,1.55,-2.86,1.135,1.02,0],

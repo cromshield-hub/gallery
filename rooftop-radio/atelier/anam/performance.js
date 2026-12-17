@@ -14,6 +14,7 @@ const {sin,cos,PI,min,max,sqrt}=Math
 const v=(...xyz)=>new T.Vector3(...xyz),down=v(0,-1,0),up=v(0,1,0)
 import {dress} from './mesh.js'
 import {addFriends} from './friends.js'
+import {roseGesture,rosePose} from './rose.js'
 import {relaxed,glances} from './rhythm.js'
 function acoustic(parent){
  const body=new T.Group()
@@ -93,7 +94,7 @@ function between(part,top,end){
  part.scale.y=dir.length()
  part.quaternion.setFromUnitVectors(up,dir.normalize())
 }
-function sit(actor,scene,left,equipped,roseAtMouth){
+function sit(actor,scene,left,equipped,roseMode){
  const {root,legs,hips,spine,neck,head,arms,eyes}=actor
  const deck=areas[story.performance.location]
  const seat=story.placeholders.seats[left?'left':'right']
@@ -101,17 +102,9 @@ function sit(actor,scene,left,equipped,roseAtMouth){
  root.position.set(deck.x+seat.x,height.deck+.066,deck.b-.266)
  root.rotation.y=seat.yaw
  scene.add(root)
- // Use the same flower for both poses, attached before the pen strokes are baked.
  const rose=arms[0].rose
- if(rose&&roseAtMouth){
-  head.add(rose)
-  rose.scale.setScalar(.66)
-  rose.rotation.set(.18,.28,1.65)
- }else if(rose){
-  rose.position.set(-.012,-.115,.036)
-  rose.scale.setScalar(.62)
-  rose.rotation.x=.22
- }
+ const gesture=rose&&roseGesture(roseMode)
+ if(rose)actor.chest.add(rose)
  dress(root)
  const guitar=left?null:acoustic(actor.chest)
  if(!left){
@@ -155,7 +148,9 @@ function sit(actor,scene,left,equipped,roseAtMouth){
    for(const {k,...chain} of arms)arm(chain,v(k*.18,-.132+.035*pulse,.527),v(k,-.56,0),v(-k*.35,-.29,.84))
    actor.tail.rotation.x=.07+.138*sway
   }else{
-   const pose=habits(f.profile,{dt,playing,level,listen,fret,stroke})
+   const transfer=gesture?.(f)
+   const strum=transfer?.strum??1
+   const pose=habits(f.profile,{dt,playing,level:level*strum,listen,fret,stroke})
    actor.face?.apply(pose,equipped)
    if(pose){
     head.rotation.x+=.079*pose.pucker-1.82*pose.lift
@@ -165,22 +160,26 @@ function sit(actor,scene,left,equipped,roseAtMouth){
 
    body.position.set(-.19,.144,.473);body.rotation.z=.213+.021*sway
    const local=(x,y,z)=>v(x,y,z).applyQuaternion(body.quaternion).add(body.position)
-   arm(arms[0],local(-.072,.082+.137*stroke*level,.16),v(-1,-.05,.08),v(.85,-.49,-.36))
-   if(rose&&roseAtMouth){
-    const pout=pose?.pucker??0
-    rose.position.set(-.016,-.22+.004*pout,.254+.024*pout)
-    rose.rotation.z=1.65+.047*sway-.04*pout
-    rose.translateY(.104)
-   }else if(rose)rose.rotation.z=-.85+.115*level*stroke
+   const sweep=stroke*level*strum
+   const wrist=local(-.072,.082+.137*sweep,.16)
+   if(rose){
+    head.rotation.x+=.125*transfer.reach
+    head.rotation.z+=.047*transfer.reach
+    const grip=rosePose(actor,transfer,wrist,sway,sweep,pose?.pucker??0)
+    arm(arms[0],grip.wrist,grip.pole,grip.point)
+    rose.position.copy(grip.position)
+    rose.quaternion.copy(grip.rotation)
+    rose.scale.setScalar(grip.scale)
+   }else arm(arms[0],wrist,v(-1,-.05,.08),v(.85,-.49,-.36))
    // Same scale length and nut as the visible fret markers.
    const neck=1.294-1.516*(1-2**(-fret/12))
    const chord=T.MathUtils.lerp(.896,neck,level)
    arm(arms[1],local(chord,-.111,.065),v(.2,-1,.03),v(.207,1,.22))
-   wires.forEach((wire,i)=>wire.position.y=(i-2.5)*.018+.0025*sin(time*35+i)*level*ring)
+   wires.forEach((wire,i)=>wire.position.y=(i-2.5)*.018+.0025*sin(time*35+i)*level*strum*ring)
   }
  }
 }
-export function mount(canvas,equipped=new Set(),roseAtMouth=false){
+export function mount(canvas,equipped=new Set(),roseMode=null){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.021,190)
  const renderer=new T.WebGLRenderer({canvas,antialias:true})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
@@ -190,7 +189,7 @@ export function mount(canvas,equipped=new Set(),roseAtMouth=false){
  const audience=addFriends(scene)
  const gesture=relaxed(),attention=glances(deckBpm)
  const atelier=workshop()
- const duo=story.performance.cast.map(({model,seat})=>sit(person(atelier,models.find(m=>m.id===model),{expressive:seat==='right'}),scene,seat==='left',equipped,roseAtMouth))
+ const duo=story.performance.cast.map(({model,seat})=>sit(person(atelier,models.find(m=>m.id===model),{expressive:seat==='right'}),scene,seat==='left',equipped,roseMode))
  const at=v()
  let width=0,height=0,profile=initial
  return {navigation:navigation(camera),accelerated:true,
