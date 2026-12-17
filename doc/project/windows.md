@@ -35,16 +35,16 @@ Windows에서 Win + R을 누르고 아래 경로를 연다. 빌드에 성공하�
 
 ## 설치와 새 빌드
 
-Windows x64에 Unity Hub의 Unity 6 에디터, Windows Mono 플레이어와 Web Build Support가 설치된 환경을 사용한다. 빌드 도구는 Web Build Support에 포함된 Node.js와 npm을 이용한다. 에디터나 허브를 설치하는 동작은 없다. 저장소의 6000.3.8f1을 유지하고 Windows에서 빌드할 사본에만 선택된 에디터 버전을 기록한다.
+Windows x64에 Unity Hub의 Unity 6 에디터, Windows Mono 플레이어와 Web Build Support가 설치된 환경을 사용한다. 빌드 도구는 Web Build Support에 포함된 Node.js와 npm을 이용한다. 에디터나 허브를 설치하는 동작은 없다. [ProjectVersion.txt](../../unity/ProjectSettings/ProjectVersion.txt)에 지정한 Unity 버전이 필요하다. 다른 에디터로 자동 전환하지 않는다.
 
-1. 소스를 내려받아 압축을 풀고 Windows 명령 프롬프트에서 `Build-Windows.cmd --neural`을 실행한다. 최초에는 도록, 이미지 디코더, 한국어 음성 모델과 ONNX 런타임을 받는다. 기본 명령 `Build-Windows.cmd`는 신경망 모델이 없을 때 설치된 한국어 SAPI 음성을 사용한다. 두 음성이 모두 없으면 자막을 제공한다. 미술관 실행 후 신경망 음성 합성이 진행되므로 콘솔에 Korean voice ready가 표시될 때까지 기다린다.
+1. 소스를 내려받아 압축을 풀고 Windows 명령 프롬프트에서 `scripts\win\Build-Windows.cmd --neural`을 실행한다. 최초에는 도록, 이미지 디코더, 한국어 음성 모델과 ONNX 런타임을 받는다. 기본 명령 `scripts\win\Build-Windows.cmd`는 신경망 모델이 없을 때 설치된 한국어 SAPI 음성을 사용한다. 두 음성이 모두 없으면 자막을 제공한다. 미술관 실행 후 신경망 음성 합성이 진행되므로 콘솔에 Korean voice ready가 표시될 때까지 기다린다.
 2. 실행기는 네트워크 경로에서도 로컬 드라이브로 전환한 뒤 입력 파일을 `%LOCALAPPDATA%\RiverGallery\native-*`에 복사한다. 빌드 로그는 이곳의 `Windows.log`이고 첫 실행 로그는 `Player.log`이다.
 3. Unity가 Win64 Mono 릴리스 플레이어를 빌드한 뒤 설치 도면과 라벨, 해설을 `Windows\Exhibition`에 기록한다. 첫 실행부터 사용자가 직접 이동한다. 성능 측정과 자동 화면 캡처는 실행하지 않는다.
 4. 도록 또는 전시 순서를 바꾸려면 기존 전시 JSON과 `tools/data/private/chagall/docent.ko.json`의 ID를 맞춘다. `tools/desktop/catalogue.mjs`는 배치와 도슨트 자료를 결합한다. 현재 전시를 바꿀 때 모델과 배치 로직은 유지할 수 있다. 파일을 교체한 뒤 실행기를 다시 사용한다.
 
 ## 한국어 음성 교체
 
-`Update-Voice.cmd`는 Supertonic 3의 F1 프리셋, `Update-Voice.cmd M1`은 M1 프리셋으로 직전에 설치한 전시의 해설을 교체한다. 이때 Unity 빌드는 생략된다. 재생 중인 음성은 트랙을 다시 선택하면 변경된다. 음성은 특정 해설가를 모사하지 않는다.
+`scripts\win\Update-Voice.cmd`는 Supertonic 3의 F1 프리셋, `scripts\win\Update-Voice.cmd M1`은 M1 프리셋으로 직전에 설치한 전시의 해설을 교체한다. 이때 Unity 빌드는 생략된다. 재생 중인 음성은 트랙을 다시 선택하면 변경된다. 음성은 특정 해설가를 모사하지 않는다.
 
 [Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3/tree/main/onnx)의 약 398MB 모델은 최초 한 번 받는다. [모델 라이선스](https://huggingface.co/supertone-oss-archive/supertonic-3/blob/main/LICENSE)와 파일을 로컬의 RiverGallery 하위 Supertonic3 폴더에 보관한다. [공식 Node.js 예제](https://github.com/supertone-oss-archive/supertonic/tree/1e9799e964ea4c0dad7cde993b65c3c813a7b373/nodejs)의 도우미 파일은 커밋과 SHA-256을 고정했다. 합성은 로컬 CPU에서 수행하고 원고는 전송하지 않는다. 자막의 연도를 한국어 발음으로 변환하고 문장별로 합성한다. 22,050 Hz 모노 PCM으로 변환하고 음량과 양 끝의 파형을 다듬는다. 모든 문장의 합성을 마친 뒤 적용한다. 실패하면 동일 명령으로 생성된 문장을 재사용한다. 최종 음성 정보는 전시 폴더의 `Voice.txt`에 남는다.
 
@@ -82,4 +82,4 @@ Windows에서는 수직 동기화를 기본으로 켠다. F4로 바꾸면 다음
 
 ## 움직이는 그림
 
-[비공개 자료 준비](living.md)를 마쳤으면 Build-Living.cmd로 설치된 Unity에서 Play Mode, WebGL과 Windows x64를 차례로 빌드한다. 프로젝트 외부의 로컬 임시 폴더에서 빌드하며 자동 배포하지 않는다. 개인용으로 준비된 경우 첫 작품을 다시 클릭하거나 ‘움직이는 그림’으로 연다. Space로 멈추고 Esc로 전시실에 돌아간다.
+[비공개 자료 준비](living.md)를 마쳤으면 `scripts\win\Build-Living.cmd`로 설치된 Unity에서 Play Mode, WebGL과 Windows x64를 차례로 빌드한다. 프로젝트 외부의 로컬 임시 폴더에서 빌드하며 자동 배포하지 않는다. 개인용으로 준비된 경우 첫 작품을 다시 클릭하거나 ‘움직이는 그림’으로 연다. Space로 멈추고 Esc로 전시실에 돌아간다.

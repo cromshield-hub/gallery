@@ -1,9 +1,8 @@
 $ErrorActionPreference = 'Stop'
 if ($PWD.Path -ne $env:nativeRun -or $PWD.Path -notlike "$env:LOCALAPPDATA\RiverGallery\native-*") { throw 'Run Build-Windows.cmd from the gallery source' }
 . ./tools/select-editor.ps1
-$selected = Find-GalleryEditor '6000.3.8f1' "$env:ProgramFiles\Unity\Hub\Editor" $env:UNITY_EDITOR
+$selected = Find-GalleryEditor (Get-GalleryVersion) "$env:ProgramFiles\Unity\Hub\Editor" $env:UNITY_EDITOR
 $env:PATH = (Join-Path $selected.BuildTools 'Emscripten\node') + ';' + $env:PATH
-Set-Content -Encoding Ascii unity/ProjectSettings/ProjectVersion.txt "m_EditorVersion: $($selected.Version)"
 & node.exe tools/prepare-unity.js
 if ($LASTEXITCODE) { throw 'Invalid scene' }
 $log=Join-Path $PWD 'Windows.log'

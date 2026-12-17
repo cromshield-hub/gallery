@@ -4,7 +4,7 @@
 
 ## 관람 방법
 
-[웹 갤러리](https://cromshield-hub.github.io/gallery/) 또는 패키지의 **Open-Gallery.cmd**를 열면 크리스마스 특별전으로 입장한다. 전시 선택에서 다른 전시로 이동한다. 소스에서는 `npm start`로 미리보기를 열 수 있다. 전시 주소의 쿼리는 `?gallery=christmas`다. 로컬 서버가 필요하며, 도판과 소리는 모두 패키지에 있다.
+[웹 갤러리](https://cromshield-hub.github.io/gallery/) 또는 패키지의 `scripts\win\Open-Gallery.cmd`를 열면 크리스마스 특별전으로 입장한다. 전시 선택에서 다른 전시로 이동한다. 소스에서는 `npm start -- --exhibition=christmas`로 배치를 확인한다. 음악과 특별 연출은 `npm run build:release` 후 `npm run preview`로 확인한다. 전시 주소의 쿼리는 `?gallery=christmas`다. 로컬 서버가 필요하며, 도판과 소리는 모두 패키지에 있다.
 
 입구 한가운데의 라디오를 클릭하면 [옥상 위의 크리스마스](https://cromshield-hub.github.io/gallery/radio/)가 열린다. **전시실로**를 누르면 재생을 끝내고 그 자리에 돌아온다.
 
@@ -45,7 +45,7 @@
 - motion의 animation, music, sounds로 장면 파일과 악보, 소리 목록을 찾는다. 홀에서는 축소 도판만 사용한다. 확대 화면에서 선택한 한 점의 상세 도판, 연출, 음원을 읽는다. 웹은 Unity WebGL 또는 Three.js 홀 위에 Canvas와 Web Audio로 재생한다.
 - [시간 계산](../../src/logic/transport.js)은 바이올린과 공유한다. 작품 기준 좌표는 scene.json의 width와 height를 따른다. [장면 함수](../../src/logic/winterScenes.js)와 [음향 시간표](../../src/logic/living.js)는 같은 시각을 사용한다. 장면의 반복 시간을 변경할 때는 효과의 periods와 해당 함수를 함께 수정한다. 새 도판의 여백이나 구도가 바뀌면 좌표와 마스크도 다시 맞춘다.
 - [악보](../../tools/christmas/score.mjs)는 전시를 위해 선율을 발췌해 편곡하거나 작곡했다. 악기, 무가사 합창, 웃음과 환경음은 모두 합성했다. 생성된 Ogg Vorbis가 포함되어 있다. 음원을 변경한 경우 Node.js와 Python 3, libsndfile이 있는 환경에서 `npm run render:christmas`로 다시 만든다.
-- 소스에서 Windows 네이티브판을 사용할 때는 이 버전의 **Build-Windows.cmd**로 한 번 빌드한 다음 **Open-Christmas.cmd**를 실행한다. 기존 개인 전시와 별도 경로를 사용한다. `npm run prepare:christmas`는 검사용 데이터를 build/christmas에 생성한다. 전용 Windows 플레이어는 초당 15회 추출한 효과별 동작을 읽고 광원과 입자는 실시간 계산한다. 큰 이동은 셰이더로 작게 표현하므로 웹의 윤곽 마스크와 시각적 차이가 있다.
+- 소스에서 Windows 네이티브판을 사용할 때는 이 버전의 `scripts\win\Build-Windows.cmd`로 한 번 빌드한 다음 `scripts\win\Open-Exhibition.cmd "--exhibition=christmas"`를 실행한다. 기존 개인 전시와 별도 경로를 사용한다. `npm run prepare:christmas`는 검사용 데이터를 build/christmas에 생성한다. 전용 Windows 플레이어는 초당 15회 추출한 효과별 동작을 읽고 광원과 입자는 실시간 계산한다. 큰 이동은 셰이더로 작게 표현하므로 웹의 윤곽 마스크와 시각적 차이가 있다.
 
 ## 검증
 

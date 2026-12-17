@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 title River Gallery - Unity WebGL and Windows
-set "gallerySource=%~dp0"
+set "gallerySource=%~dp0..\..\"
 cd /d "%LOCALAPPDATA%" || goto failed
 set "nativeRun=%LOCALAPPDATA%\RiverGallery\native-%RANDOM%-%RANDOM%"
 mkdir "%nativeRun%" || goto failed

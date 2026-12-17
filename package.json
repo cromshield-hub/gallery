@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "vite --host 127.0.0.1",
+    "start": "node tools/start-gallery.js",
+    "preview": "node tools/start-gallery.js preview",
     "build": "vite build --base=./ && node tools/living/build.mjs --web && node tools/availability.mjs && node tools/christmas/skating/preview.mjs && node tools/christmas/eve/build.mjs",
     "prepare:unity": "node tools/prepare-unity.js",
     "unity:local": "npm run prepare:unity && node tools/unity-local.js && npm run build:unity",

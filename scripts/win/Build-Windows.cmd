@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 title River Gallery - Windows x64
-set "gallerySource=%~dp0"
+set "gallerySource=%~dp0..\..\"
 set "useNeural="
 if /I "%~1"=="--neural" set "useNeural=1"
 cd /d "%LOCALAPPDATA%" || goto failed
@@ -9,7 +9,7 @@ set "nativeRun=%LOCALAPPDATA%\RiverGallery\native-%RANDOM%-%RANDOM%"
 mkdir "%nativeRun%" || goto failed
 cd /d "%nativeRun%" || goto failed
 echo Windows build folder: %CD%
-powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; foreach($p in 'tools','public','unity/Exhibition.json','src','package.json') {if($p -like 'unity/*'){New-Item -ItemType Directory -Path unity | Out-Null}; Copy-Item -LiteralPath (Join-Path $env:gallerySource $p) -Destination $p -Recurse}"
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; foreach($p in 'tools','public','unity/Exhibition.json','unity/ProjectSettings','src','package.json') {if($p -eq 'unity/Exhibition.json'){New-Item -ItemType Directory -Path unity | Out-Null}; Copy-Item -LiteralPath (Join-Path $env:gallerySource $p) -Destination $p -Recurse}"
 if errorlevel 1 goto failed
 powershell.exe -NoProfile -File tools\desktop\prepare.ps1
 if errorlevel 1 goto failed

@@ -2,7 +2,7 @@
 
 ## 관람과 편집
 
-프로젝트 폴더에서 처음 설치할 때 `npm ci`를 실행합니다. `npm start`를 실행하고 같은 기기의 [전시실](http://127.0.0.1:5173/)로 들어가세요. 배포용 파일은 `npm run build`로 만든 `dist`에 있습니다.
+프로젝트 폴더에서 처음 설치할 때 `npm ci`를 실행합니다. `npm start`를 실행하고 같은 기기의 [전시실](http://127.0.0.1:5173/)로 들어가세요. `npm run build`는 Three.js 미리보기를, `npm run build:release`는 공개용 Unity 전시를 `dist/`에 만듭니다. 두 빌드는 같은 폴더를 덮어씁니다. 마지막 빌드는 `npm run preview`로 엽니다.
 
 - **전시 홀**에서 조이스틱을 밀거나 W A S D 키로 걷습니다. 화면을 드래그하면 시선이 바뀝니다. 바닥이나 그림을 누르면 걸어서 이동하고, 이동 중 화면을 다시 누르면 걸음을 멈춥니다. 작품 앞에서 그림을 다시 누르면 확대합니다. 작품 목록에서 선택하면 즉시 이동합니다.
 - **도슨트**는 그림 가까이에서 작품을 바라볼 때 나타납니다. ‘짧은 해설’과 ‘긴 이야기’ 중 하나를 고르고 재생합니다. 음성 합성을 지원하지 않는 기기에서는 문장별 자막을 읽을 수 있습니다. 질문에서 돌아오면 듣던 문장부터 재개합니다. 다른 작품으로 이동하면 해설이 끝납니다.
@@ -17,26 +17,31 @@
 
 ## Unity Web 빌드
 
-[Windows 실빌드 기록과 실행 절차](unity-validation.md)를 먼저 확인합니다. 저장된 플레이어는 Unity 6000.7.0f1에서 빌드했습니다. <code>Start-Gallery.cmd</code>는 이 플레이어를 재사용하고 <code>Start-Gallery.cmd --verify</code>는 설치된 Editor로 복사본을 다시 빌드합니다. 아래는 저장소의 기준 버전을 직접 사용하는 절차입니다.
+[Windows 실빌드 기록과 실행 절차](unity-validation.md)를 먼저 확인합니다. 저장된 플레이어는 Unity 6000.7.0f1에서 빌드했습니다. <code>scripts\win\Start-Gallery.cmd</code>는 이 플레이어를 재사용하고 <code>scripts\win\Start-Gallery.cmd --verify</code>는 설치된 Editor로 복사본을 다시 빌드합니다. 아래는 저장소의 기준 버전을 직접 사용하는 절차입니다.
 
 [전시 설계와 치수표](gallery.md)에서 각 계층의 책임을 확인할 수 있습니다. Unity는 홀의 메시와 재질, 카메라, 광선 선택을 처리합니다. 도슨트, 한국어 라벨, 전시 편집과 관람 경로는 브라우저에서 실행됩니다. 두 렌더러는 한 번에 하나만 빌드합니다.
 
 1. 프로젝트 루트에서 `npm ci`, `npm run prepare:unity`를 실행합니다. `unity/Exhibition.json`은 Unity 편집기용 도면입니다. 공개 웹은 접속할 때 JSON에서 도면을 생성하므로 편집실의 변경 사항도 즉시 보입니다.
-2. [Unity 6000.3.8f1](https://unity.com/releases/editor/whats-new/6000.3.8f1)과 Web Build Support를 설치하고 Unity Hub에서 `unity/`를 엽니다. `Assets/Hall.unity`는 실행할 때 오브젝트를 생성합니다. Play로 벽, 작품, 충돌, W A S D 이동과 마우스 드래그를 점검합니다. 한글 벽 라벨과 바닥 조명 텍스처, 도슨트는 웹 통합 화면에서 확인합니다.
+2. [프로젝트에 지정된 Unity](../../unity/ProjectSettings/ProjectVersion.txt)과 Web Build Support를 설치하고 Unity Hub에서 `unity/`를 엽니다. `Assets/Hall.unity`는 실행할 때 오브젝트를 생성합니다. Play로 벽, 작품, 충돌, W A S D 이동과 마우스 드래그를 점검합니다. 한글 벽 라벨과 바닥 조명 텍스처, 도슨트는 웹 통합 화면에서 확인합니다.
 3. Web 플랫폼으로 전환해 **Gallery → Build Web**을 실행합니다. 활성화된 에디터를 명령줄로 사용할 때는 저장소 루트에서 `Unity -batchmode -quit -projectPath "$PWD/unity" -buildTarget WebGL -executeMethod Gallery.Editor.GalleryBuild.Web`을 사용합니다.
 4. `npm run build:unity`로 웹 화면과 `build/Unity/Build` 파일을 `dist/`에 합칩니다. `npx vite preview`로 열고 개발자 도구에서 `#stage`의 `data-engine` 값이 `unity`인지 확인합니다. Unity 플레이어 자체의 기본 HTML은 전시 데이터를 전달하는 화면이 없어 단독으로 관람에 쓸 수 없습니다.
 5. `npm test`와 .NET 10 SDK의 `dotnet run --project tools/GalleryChecks`로 편성, 거리, 액자, 이미지 비율과 보행을 검사합니다. 실제 웹 빌드에서는 입구와 여섯 작품의 방향, 라벨, 걸어가기, 확대, 도슨트와 시사본을 확인합니다.
 
 ### 공개 배포
 
-기본 배포 경로에는 Unity 비밀번호나 라이선스 파일이 필요하지 않습니다. Hub 로그인과 Personal 사용 자격 확인은 로컬 빌드 PC에서만 진행합니다.
+#### 웹 화면과 전시 데이터만 바꿀 때
 
-1. 위 절차로 Play Mode와 로컬 WebGL 화면을 먼저 확인합니다. 브라우저의 Unity 표시에는 C#이 작품, 라벨, 바닥, 구역별 텍스처를 모두 수신했다는 확인이 필요합니다. 평면 모드로 전환되거나 콘솔에 오류가 있으면 공개하지 않습니다.
-2. 검증한 빌드에만 `npm run stage:unity`를 실행합니다. 이 명령은 `release/Unity/`에 로더, 프레임워크, WASM, 데이터 파일과 SHA-256 목록만 복사합니다. 파일별 GitHub 일반 저장소 한도(100 MiB)를 확인합니다. Unity 계정 파일과 디버그 로그는 추가하지 않습니다.
-3. `npm run build:release` 후 `npx vite preview`로 최종 결과를 확인합니다. 같은 커밋에 플레이어와 연동 코드를 담아 main에 올립니다. Actions에서 파일이 일부 누락되거나 해시가 맞지 않으면 게시 전에 실패합니다. 해시는 파일 일관성 검사이며 실제 렌더링은 별도로 확인합니다.
-4. 공개 주소에서 다시 로드한 뒤 `#stage[data-engine="unity"]`, 작품 선택, 한글 라벨, 터치, 음성 및 자막을 점검합니다. 장애가 발생하면 전환 커밋을 revert해 이전 버전을 복구합니다.
+`npm test`와 `npm run build:release`를 실행하고 `npm run preview`로 확인합니다. 공개 플레이어는 [해시 목록](../../release/Unity/sha256.json)으로 고정합니다. 현재 태그가 없는 목록은 저장소에 이미 있는 네 파일을 사용합니다. 태그가 있는 목록은 해당 GitHub Release에서만 받습니다. 두 경우 모두 네 파일의 SHA-256, WASM 형식, Unity.data의 빌드 버전을 검사합니다. 실패하면 게시 단계로 넘어가지 않습니다.
 
-플레이어 파일이 전혀 없으면 main은 기존 Three.js 미리보기를 게시합니다. 기존 GameCI 경로는 이미 자격 정보를 설정한 운영자가 수동 실행에서 gameci를 선택하는 경우에만 사용합니다. 로컬 플레이어가 있으면 그 파일을 우선합니다. Unity 코드나 플러그인을 수정하면 재빌드와 재검증이 필요합니다. 전시 JSON과 웹 UI는 기존 플레이어와 데이터 형식이 호환되는 한 독립적으로 게시할 수 있습니다.
+#### Unity 코드나 셰이더를 바꿀 때
+
+1. [Windows 검증 절차](unity-validation.md)에 따라 Play Mode와 로컬 WebGL을 확인합니다. 브라우저에서 `#stage[data-engine="unity"]`, 작품 선택, 한글 라벨, 터치, 음성과 자막을 점검합니다.
+2. 빌드한 폴더에서 `npm run stage:unity`를 실행합니다. Git이 무시하는 `build/release/Unity/`에 네 파일과 `sha256.json`을 생성합니다. 태그는 파일 해시로 결정합니다. 현재 공개판은 그대로 유지됩니다.
+3. [GitHub Releases](https://github.com/cromshield-hub/gallery/releases)에서 후보 목록의 `tag`와 같은 이름으로 공개 릴리스를 만듭니다. `Unity.loader.js`, `Unity.framework.js`, `Unity.wasm`, `Unity.data` 네 파일을 이름 변경이나 압축 없이 첨부합니다. 같은 태그의 파일을 교체하지 않습니다.
+4. 후보의 `sha256.json`만 저장소의 `release/Unity/sha256.json`에 복사합니다. `npm run build:release`로 실제 릴리스 파일을 받아 검증하고 `npm run verify:unity`로 최종 화면을 확인합니다. 첫 전환에 성공한 뒤에만 기존 네 바이너리를 Git 추적에서 제거합니다. 과거 커밋은 유지합니다.
+5. 소스와 해시 목록을 함께 검토합니다. main 반영 후 [Publish gallery](../../.github/workflows/pages.yml)의 공개 주소 검사 결과를 확인합니다. 장애가 발생하면 이전 소스와 해시 목록을 포함한 커밋으로 되돌립니다. 이전 태그와 첨부 파일은 보존합니다.
+
+기존 플레이어를 조립하는 경로에는 Unity 계정이 필요 없습니다. 플레이어와 목록이 모두 없는 경우 Pages는 Three.js 미리보기를 게시합니다. GameCI는 이 경우에만 자격 정보를 설정한 운영자가 수동으로 선택할 수 있습니다.
 
 ## 전시 홀과 해설의 근거
 

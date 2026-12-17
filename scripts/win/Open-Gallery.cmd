@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%LOCALAPPDATA%" || exit /b 1
-if not exist "%~dp0dist\Unity\Build\Unity.loader.js" (
+if not exist "%~dp0..\..\dist\Unity\Build\Unity.loader.js" (
   echo No packaged WebGL player. Run Start-Gallery.cmd for first setup.
   pause
   exit /b 1
@@ -14,5 +14,5 @@ if not defined runtime (
   pause
   exit /b 1
 )
-"%runtime%" "%~dp0tools\serve-gallery.mjs"
+"%runtime%" "%~dp0..\..\tools\serve-gallery.mjs"
 if errorlevel 1 pause

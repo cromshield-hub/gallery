@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 . ./tools/select-editor.ps1
-$selected = Find-GalleryEditor '6000.3.8f1' "$env:ProgramFiles\Unity\Hub\Editor" $env:UNITY_EDITOR
+$selected = Find-GalleryEditor (Get-GalleryVersion) "$env:ProgramFiles\Unity\Hub\Editor" $env:UNITY_EDITOR
 $env:PATH = (Join-Path $selected.BuildTools 'Emscripten\node') + ';' + $env:PATH
 Write-Host "Installed Editor: $($selected.Path)"
 Write-Host "Preparing reproductions for private viewing only. No gallery images will be uploaded."

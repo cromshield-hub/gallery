@@ -1,10 +1,4 @@
 # Player files must match the exact bytes in sha256.json on Windows too.
 release/Unity/Unity.* binary
 
-Build-Windows.cmd text eol=crlf
-Update-Voice.cmd text eol=crlf
-
-Build-Living.cmd text eol=crlf
-Open-Gallery.cmd text eol=crlf
-Open-Exhibition.cmd text eol=crlf
-Open-Christmas.cmd text eol=crlf
+scripts/win/*.cmd text eol=crlf

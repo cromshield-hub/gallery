@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'select-editor.ps1')
 $base = Join-Path ([System.IO.Path]::GetTempPath()) ("Gallery Hub " + [guid]::NewGuid())
-$source = '6000.3.8f1'
+$source = Get-GalleryVersion
 function Add-TestLayout([string]$Release, [bool]$Web) {
     $dir = Join-Path $base "$Release\Editor"
     New-Item -ItemType Directory -Path $dir -Force | Out-Null
@@ -15,21 +15,24 @@ function Assert-Choice([string]$Expected) {
     Write-Host "Selected installed WebGL layout $Expected"
 }
 try {
-    Add-TestLayout '6000.2.1f1' $true
-    Add-TestLayout '6000.3.8f1' $false
-    Add-TestLayout '6000.8.0b1' $true
+    Add-TestLayout $source $false
+    Add-TestLayout '6000.99.0f1' $true
     try {
         Find-GalleryEditor $source $base ''
-        throw 'Unexpected selection without a supported Editor'
+        throw 'Unexpected selection without the pinned Editor'
     } catch {
         if ($_.Exception.Message -notlike 'No installed Unity*') { throw }
     }
-    Add-TestLayout '6000.7.0f1' $true
-    Assert-Choice '6000.7.0f1'
-    Add-TestLayout '6000.3.8f1' $true
-    Assert-Choice '6000.3.8f1'
-    $custom = Find-GalleryEditor $source $base "$base\6000.7.0f1\Editor\Unity.exe"
-    if ($custom.Version -ne '6000.7.0f1') { throw 'Explicit editor ignored' }
+    Add-TestLayout $source $true
+    Assert-Choice $source
+    try {
+        Find-GalleryEditor $source $base "$base\6000.99.0f1\Editor\Unity.exe"
+        throw 'Unexpected override of pinned version'
+    } catch {
+        if ($_.Exception.Message -notlike 'Expected Unity *') { throw }
+    }
+    $custom = Find-GalleryEditor $source $base "$base\$source\Editor\Unity.exe"
+    if ($custom.Version -ne $source) { throw 'Explicit editor ignored' }
 } finally {
     if (Test-Path -LiteralPath $base) { Remove-Item -LiteralPath $base -Recurse -Force }
 }

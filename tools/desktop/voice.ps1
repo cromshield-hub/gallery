@@ -9,7 +9,7 @@ if (!$Exhibition) {
 }
 if (!(Test-Path "$Exhibition\plan.json")) { throw 'No installed gallery catalogue' }
 . (Join-Path $PSScriptRoot '../select-editor.ps1')
-$selected=Find-GalleryEditor '6000.3.8f1' "$env:ProgramFiles\Unity\Hub\Editor" $env:UNITY_EDITOR
+$selected=Find-GalleryEditor (Get-GalleryVersion) "$env:ProgramFiles\Unity\Hub\Editor" $env:UNITY_EDITOR
 $env:PATH=(Join-Path $selected.BuildTools 'Emscripten\node')+';'+$env:PATH
 $cache=Join-Path $base 'Supertonic3'
 New-Item -ItemType Directory -Force -Path $cache | Out-Null

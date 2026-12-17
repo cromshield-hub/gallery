@@ -4,7 +4,7 @@
 
 ## 관람과 편집
 
-이미 패키징한 폴더나 압축을 푼 Windows 폴더에서 `Open-Gallery.cmd`를 실행하면 기존 Unity WebGL 플레이어를 사용한다. Node.js가 필요하며 PC에 설치된 Unity의 Web Build Support에 포함된 Node도 찾는다. 서버는 이 PC의 `http://127.0.0.1:4173/`에서만 열린다. 창을 닫으면 서버가 정지된다. 소스만 받은 경우 최초 한 번 `npm ci`와 `npm run build:release`로 dist를 만든다. Unity Editor를 실행하지 않는다.
+이미 패키징한 폴더나 압축을 푼 Windows 폴더에서 `scripts\win\Open-Gallery.cmd`를 실행하면 기존 Unity WebGL 플레이어를 사용한다. Node.js가 필요하며 PC에 설치된 Unity의 Web Build Support에 포함된 Node도 찾는다. 서버는 이 PC의 `http://127.0.0.1:4173/`에서만 열린다. 창을 닫으면 서버가 정지된다. 소스만 받은 경우 최초 한 번 `npm ci`와 `npm run build:release`로 dist를 만든다. Unity Editor를 실행하지 않는다.
 
 1. **편집실**에 들어가 기존 전시를 편집하거나 **그림 한 점으로 새 전시 시작**을 누른다. 전시명, 구역 간격과 홀 폭을 정한다.
 2. JPG 또는 PNG를 추가하고 제목, 작가 표시와 원작의 가로·세로를 cm로 입력한다. **다른 작품으로 교체**는 이전 원고와 출처를 초기화한다. **같은 작품의 이미지 갱신**은 기존 설명을 유지한다.
@@ -17,7 +17,7 @@
 
 ## Windows 네이티브 플레이어
 
-이전 exe는 작가와 습작 표기가 고정돼 있다. 이번 코드를 반영하려면 저장소에서 최초 한 번 `Build-Windows.cmd`를 실행해야 한다. 이후에는 `Open-Exhibition.cmd`에서 전시 파일을 선택한다. Node와 Windows PowerShell로 외부 도록과 라벨을 만들고 기존 exe를 연다. 한국어 SAPI 음성이 없으면 자막만 나온다. 전시별 준비 결과를 `%LOCALAPPDATA%\RiverGallery\Exhibitions` 아래 파일 해시로 분리한다. 기존 샤갈 설치 폴더와 개인 이미지에는 쓰지 않는다. 파일 교체 후에는 해당 전시를 다시 연다.
+이전 exe는 작가와 습작 표기가 고정돼 있다. 이번 코드를 반영하려면 저장소에서 최초 한 번 `scripts\win\Build-Windows.cmd`를 실행해야 한다. 이후에는 `scripts\win\Open-Exhibition.cmd`에서 전시 파일을 선택한다. Node와 Windows PowerShell로 외부 도록과 라벨을 만들고 기존 exe를 연다. 한국어 SAPI 음성이 없으면 자막만 나온다. 전시별 준비 결과를 `%LOCALAPPDATA%\RiverGallery\Exhibitions` 아래 파일 해시로 분리한다. 기존 샤갈 설치 폴더와 개인 이미지에는 쓰지 않는다. 파일 교체 후에는 해당 전시를 다시 연다.
 
 ## 운영과 데이터 경계
 

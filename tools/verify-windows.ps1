@@ -4,10 +4,8 @@ param([switch]$CheckOnly, [switch]$OpenGallery, [switch]$PreparedCopy)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $root 'unity'
-$manifest = Get-Content -Raw (Join-Path $project 'ProjectSettings/ProjectVersion.txt')
-if ($manifest -notmatch '(?m)^m_EditorVersion:\s*(\S+)') { throw 'Missing Editor version' }
-$version = $Matches[1]
-if ($version -notmatch '^\d+\.\d+\.\d+f\d+$') { throw "Unexpected Editor version: $version" }
+. (Join-Path $PSScriptRoot 'select-editor.ps1')
+$version = Get-GalleryVersion
 if ($PreparedCopy) {
     if ($root -notmatch '^[A-Za-z]:\\' -or $root -ne $env:galleryRun -or (Get-Location).Path -ne $root) {
         throw 'Expected an isolated working directory on a Windows drive.'
@@ -24,7 +22,7 @@ if ($env:OS -ne 'Windows_NT') { throw 'Use Windows PowerShell on the build PC.' 
 
 if (!$PreparedCopy) {
     $mode = if ($OpenGallery) { '--open' } else { '--verify' }
-    & (Join-Path $root 'Start-Gallery.cmd') $mode
+    & (Join-Path $root 'scripts/win/Start-Gallery.cmd') $mode
     if ($LASTEXITCODE -ne 0) { throw 'Windows launcher failed' }
     return
 }
@@ -35,7 +33,6 @@ function Invoke-GalleryCommand {
     if ($LASTEXITCODE -ne 0) { throw "$File $Arguments failed ($LASTEXITCODE)" }
 }
 
-. (Join-Path $PSScriptRoot 'select-editor.ps1')
 $prebuilt = $OpenGallery -and (Test-Path -LiteralPath 'release/Unity/sha256.json')
 $selected = $null
 try {
@@ -47,12 +44,6 @@ try {
 if (!$prebuilt) {
     $env:UNITY_EDITOR = $selected.Path
     Write-Host "Installed Unity with Web Build Support: $env:UNITY_EDITOR"
-    if ($selected.Version -ne $version) {
-        # This minimal project only has a version stamp. Never edit the checkout.
-        $stamp = Join-Path $project 'ProjectSettings/ProjectVersion.txt'
-        Write-Host "Using Unity $($selected.Version) for this local copy only (source $version)."
-        Set-Content -LiteralPath $stamp -Encoding Ascii -Value "m_EditorVersion: $($selected.Version)"
-    }
 }
 
 function Test-GalleryNode([string]$Executable) {

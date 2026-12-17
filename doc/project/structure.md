@@ -2,6 +2,17 @@
 
 그림과 원고를 교체할 때는 **public/data**부터 연다. 패키징된 관람용 폴더에서는 같은 내용이 **dist/data**에 있다. 전시 안내판에서 관람객이 보는 제목은 galleries/index.json에, 실제 입장 후 표시되는 전시명과 소개는 각 전시 명세에 있다.
 
+## 실행과 빌드 경로
+
+| 위치 | 역할 |
+| --- | --- |
+| [scripts/win](../../scripts/win/) | Windows 실행기. 소스에서 시작할 때는 `Start-Gallery.cmd`, 이미 만든 dist를 열 때는 `Open-Gallery.cmd` |
+| [tools](../../tools/) | 전시 선택, 도면 생성, 패키징과 검증. 운영체제 공통 명령은 [package.json](../../package.json)에 정의 |
+| [unity](../../unity/) | Unity 프로젝트. Editor 버전은 ProjectSettings/ProjectVersion.txt에서 읽음 |
+| build/ | 로컬 빌드, 검증 캡처와 배포 후보. Git에서 제외 |
+| [release/Unity](../../release/Unity/) | 공개 플레이어의 해시 목록. 첫 GitHub Release 전환 전까지 기존 네 파일도 보관 |
+| dist/ | 웹 화면과 전시 파일, 선택한 렌더러가 합쳐진 정적 사이트. 빌드할 때 교체 |
+
 ## 편집할 파일 찾기
 
 | 바꾸려는 내용 | public/data 안의 파일 | 연결 기준 |

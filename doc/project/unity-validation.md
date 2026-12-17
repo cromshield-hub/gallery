@@ -6,7 +6,7 @@
 
 | 대상 | 확인한 내용 |
 | --- | --- |
-| Windows 호스트 | Hub의 라이선스 기록에서 Personal 활성화 성공을 확인했다. 설치된 6000.7.0f1과 Web Build Support는 지정 버전 6000.3.8f1과 구분한다. |
+| Windows 호스트 | Hub의 라이선스 기록에서 Personal 활성화 성공을 확인했다. 당시 프로젝트 기준은 6000.3.8f1이었고, 실제 사용한 에디터는 6000.7.0f1이었다. |
 | WSL2 작업 환경 | Ubuntu 24.04 x64, Node 24.20.0. 네트워크와 Windows 프로세스 실행 제한으로 WSL에서 Windows 프로그램을 직접 시작할 수 없었다. 사용자가 Windows 실행기를 열고 WSL에서 실행 결과를 읽었다. GitHub에서 소스와 이미지 전체를 복원하고 커밋과 트리 해시를 확인했다. |
 | [공개 주소와 기준 빌드 검사](https://github.com/cromshield-hub/gallery/actions/runs/49269611385) | Chromium 1440 × 900 및 390 × 844 터치 에뮬레이션. preview 렌더러, 화면 픽셀, 입구 복귀, 여섯 작품 확대, 짧은 해설과 긴 이야기, 일시정지와 질문 복귀, 데스크톱 편집실 뒷면 배치가 통과했다. 음성 합성 출력은 별도로 확인해야 한다. |
 | [변경 브랜치 검사](https://github.com/cromshield-hub/gallery/actions/runs/49270328839) | JS 테스트 10개, 도면 재생성 비교, .NET 10의 순수 C# 설치 검사 6점, Three.js 브라우저 검사를 통과했다. Presentation과 Editor 어셈블리는 이 .NET 검사 범위 밖에 있다. |
@@ -39,7 +39,7 @@
 
 ## Windows에서 바로 관람하기
 
-[Windows용 소스 ZIP](https://github.com/cromshield-hub/gallery/archive/refs/heads/main.zip)을 다운로드하고 파일 탐색기에서 **모두 압축 풀기**를 선택한다. 내 PC의 다운로드 폴더처럼 드라이브 문자로 시작하는 경로에 풀고, 그 안의 [Start-Gallery.cmd](../../Start-Gallery.cmd)를 두 번 클릭한다. 압축 창이나 WSL 공유 경로에서 바로 열면 명령 프롬프트가 UNC 경고를 표시할 수 있다.
+[Windows용 소스 ZIP](https://github.com/cromshield-hub/gallery/archive/refs/heads/main.zip)을 다운로드하고 파일 탐색기에서 **모두 압축 풀기**를 선택한다. 내 PC의 다운로드 폴더처럼 드라이브 문자로 시작하는 경로에 풀고, 그 안의 [Start-Gallery.cmd](../../scripts/win/Start-Gallery.cmd)를 두 번 클릭한다. 압축 창이나 WSL 공유 경로에서 바로 열면 명령 프롬프트가 UNC 경고를 표시할 수 있다.
 
 실행기는 먼저 Windows 로컬 앱 데이터 폴더로 이동한다. 소스, 이미지와 배포용 플레이어를 실행 전용 폴더에 복사한 다음 그 안에서 PowerShell 스크립트를 실행한다. 명령 창에 표시되는 Local working directory가 드라이브 문자로 시작하는지 확인한다. 로그인 또는 약관 동의 화면이 나오면 Hub에서 처리한다. 실행 중에는 명령 창을 열어 둔다.
 
@@ -49,7 +49,7 @@
 
 ## Windows에서 독립 실행
 
-실행기는 Unity 에디터나 Web Build Support를 내려받지 않는다. 설치된 에디터 중 Web Build Support가 있는 6000.3.8f1을 우선한다. 없으면 그보다 최신인 Unity 6 정식 버전을 찾고, 호환 후보가 없으면 안내와 함께 멈춘다. 예를 들어 6000.7.0f1만 설치된 PC에서는 복사본의 ProjectVersion.txt에만 그 버전을 지정한다. 원본의 기준 버전은 유지된다. 버전 선택 검사는 에디터의 실제 빌드 성공을 보장하지 않는다. Windows PowerShell에서 이 브랜치의 루트를 기준으로 실행한다. 로그인과 약관 확인은 Hub에서 본인이 진행한다.
+현재 [프로젝트 기준](../../unity/ProjectSettings/ProjectVersion.txt)은 실빌드에 사용한 6000.7.0f1이다. 실행기는 해당 버전과 Web Build Support를 확인한다. 다른 버전으로 자동 전환하거나 에디터를 내려받지 않는다. Windows PowerShell에서 저장소 루트를 기준으로 실행한다. 로그인과 약관 확인은 Hub에서 진행한다.
 
 ```powershell
 .\tools\verify-windows.ps1
@@ -73,8 +73,8 @@
 
 [브라우저 검사](https://github.com/cromshield-hub/gallery/actions/workflows/check-gallery.yml)에서 Windows와 Linux의 테스트 결과를 확인한다. [공개 배포](https://github.com/cromshield-hub/gallery/actions/workflows/pages.yml)에서는 게시 후 실제 Pages 주소에서 Unity 파일 네 개와 화면 렌더링을 확인하고 입구 복귀, 작품별 확대, 대화형 해설, 자막과 편집실 시사를 다시 검사한다. 공개 화면 캡처는 각 실행의 public-unity-screenshots에 14일간 보관한다.
 
-1. 검증한 실행 폴더에서 npm run stage:unity로 네 파일과 해시를 만들고 npm run build:release 후 npm run verify:unity로 다시 검사한다. 파일당 100 MiB 초과, 변조, 누락 또는 잘못된 WASM은 패키징에서 거부한다.
-2. 원본 브랜치에 같은 소스와 검증한 release/Unity만 반영한다. 자동 생성된 프로젝트 설정은 차이를 검토하고 재현에 필요한 경우 반영한 뒤 다시 빌드한다. unity/ 브랜치 검사에서 release/Unity가 있으면 Unity로, 없으면 Three.js로 브라우저 테스트를 실행한다. 실패 시 main에 반영하지 않는다.
+1. 검증한 실행 폴더에서 `npm run stage:unity`로 후보 파일과 해시를 `build/release/Unity/`에 만든다. 파일당 100 MiB 초과, 잘못된 WASM, 에디터 버전 불일치를 거부한다.
+2. [배포 절차](prototype.md#공개-배포)에 따라 릴리스 태그와 해시를 지정한 뒤 `npm run build:release`와 `npm run verify:unity`로 다시 검사한다. 다운로드 실패나 해시 불일치가 있으면 게시하지 않는다. 자동 생성된 프로젝트 설정은 검토하고 재현에 필요한 변경만 반영한 뒤 다시 빌드한다.
 3. [운영 안내](prototype.md)에 따라 main에 반영하고 Publish gallery가 성공한 뒤 아래 명령으로 실제 공개 주소를 검사한다. 문제가 있으면 전환 커밋만 되돌린다.
 
 ```powershell

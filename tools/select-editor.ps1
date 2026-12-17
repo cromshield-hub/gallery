@@ -1,27 +1,25 @@
-# Select an installed release for a throwaway copy. Never invoke Unity Hub.
+function Get-GalleryVersion {
+    $stamp = Join-Path $PSScriptRoot '../unity/ProjectSettings/ProjectVersion.txt'
+    $manifest = Get-Content -Raw -LiteralPath $stamp
+    if ($manifest -notmatch '(?m)^m_EditorVersion:\s*(6000\.\d+\.\d+f\d+)\s*$') {
+        throw "Missing or invalid Unity Editor version in $stamp"
+    }
+    return $Matches[1]
+}
+
+# Only use the project's Editor. Never invoke Unity Hub or modify the version stamp.
 function Find-GalleryEditor {
     param([string]$ProjectVersion, [string]$HubFolder, [string]$OverridePath)
-    $minimum = [version]($ProjectVersion -replace 'f','.')
-    if ($OverridePath) {
-        $file = Get-Item -LiteralPath $OverridePath -ErrorAction Stop
+    $path = if ($OverridePath) { $OverridePath } else { Join-Path $HubFolder "$ProjectVersion\Editor\Unity.exe" }
+    if (Test-Path -LiteralPath $path -PathType Leaf) {
+        $file = Get-Item -LiteralPath $path
         $version = $file.Directory.Parent.Name
         if ($file.VersionInfo.ProductVersion -match '^(6000\.\d+\.\d+f\d+)') { $version = $Matches[1] }
-        $candidates = @(@{ Version=$version; Path=$file.FullName })
-    } else {
-        $candidates = Get-ChildItem -LiteralPath $HubFolder -Directory -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -match '^6000\.\d+\.\d+f\d+$' } |
-            Sort-Object -Property @{Expression={$_.Name -eq $ProjectVersion};Descending=$true},
-                @{Expression={[version]($_.Name -replace 'f','.')};Descending=$true} |
-            ForEach-Object { @{ Version=$_.Name; Path=(Join-Path $_.FullName 'Editor\Unity.exe') } }
-    }
-    foreach ($candidate in $candidates) {
-        if ($candidate.Version -notmatch '^6000\.\d+\.\d+f\d+$') { continue }
-        if ([version]($candidate.Version -replace 'f','.') -lt $minimum) { continue }
-        $tools = Join-Path (Split-Path -Parent $candidate.Path) 'Data\PlaybackEngines\WebGLSupport\BuildTools'
-        if ((Test-Path -LiteralPath $candidate.Path -PathType Leaf) -and (Test-Path -LiteralPath $tools -PathType Container)) {
-            $candidate.BuildTools = $tools
-            return $candidate
+        if ($version -ne $ProjectVersion) { throw "Expected Unity $ProjectVersion, found $version at $path." }
+        $tools = Join-Path $file.Directory.FullName 'Data\PlaybackEngines\WebGLSupport\BuildTools'
+        if (Test-Path -LiteralPath $tools -PathType Container) {
+            return @{ Version=$version; Path=$file.FullName; BuildTools=$tools }
         }
     }
-    throw "No installed Unity 6 release at least $ProjectVersion with Web Build Support. Check UNITY_EDITOR. No installer was started."
+    throw "No installed Unity $ProjectVersion with Web Build Support. Check UNITY_EDITOR. No installer was started."
 }

@@ -16,3 +16,6 @@ tools/**/obj/
 /Windows/
 /Chagall/
 /public/data/artworks/rousseau/images/
+
+# New player builds belong in GitHub Releases. Keep the checksum manifest in Git.
+/release/Unity/Unity.*
