@@ -12,6 +12,7 @@ export function dress(root){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(c.map(x=>palette[x]),3))
+  if(g.userData.indices)geo.setIndex(g.userData.indices)
   if(g.userData.pucker)geo.morphAttributes.position=[new T.Float32BufferAttribute(g.userData.pucker,3)]
   g.add(new T.Mesh(geo,pearl))
   if(edge){

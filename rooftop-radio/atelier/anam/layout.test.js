@@ -2,12 +2,13 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {areas,canStand,floor,height,places,meal,friends} from './layout.js'
 import story from './story.json' with {type:'json'}
+import na from './duet/na-radio.json' with {type:'json'}
 import models from '../../src/actors/models.json' with {type:'json'}
 
-test('Anam seats retain the two original performers and the two later stages',()=>{
+test('Anam seats retain Na and the rose guitarist and the two later stages',()=>{
  const {cast}=story.performance
- assert.deepEqual(cast.map(c=>[c.seat,c.model]),[['left','ruby-v1'],['right','rose-v1']])
- assert.ok(cast.every(c=>models.some(m=>m.id===c.model)))
+ assert.deepEqual(cast.map(c=>[c.seat,c.model]),[['left','na-radio-v1'],['right','rose-v1']])
+ assert.ok(cast.every(c=>[...models,na].some(m=>m.id===c.model)))
  assert.deepEqual(story.chapters.filter(c=>c.parent==='origin').map(c=>c.id),['band','stream'])
  assert.equal(places.length,5)
  assert.ok(places.every(p=>p.deskX-.61>areas.container.l&&p.deskX+.61<areas.container.r))

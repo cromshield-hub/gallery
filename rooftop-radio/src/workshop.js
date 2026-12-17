@@ -1,6 +1,6 @@
 import * as T from 'three'
 const {sin,cos,min}=Math,tau=2*Math.PI
-export function workshop(){
+export function workshop({indexed=false}={}){
  let seed=2412
  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  const parts=[], cube=new T.BoxGeometry(), ball=new T.IcosahedronGeometry(1), forms={}
@@ -17,8 +17,16 @@ export function workshop(){
   const p=geo.attributes.position,n=geo.attributes.normal,ix=geo.index,v=new T.Vector3(),D=g.userData
   const rgb=parseInt(col.replace('#',''),16),flat=col[0]=='#'
   const edge=D.paper===col && (D.edge??={positions:[],normals:[]})
-  for(let i=0;i<(ix?ix.count:p.count);i++){
-    const j=ix?ix.getX(i):i
+  // Detailed mesh actors can retain shared vertices. The CPU renderer
+  // and ink outlines still consume an expanded triangle list.
+  const compact=indexed&&!D.paper
+  if(compact){
+   const index=D.indices??=[],base=D.p.length/3
+   for(let i=0;i<(ix?ix.count:p.count);i++)index.push(base+(ix?ix.getX(i):i))
+  }
+  const expand=ix&&!compact
+  for(let i=0;i<(expand?ix.count:p.count);i++){
+    const j=expand?ix.getX(i):i
     v.fromBufferAttribute(p,j);v.set(v.x*w,v.y*h,v.z*d).applyQuaternion(q)
     D.p.push(x+v.x,y+v.y,z+v.z)
     if(edge){

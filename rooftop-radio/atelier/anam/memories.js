@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {morningGlory} from '../../src/effects/morning-glory/index.js'
+import {morningGlory,preset} from '../../src/effects/morning-glory/index.js'
 const {sin,cos,PI}=Math,tau=2*PI
 const v=(...args)=>new T.Vector3(...args)
 function newspaper(g){
@@ -67,16 +67,35 @@ export function supper({add,box,cyl,orb,rod,shade,texture},{x,z},y){
 }
 
 export function flowers({add,rod,orb},[x,z],container){
- // The cable crosses directly above the second flowerpot and reaches the eave.
- const start=v(x-.15,2.31,z+.12)
- const left=v(-8.366,3.48,4.62),right=v(container.l+2.46,2.423,container.b+.053)
- const cable=new T.CatmullRomCurve3([left,start,right])
- const samples=120
- let prev=left
- for(let i=1;i<=samples;i++){
-  const p=cable.getPoint(i/samples)
-  rod(prev.toArray(),p.toArray(),.014,'#252630',8);prev=p
+ // The diagonal from the flowerpot turns along the eave. Two short
+ // hanging spans keep the cable clear of the porch light and the door.
+ const start=v(x-.15,2.31,z+.12),left=v(-8.366,3.48,4.62)
+ const front=container.b+.26
+ const hooks=[container.l+2.46,container.r-1.94,container.r-.065].map(x=>v(x,2.435,front))
+ for(const hook of hooks){
+  rod([hook.x,hook.y,container.b],hook.toArray(),.018,'#3a3944',8)
+  orb(...hook.toArray(),.032,.035,.032,'#454451')
  }
+ const approach=new T.CatmullRomCurve3([left,start,hooks[0]])
+ const runs=[approach]
+ for(let i=1;i<hooks.length;i++){
+  const mid=hooks[i-1].clone().lerp(hooks[i],.5)
+  mid.y-=i===1?.195:.115
+  mid.z+=.045
+  runs.push(new T.CatmullRomCurve3([hooks[i-1],mid,hooks[i]]))
+ }
+ let prev=left
+ for(const run of runs){
+  const samples=Math.ceil(run.getLength()*14)
+  for(let i=1;i<=samples;i++){
+   const p=run.getPointAt(i/samples)
+   rod(prev.toArray(),p.toArray(),.014,'#252630',8);prev=p
+  }
+ }
+ const branch=(from,to)=>new T.CatmullRomCurve3(Array.from({length:32},(_,i)=>approach.getPoint(from+(to-from)*i/31)))
+ const right=new T.CurvePath()
+ right.add(branch(.5,1))
+ for(const run of runs.slice(1))right.add(run)
  const green='#486627'
  const rim=new T.MeshStandardMaterial({color:'#7553c9',side:T.DoubleSide})
  const sky=new T.MeshStandardMaterial({color:'#697bdf',side:T.DoubleSide})
@@ -92,10 +111,12 @@ export function flowers({add,rod,orb},[x,z],container){
  }
  for(const side of [-1,1]){
   const stem=v(x-.11,1.59,z+side*.098)
-  for(let j=0;j<=72;j++){
-   const t=j/72,a=t*PI*13+side
-   const p=t<.24?stem.clone().lerp(start,t/.24):cable.getPoint(.5+side*(t-.24)*(side===1?.54:.286))
-   const axis=t<.24?v(0,1,0):cable.getTangent(.5+side*(t-.24)*(side===1?.54:.286))
+  const path=side===1?right:branch(.5,.284)
+  const steps=Math.ceil(path.getLength()*16)
+  for(let j=0;j<=steps+17;j++){
+   const t=(j-17)/steps,a=j*.56+side
+   const p=t<0?stem.clone().lerp(start,j/17):path.getPointAt(t)
+   const axis=t<0?v(0,1,0):path.getTangentAt(t)
    const u=axis.clone().cross(v(0,0,1)).normalize(),w=axis.clone().cross(u)
    p.addScaledVector(u,.033*cos(a)).addScaledVector(w,.033*sin(a))
    if(j)rod(prev.toArray(),p.toArray(),.008,green,6)
@@ -105,10 +126,12 @@ export function flowers({add,rod,orb},[x,z],container){
     rod(p.toArray(),tip.toArray(),.004,green,5)
     orb(...tip.toArray(),.084,.028,.067,j%2?'#5a8536':'#86a045',sin(a)*.95)
    }
-   if(t<.24&&j%10===4)bloom(p,j+side)
+   if(t<0&&j%10===4)bloom(p,j+side)
   }
  }
- // Only the section wrapped by the two vines carries the musical flowers.
- const span=new T.CatmullRomCurve3(Array.from({length:32},(_,i)=>cable.getPoint(.284+.623*i/31)))
- return morningGlory(span,{face:v(.77,0,.64)})
+ // One continuous frequency scale and one shared pollen pool across the bend.
+ const span=new T.CurvePath()
+ span.add(branch(.284,.5))
+ for(const run of right.curves)span.add(run)
+ return morningGlory(span,{face:v(.69,0,.72),config:{...preset,count:29}})
 }

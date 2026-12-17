@@ -2,7 +2,7 @@
 
 [안암동 2003 옥탑방](https://cromshield-hub.github.io/gallery/radio/?stage=origin) · [옥상 밴드](https://cromshield-hub.github.io/gallery/radio/?stage=band) · [청계천](https://cromshield-hub.github.io/gallery/radio/?stage=stream)
 
-갤러리 공개판은 안암동 2003 옥탑방에서 시작합니다. [기타 가까이 보기](https://cromshield-hub.github.io/gallery/radio/?stage=origin&view=guitar)에서 미리 듣기를 누르면 장미 신사가 꽃을 입에 물고 기타를 칩니다. 상단에서 무대를 바꿔도 재생하던 음악은 이어집니다. YouTube 재생 중 **탭 소리 연결**에서 현재 탭과 탭 오디오 공유를 선택하면 소리에 반응합니다. 지원되지 않는 브라우저에서는 내 음악이나 마이크를 사용할 수 있습니다.
+갤러리 공개판은 안암동 2003 옥탑방 평상에 나긍정과 장미 신사가 나란히 앉은 장면에서 시작합니다. [나긍정 가까이 보기](https://cromshield-hub.github.io/gallery/radio/?stage=origin&view=na)에서 표정과 귀걸이의 움직임을 볼 수 있습니다. [기타 가까이 보기](https://cromshield-hub.github.io/gallery/radio/?stage=origin&view=guitar)에서 미리 듣기를 누르면 장미 신사가 꽃을 입에 물고 기타를 칩니다. 상단에서 무대를 바꿔도 재생하던 음악은 이어집니다. YouTube 재생 중 **탭 소리 연결**에서 현재 탭과 탭 오디오 공유를 선택하면 소리에 반응합니다. 지원되지 않는 브라우저에서는 내 음악이나 마이크를 사용할 수 있습니다.
 
 ## 독립 실행
 

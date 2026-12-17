@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {naRadio} from './duet/na-radio.js'
+import na from './duet/na-radio.json' with {type:'json'}
 import {workshop} from '../../src/workshop.js'
 import {person} from '../../src/actors/person.js'
 import models from '../../src/actors/models.json' with {type:'json'}
@@ -94,7 +96,7 @@ function between(part,top,end){
  part.scale.y=dir.length()
  part.quaternion.setFromUnitVectors(up,dir.normalize())
 }
-function sit(actor,scene,left,equipped,roseMode){
+export function sit(actor,scene,left,equipped,roseMode){
  const {root,legs,hips,spine,neck,head,arms,eyes}=actor
  const deck=areas[story.performance.location]
  const seat=story.placeholders.seats[left?'left':'right']
@@ -146,7 +148,8 @@ function sit(actor,scene,left,equipped,roseMode){
   }
   if(left){
    for(const {k,...chain} of arms)arm(chain,v(k*.18,-.132+.035*pulse,.527),v(k,-.56,0),v(-k*.35,-.29,.84))
-   actor.tail.rotation.x=.07+.138*sway
+   if(actor.tail)actor.tail.rotation.x=.07+.138*sway
+   actor.react?.({time,sway,pulse,listen:level*listen})
   }else{
    const transfer=gesture?.(f)
    const strum=transfer?.strum??1
@@ -179,7 +182,7 @@ function sit(actor,scene,left,equipped,roseMode){
   }
  }
 }
-export function mount(canvas,equipped=new Set(),roseMode=null){
+export function mount(canvas,equipped=new Set(),roseMode=null,headSize){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.021,190)
  const renderer=new T.WebGLRenderer({canvas,antialias:true})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
@@ -189,7 +192,10 @@ export function mount(canvas,equipped=new Set(),roseMode=null){
  const audience=addFriends(scene)
  const gesture=relaxed(),attention=glances(deckBpm)
  const atelier=workshop()
- const duo=story.performance.cast.map(({model,seat})=>sit(person(atelier,models.find(m=>m.id===model),{expressive:seat==='right'}),scene,seat==='left',equipped,roseMode))
+ const duo=story.performance.cast.map(({model,seat})=>{
+  const actor=model===na.id?naRadio(headSize):person(atelier,models.find(m=>m.id===model),{expressive:seat==='right'})
+  return sit(actor,scene,seat==='left',equipped,roseMode)
+ })
  const at=v()
  let width=0,height=0,profile=initial
  return {navigation:navigation(camera),accelerated:true,

@@ -1,0 +1,12 @@
+{
+ "id":"na-radio-v1","label":"나긍정","rig":"person-v1","style":"autumn","look":"bob",
+ "roles":["origin.duo"],
+ "palette":["ffcca5","182337","e64a46","fff3bf","8d3c32","ffcea9","fff0c8","373c60","77422e"],
+ "sleeves":["ef4943","ffcb50"],
+ "stripe":"147693",
+ "frames":"#822e34",
+ "gold":"#ffca58",
+ "boots":{"suede":"d99356","shearling":"fff0ce","welt":"a56038"},
+ "features":["끝이 둥글게 퍼지는 검은 단발과 앞머리","붉은 테의 둥근 안경","금색 링 귀걸이","도톰한 볼과 반달 눈웃음"],
+ "wardrobe":["청록색 사선이 들어간 빨강·노랑 상의","남색 부츠컷 바지","발목 높이의 체스트넛색 양털 부츠"]
+}

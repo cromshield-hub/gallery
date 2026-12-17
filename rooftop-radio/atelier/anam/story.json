@@ -1,7 +1,7 @@
 {
- "version": 9,
+ "version": 10,
  "id": "anam-2003",
- "release": "review",
+ "release": "public",
  "place": {
   "year": 2003, "level": 3, "label": "고려대 이공대 앞 자취 옥탑방",
   "people": 5, "major": "컴퓨터학과", "computers": 5,
@@ -24,11 +24,12 @@
   "rose":"오른손에 쥔 장미를 연주 직전 입꼬리에 살짝 문다. 손을 내려 기타를 치고, 연주가 끝나면 장미를 다시 오른손에 쥔다.",
   "feel":"빠른 곡에서도 느슨하게, 가끔은 기타를 쉬고 음악을 듣는다. 우리는 낭만만 있으면 돼.",
   "cast": [
-   {"model":"ruby-v1","seat":"left","role":"sit-sway"},
+   {"model":"na-radio-v1","seat":"left","role":"sit-sway"},
    {"model":"rose-v1","personas":["classic","lee"],"defaultPersona":"lee","accessories":["glasses"],"seat":"right","role":"acoustic-guitar"}
   ]
  },
  "ideas":[
+  {"id":"origin-cast-choice","status":"later","note":"안암동에서 두 출연자의 조합을 선택할 수 있게 한다. 지금은 나긍정과 장미 신사로 고정한다."},
   {"id":"stage-camera-slide","status":"implemented","note":"공연을 보면서 WASD 또는 방향키로 시점을 이동한다. 이동 후 드래그하면 그 자리에서 둘러본다."},
   {"id":"rose-campus","status":"later","model":"rose-v1","note":"군 복무를 마치고 돌아온 대학 3학년. 주머니는 가벼워도 그때부터 신사였다. 복학생 의상은 별도 스킨으로 검토한다."}
  ],

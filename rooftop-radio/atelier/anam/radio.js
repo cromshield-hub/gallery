@@ -44,7 +44,7 @@ function mount(canvas){
   }
  }
  refresh()
- return performanceStage(canvas,look.equipped,query.get('rose'))
+ return performanceStage(canvas,look.equipped,query.get('rose'),query.get('head'))
 }
 const views={
  '가을밤':[.794,.065,1.55,-2.86,1.135,1.02,0],
@@ -52,11 +52,14 @@ const views={
  '평상 앞':[.26,.365,1.96,-2.68,.675,1.019,0],
  '친구들':[.49,.575,3.05,-3.364,.837,.782,0],
  '장미 신사':[-.39,.035,9.4,-1.517,1.16,1.74,0],
- '기타':[-.119,.091,5.48,-1.36,.914,1.886,0],
- '두 사람':[.214,.097,4.22,-1.94,.995,1.91,0],
+ '기타':[-.119,.031,5.09,-1.36,1.002,1.886,0],
+ '두 사람':[.21,.104,3.04,-1.945,.928,1.855,0],
+ '두 사람 가까이':[.214,.097,4.22,-1.94,.995,1.91,0],
+ '나긍정':[.24,.035,6.65,-2.37,1.04,1.77,0],
+ '옆모습':[-1.06,.16,2.49,-2.14,.85,1.75,0],
  '옥탑 전체':[-.212,.823,.736,0,.55,0,0]
  }
-const preset={night:'가을밤',portrait:'장미 신사',flowers:'나팔꽃',evening:'가을밤',friends:'친구들',deck:'평상 앞',guitar:'기타'}[query.get('view')]
+const preset={na:'나긍정',side:'옆모습',night:'가을밤',duo:'두 사람',portrait:'장미 신사',flowers:'나팔꽃',evening:'가을밤',friends:'친구들',deck:'평상 앞',guitar:'기타'}[query.get('view')]??'두 사람'
 export const venues=[
  {id:story.chapters[0].id,name:story.chapters[0].title,title:'Anam, 2003',role:'origin.duo',part:'표정',actor:'original-duo',mount,
  gesture:'느긋한 기타 반주',lightLabel:'나팔꽃',

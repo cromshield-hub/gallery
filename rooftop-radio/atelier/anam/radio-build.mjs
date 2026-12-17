@@ -1,7 +1,8 @@
+import {build} from 'esbuild'
 import {buildRadio} from '../../build.mjs'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {writeFileSync,readFileSync} from 'node:fs'
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 const path=p=>fileURLToPath(new URL(p,import.meta.url))
 export function buildAnamRadio(out){
  const page=readFileSync(path('../../src/page.html'),'utf8')
@@ -32,6 +33,14 @@ body[data-stage=origin] #memory span{display:block;color:#b4c7e1;font-size:12px;
 // The local workshop also keeps an offline copy for reviewing the scene.
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const out=path('../../../radio/studio/origin/')
+ if(process.argv.includes('--duet')){
+  const folder=path('../../../radio/studio/na/')
+  mkdirSync(folder,{recursive:true})
+  const {outputFiles}=await build({entryPoints:[path('duet/viewer.js')],bundle:true,minify:true,write:false})
+  const html=readFileSync(path('duet/viewer.html'),'utf8').replace('/*viewer*/',()=>outputFiles[0].text)
+  writeFileSync(folder+'index.html',html)
+  writeFileSync(path('../../../../Na-Radio.html'),html)
+ }
  const preview=await buildAnamRadio(out)
  writeFileSync(path('../../../../Radio-2003.html'),preview.replace('./deck.ogg','data:audio/ogg;base64,'+readFileSync(out+'deck.ogg','base64')))
 }

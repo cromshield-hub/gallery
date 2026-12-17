@@ -17,7 +17,7 @@ function knee(hip,ankle,yaw){
  return hip.clone().lerp(ankle,.5).addScaledVector(normal,sqrt(max(0,.785**2-length**2*.25)))
 }
 
-export function person(s,model,{expressive=false}={}){
+export function person(s,model,{expressive=false,outfit}={}){
  const ruby=model.look==='beret'
  const side=ruby?-1:1
  const sketch=model.style==='ink'
@@ -29,8 +29,12 @@ export function person(s,model,{expressive=false}={}){
  const hips=part(p),spine=part(hips,0,.14),chest=part(spine,0,.298)
  const neck=part(chest,0,.626),head=part(neck,0,.239)
  const oval=(g,x,y,z,w,h,d,c,...a)=>build(g,ball,x,y,z,w,h,d,c,...a)
- let eyes,tail
- if(!sketch){
+ let eyes,tail,react
+ if(outfit){
+  const look=outfit.top(s,{hips,spine,chest,neck,head,oval},model)
+  eyes=look.eyes
+  react=look.react
+ }else if(!sketch){
   oval(hips,0,.088,0,.33,.229,.205,pants)
   cyl(spine,0,.084,0,.34,.323,.393,coat,20)
   cyl(spine,0,-.05,0,.389,.107,.404,trim,20)
@@ -86,23 +90,27 @@ export function person(s,model,{expressive=false}={}){
   const thigh=part(p),calf=part(p),ankle=part(p),toe=part(ankle,0,.046,.145)
   cyl(thigh,0,0,0,.152,1,.121,pants,16)
   oval(thigh,0,.47,0,.151,.164,.147,pants)
-  cyl(calf,0,0,0,.121,1,.091,pants,16)
-  oval(calf,0,.48,0,.122,.142,.124,pants)
-  cyl(calf,0,-.29,0,.114,.144,.11,cream,16)
-  cyl(calf,0,-.266,0,.115,.045,.115,coat,16)
-  cyl(ankle,0,.164,0,.124,.209,.141,trim,16)
-  oval(ankle,0,.114,.066,.144,.103,.235,coat)
-  box(ankle,0,.036,.019,.281,.072,.33,sole)
-  box(toe,0,-.01,.071,.28,.072,.189,sole)
-  oval(toe,0,.05,.06,.142,.074,.126,sketch?trim:cream)
-  for(let j=0;j<3;j++)box(ankle,0,.21-.016*j,.100+.042*j,.181,.021,.027,cream)
+  if(outfit?.boots)outfit.boots(s,{calf,ankle,toe,oval,k},model)
+  else{
+   cyl(calf,0,0,0,.121,1,.091,pants,16)
+   oval(calf,0,.48,0,.122,.142,.124,pants)
+   cyl(calf,0,-.29,0,.114,.144,.11,cream,16)
+   cyl(calf,0,-.266,0,.115,.045,.115,coat,16)
+   cyl(ankle,0,.164,0,.124,.209,.141,trim,16)
+   oval(ankle,0,.114,.066,.144,.103,.235,coat)
+   box(ankle,0,.036,.019,.281,.072,.33,sole)
+   box(toe,0,-.01,.071,.28,.072,.189,sole)
+   oval(toe,0,.05,.06,.142,.074,.126,sketch?trim:cream)
+   for(let j=0;j<3;j++)box(ankle,0,.21-.016*j,.100+.042*j,.181,.021,.027,cream)
+  }
   legs.push({k,thigh,calf,ankle,toe})
   const shoulder=part(chest,k*.34,.38,0),elbow=part(shoulder,0,-.51,0),hand=part(elbow,0,-.46,0)
-  oval(shoulder,0,-.021,0,.155,.151,.162,coat)
-  cyl(shoulder,0,-.27,0,.155,.491,.123,coat,16)
+  const sleeve=model.sleeves?.[k<0?0:1]??coat
+  oval(shoulder,0,-.021,0,.155,.151,.162,sleeve)
+  cyl(shoulder,0,-.27,0,.155,.491,.123,sleeve,16)
   if(!sketch)cyl(shoulder,0,-.17,0,.149,.045,.148,light,16)
-  oval(elbow,0,0,0,.124,.126,.124,coat)
-  cyl(elbow,0,-.222,0,.124,.449,.106,coat,16)
+  oval(elbow,0,0,0,.124,.126,.124,sleeve)
+  cyl(elbow,0,-.222,0,.124,.449,.106,sleeve,16)
   cyl(elbow,0,-.401,0,.121,.11,.117,cream,16)
   if(sketch){
    oval(hand,0,-.079,0,.086,.107,.079,skin)
@@ -126,5 +134,5 @@ export function person(s,model,{expressive=false}={}){
    link(thigh,joint,hip);link(calf,end,joint)
   }
  }
- return {setFeet,flourish,face,tail,eyes,model,root:p,legs,hips,spine,chest,neck,head,arms}
+ return {setFeet,flourish,face,tail,eyes,react,model,root:p,legs,hips,spine,chest,neck,head,arms}
 }

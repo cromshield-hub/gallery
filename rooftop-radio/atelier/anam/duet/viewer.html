@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나긍정 · Rooftop Radio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#20263c;background:#f6f2e8;font:15px/1.5 system-ui,sans-serif}
+main{margin:auto;max-width:900px;padding:clamp(14px,3vh,30px) 18px}
+header,footer,nav,section,label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #ccc5b9;padding-bottom:14px}
+h1{font-size:24px;letter-spacing:-.4px;margin:0}small{font:700 11px/1.7 system-ui;letter-spacing:2px;color:#9d4a30}
+button,a{border:1px solid #c3baac;background:transparent;color:inherit;border-radius:24px;font:inherit;padding:8px 15px;text-decoration:none;cursor:pointer}
+a,button[aria-pressed=true]{background:#20263c;color:#fff;border-color:transparent}
+button:hover{border-color:#20263c}
+figure{margin:0;background:radial-gradient(ellipse at 50% 40%,#fffdf8,transparent 68%);position:relative}
+canvas{width:100%;height:clamp(350px,66svh,790px);display:block;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+figcaption{position:absolute;bottom:10px;left:0;padding:3px 7px;border-radius:6px;background:#f6f2e8dc;color:#6c6254;font-size:13px;pointer-events:none}
+section{padding:14px 0;border-block:1px solid #ccc5b9}
+nav{gap:6px}
+footer{padding-top:14px;font-size:14px}
+input{accent-color:#974327;width:116px}output{min-width:45px}
+@media(max-width:810px){body{font-size:13px}button,a{padding:7px 11px}canvas{height:58svh}figcaption{position:static;text-align:center;margin:0 0 8px}section,footer{justify-content:center}}
+</style>
+<main>
+<header><div><small>ROOFTOP RADIO &nbsp; / &nbsp; ATELIER</small><h1>나긍정</h1></div><a id="roof" href="../origin/index.html?view=duo">장미 신사와 함께 보기 ↗</a></header>
+<figure><canvas aria-label="나긍정 전신 3D 모델"></canvas><figcaption>좌우로 드래그해 돌려 봐.</figcaption></figure>
+<section><nav aria-label="시점"><button data-angle="0" aria-pressed="true">정면</button><button data-angle="45">45°</button><button data-angle="90">옆면</button><button data-angle="180">뒷면</button></nav>
+<nav aria-label="모델"><button id="smile" aria-pressed="false">눈웃음</button><button id="face" aria-pressed="false">얼굴 확대</button><button id="boots" aria-pressed="false">부츠 확대</button><button id="pair" aria-pressed="false">베레모와 비교</button></nav></section>
+<footer><label>머리 크기 <input type="range" min="90" max="110" value="100"><output>100%</output></label><button id="reset">처음으로</button></footer>
+</main>
+<script>/*viewer*/</script>
+</html>
