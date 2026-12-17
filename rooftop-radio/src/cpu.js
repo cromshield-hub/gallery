@@ -9,6 +9,7 @@ export function software(parts){
   cam.updateMatrixWorld();parts[0].parent.updateMatrixWorld()
   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
   for(let g of parts){
+   if(g.userData.off)continue
    let {p,c}=g.userData,a=m.multiplyMatrices(vp,g.matrixWorld).elements
    for(let i=0;i<p.length;i+=3){
     let x=p[i],y=p[i+1],z=p[i+2],d=1/(x*a[3]+y*a[7]+z*a[11]+a[15])
@@ -38,6 +39,7 @@ export function software(parts){
    }
   }
   for(let g of parts){
+   if(g.userData.off)continue
    let a=m.multiplyMatrices(vp,g.matrixWorld).elements
    if(g.scale.x<.01)continue
    const {glow,power}=g.userData

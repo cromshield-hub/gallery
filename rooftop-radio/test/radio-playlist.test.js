@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {startPlaylist,skipUnavailable} from '../tools/radio/playlist.js'
+import {startPlaylist,skipUnavailable} from '../src/playlist.js'
 
 test('셔플 시작은 섞인 목록의 첫 곡부터, 일반 재생은 준비한 곡부터 시작한다',()=>{
  const calls=[]

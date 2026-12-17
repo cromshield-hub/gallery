@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {lunarPhase} from '../tools/radio/moon.js'
-import {band} from '../tools/radio/stage.js'
-import {phrases} from '../tools/radio/singer.js'
-import {pitchColumn,columns,readBands,ripples} from '../tools/radio/spectrum.js'
+import {lunarPhase} from '../src/moon.js'
+import {band} from '../src/stage.js'
+import {phrases} from '../src/singer.js'
+import {pitchColumn,columns,readBands,ripples} from '../src/spectrum.js'
 
 function sample(quiet=false){
  const {performers:[lead],pose}=band()
@@ -43,8 +43,8 @@ test('집중 모드에서는 발을 지면에 두고 큰 회전을 생략한다'
  assert.ok(sample(true).every(f=>!f.air&&Math.abs(f.yaw)<1))
 })
 
-import {groove} from '../tools/radio/groove.js'
-import {detect} from '../tools/radio/floor.js'
+import {groove} from '../src/groove.js'
+import {detect} from '../src/floor.js'
 
 test('입력에서 박자를 추정하고 네 박자 경계에서만 안무를 바꾼다',()=>{
  for(const bpm of [80,100,120,128,160]){

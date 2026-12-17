@@ -2,11 +2,109 @@
 const $=id=>document.getElementById(id),canvas=$('view');
 const {min,max,exp,floor,cos,PI}=Math;
 const bound=(x,lo,hi)=>min(hi,max(lo,x));
-let stage=Rooftop.mount(canvas);
 const bands=new Float32Array(Rooftop.columns);
-let yaw=.23,tilt=.31,angle=yaw,pitch=tilt,zoom=1,targetZoom=1,orbit=false;
+const query=new URLSearchParams(location.search),rose=location.hash==='#rose';
+const library=Rooftop.modelLibrary(),venues=Rooftop.venues,scenes=new Map();
+const singer=$('singer'),camera=$('camera');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let venue,stage,orbit=false,view,target;
 let key=-1,bass=0,high=0,energy=0,beat=0,phase=0,playing=false,time=0;
 let activeMode='',resting=false,focus=0;
+function chooseView(i,instant=false){
+ rotate(false);
+ camera.selectedIndex=i;
+ target=Object.values(venue.views)[i].slice();
+ if(instant||reduced.matches)view=target.slice();
+ else target[0]+=Math.round((view[0]-target[0])/(2*PI))*2*PI;
+}
+camera.onchange=()=>chooseView(camera.selectedIndex);
+singer.onchange=()=>{if(stage.cast.choose(singer.value))stage.select(singer.value)};
+function switchVenue(next,initial=false){
+ if(venue===next)return;
+ if(!initial)pointers.clear();
+ const previous=stage?.canvas;
+ if(previous)previous.hidden=true;
+ venue=next;
+ document.body.dataset.stage=venue.id;
+ for(const b of $('venues').children)b.setAttribute('aria-pressed',String(b.value===venue.id));
+ if(!scenes.has(venue)){
+  const cv=document.createElement('canvas');
+  canvas.append(cv);
+  const preview=initial?(rose?'rose-v1':query.get('singer')):null;
+  const cast=Rooftop.casting(venue.role,preview||venue.actor,library,!preview);
+  const scene={...venue.mount(cv),canvas:cv,cast};
+  scenes.set(venue,scene);
+  scene.select(cast.selected.id);
+  cast.ready.then(()=>{
+   scene.select(cast.selected.id);
+   if(scene===stage)singer.value=cast.selected.id
+  })
+ }
+ stage=scenes.get(venue);
+ stage.canvas.hidden=false;
+ $('venueTitle').textContent=venue.title;
+ $('part').textContent=venue.part;
+ canvas.setAttribute('aria-label',venue.name+' · 방향키로 회전, 더하기와 빼기로 확대 및 축소');
+ camera.replaceChildren(...Object.keys(venue.views).map(label=>new Option(label)));
+ const manualOption=new Option('자유 시점');manualOption.disabled=true;camera.add(manualOption);
+ singer.replaceChildren(...stage.cast.options.map(m=>new Option(m.label,m.id)));
+ singer.value=stage.cast.selected.id;
+ const preset=initial&&rose?Object.keys(venue.views).indexOf('주인공'):initial&&query.has('singer')?1:0;
+ chooseView(bound(preset,0,camera.length-2),true);
+ if(!initial){
+  const url=new URL(location.href);
+  url.searchParams.set('stage',venue.id);url.searchParams.delete('singer');
+  if(url.hash==='#rose')url.hash='';
+  try{history.replaceState(null,'',url)}catch{}
+  tuneChannel(previous)
+ }
+}
+// A CRT line collapse, a burst of snow, then the new channel locks in.
+// Animate only the scenery. The player stays in the same panel.
+function tuneChannel(previous){
+ if(reduced.matches)return;
+ const noise=$('static');
+ if(!noise.style.backgroundImage){
+  const tile=document.createElement('canvas'),ctx=tile.getContext('2d');
+  tile.width=175;tile.height=98;
+  const pixels=ctx.createImageData(tile.width,tile.height);
+  for(let i=0;i<pixels.data.length;i+=4){
+   const value=Math.random()*255;
+   pixels.data.set([value,value,value,255],i)
+  }
+  ctx.putImageData(pixels,0,0);
+  noise.style.backgroundImage='url('+tile.toDataURL()+')'
+ }
+ for(const child of canvas.children){
+  child.getAnimations().forEach(a=>a.cancel());
+  if(child!==stage.canvas&&child!==previous&&child!==noise)child.hidden=true
+ }
+ if(previous){
+  previous.hidden=false;
+  const out=previous.animate([{transform:'none'},{transform:'scaleY(.012)',filter:'grayscale(1) brightness(2)'}],
+   {duration:100,easing:'ease-in',fill:'forwards'});
+  out.onfinish=()=>{if(stage.canvas!==previous)previous.hidden=true;out.cancel()}
+ }
+ noise.animate([
+  {opacity:0,clipPath:'inset(50% 0)',backgroundPosition:'0 0'},
+  {opacity:.94,clipPath:'inset(49% 0)',offset:.26},
+  {opacity:.5,clipPath:'inset(6% 0)',offset:.54},
+  {opacity:0,clipPath:'inset(0)',backgroundPosition:'857px 326px'}
+ ],{duration:370,easing:'steps(12)'});
+ stage.canvas.animate([
+  {filter:'grayscale(1)',transform:'scaleY(0)'},
+  {filter:'contrast(2) brightness(1.4) grayscale(.8)',transform:'scaleY(.02)',offset:.3},
+  {filter:'contrast(1.4) brightness(1.1)',transform:'scaleY(1.02) translateX(-3px)',offset:.65},
+  {filter:'none',transform:'none'}
+ ],{duration:370});
+}
+for(const v of venues){
+ const button=document.createElement('button');
+ button.value=v.id;button.textContent=v.name;
+ button.onclick=()=>switchVenue(v);
+ $('venues').append(button)
+}
+switchVenue(venues.find(v=>v.id===(query.get('stage')||(rose?'stream':document.body.dataset.start)))||venues[0],true);
 function parseLink(raw){
  let s=raw.trim();
  if(!/^https?:\/\//i.test(s))s='https://'+s;
@@ -89,7 +187,7 @@ function stopPlayback(){
  for(let b of ['demo','mic','pick'])$(b).classList.remove('on');
  previousId='';sharedPulse=null;key=-1;selection=null;resetTempo();
  if(location.hash.startsWith('#song='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
- status('미리 듣기를 누르면 건반과 세 연주자가 함께 움직여요.')
+ status('음악을 듣는 동안에도 무대를 바꿀 수 있어요.')
 }
 function fail(msg){stopPlayback();status(msg,true)}
 $('demo').onclick=async()=>{
@@ -100,7 +198,7 @@ $('demo').onclick=async()=>{
   activeMode='demo';master=ac.createGain();master.connect(ac.destination);master.connect(ana);
   toneIndex=0;nextTone=barStart=ac.currentTime+.035;tones();
   $('demo').classList.add('on');$('demo').textContent='■ 정지';
-  status('미리 듣기 · 잔잔한 오르골과 옥상 밴드가 함께 움직여요.')
+  status('미리 듣기 · 오르골 선율에 맞춰 무대가 움직여요.')
  }catch{if(token===serial)fail('이 브라우저에서는 오디오를 재생할 수 없어요.')}
 };
 $('pick').onclick=()=>$('file').click();
@@ -108,7 +206,8 @@ $('file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;e.target.value='';
  playFile(file)
 };
-$('carol').hidden=location.protocol==='file:';
+const carol='./deck.ogg';
+$('carol').hidden=location.protocol==='file:'&&!carol.startsWith('data:');
 $('carol').onclick=()=>playFile(null);
 async function playFile(file){
  stopPlayback();const token=serial;
@@ -116,16 +215,17 @@ async function playFile(file){
   await context();if(token!==serial)return;
   if(!source){source=ac.createMediaElementSource(audio);source.connect(ana);source.connect(kick);source.connect(ac.destination)}
   activeMode='file';blob=file?URL.createObjectURL(file):null;
-  audio.src=blob||new URL('../data/music/christmas/deck.ogg',location.href).href;
+  audio.src=blob||carol;
   audio.onseeked=resetAnalysis;
   $('localBox').hidden=false;if(file)$('pick').classList.add('on');
-  status((file?.name||'Deck the Halls')+' · 박자와 음높이를 실시간으로 추정해요.');
+  status(file?file.name+' · 박자와 음높이를 실시간으로 추정해요.':'Deck the Halls · 청계천에서는 악보에 맞춰 두 사람이 춤을 춰요.');
   await audio.play()
  }catch(e){if(token===serial){if(e.name==='NotAllowedError')status('오디오 플레이어에서 재생을 눌러 주세요.');else fail('이 파일은 재생할 수 없어요. 다른 음악 파일을 골라 주세요.')}}
 };
 // Audio from a shared tab or microphone ends at the analysers. Routing it
 // back to the speakers would create feedback or a delayed second copy.
 let kick,spectrum,streamRequest=0,input='',heldTone=-1,pendingTone=-1,repeats=0;
+let inputEpoch=0;
 let lastLevel=0,lastPeak=0,lastAttack=-10,meanJump=.035,prevBins=new Float32Array(72);
 let trackBeat=Rooftop.groove(),motion;
 const canShare=!!navigator.mediaDevices?.getDisplayMedia;
@@ -134,6 +234,7 @@ $('tab').hidden=!canShare;
 const defaultHint=canShare?hint:'이 환경에서는 탭 오디오를 공유할 수 없어요. 스피커로 재생하며 마이크 반응을 켜거나 박자를 맞춰 주세요.';
 $('tabHint').textContent=defaultHint;
 function resetAnalysis(){
+ inputEpoch++;
  heldTone=pendingTone=-1;repeats=0;lastLevel=0;lastPeak=0;lastAttack=-10;meanJump=.035;
  prevBins.fill(0);bands.fill(0);energy=beat=bass=high=0;key=-1;
  trackBeat=Rooftop.groove();motion=null;playing=false;
@@ -201,9 +302,9 @@ function showMusic(){
  $('analysis').hidden=false;
  $('signal').style.transform='scaleX('+energy+')';
  const write=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value};
- write('tempo',motion.bpm?'약 '+motion.bpm+' BPM':'박자 감지 중');
+ write('tempo',activeMode==='file'&&!blob?Rooftop.deckBpm+' BPM':motion.bpm?'약 '+motion.bpm+' BPM':'박자 감지 중');
  write('note',key<0?'—':notes[key%12]+(floor(key/12)-1));
- write('gesture',playing?Rooftop.phrases[motion.action]:'소리 대기 중')
+ write('gesture',playing?(venue.gesture||Rooftop.phrases[motion.action]):'소리 대기 중')
 }
 function analyse(now,quiet){
  ana.getFloatFrequencyData(bins);kick.getFloatFrequencyData(spectrum);
@@ -269,10 +370,10 @@ function getTempo(id){
  return null
 }
 function ytHint(){
- if(stream&&input==='tab')return '탭 소리에 맞춰 보컬과 건반이 움직여요.';
+ if(stream&&input==='tab')return '탭 소리에 맞춰 출연진과 건반이 움직여요.';
  if(stream)return '마이크 켜짐 · 스피커로 들리는 음악에 반응해요.';
  if(calibrated)return '저장된 박자에 맞춰 연주해요. 곡 공유 시 박자도 전달돼요.';
- return '기본 동작 중 · 박자에 맞춰 네 번 두드리거나 마이크 반응을 켜세요.'
+ return canShare?'기본 동작 중 · 실제 음에 맞추려면 탭 소리를 연결해 주세요.':'기본 동작 중 · 박자에 맞춰 네 번 두드리거나 마이크 반응을 켜세요.'
 }
 function syncYT(){
  if(!player?.getCurrentTime||!player?.getPlayerState)return;
@@ -284,7 +385,7 @@ function syncYT(){
  }
 }
 function shareURL(song){
- let u=new URL(location.href);u.search='';
+ let u=new URL(location.href);u.search='';u.searchParams.set('stage',venue.id);
  const params=new URLSearchParams({song:linkFor(song)});
  if(calibrated&&previousId&&song.video===previousId){
   params.set('pulse',pace.toFixed(6));params.set('at',offset.toFixed(4))
@@ -296,7 +397,12 @@ function refreshAddress(){
  try{history.replaceState(null,'',shareURL(selection))}catch{}
 }
 async function loadYT(song,start,timing=null){
- if(location.protocol==='file:'){location.href='https://cromshield-hub.github.io/gallery/radio/'+new URL(shareURL(song)).hash;return}
+ if(location.protocol==='file:'){
+  const web=document.body.dataset.web;
+  if(!web)return status('유튜브 재생은 웹 주소에서 열어 주세요.',true);
+  location.href=web+'?stage='+venue.id+new URL(shareURL(song)).hash;
+  return
+ }
  stopPlayback();const token=serial;activeMode='yt';selection=song;
  if(timing&&song.video){sharedPulse={id:song.video,timing};previousId=song.video;resetTempo(timing)}
  const isKorea=song.playlist===korea.playlist;
@@ -304,7 +410,7 @@ async function loadYT(song,start,timing=null){
  if(song!==korea)$('link').value=linkFor(song);
  $('tube').hidden=$('ytTools').hidden=false;document.body.classList.add('playing');
  $('tube').replaceChildren(Object.assign(document.createElement('div'),{id:'player'}));
- if(start&&isKorea)$('tube').scrollIntoView({block:'nearest'});
+ if(start)$('tube').scrollIntoView({block:'nearest'});
  status(isKorea?'YouTube 한국 인기곡 목록을 불러오는 중…':'YouTube에 연결하는 중…');
  try{
   await api();if(token!==serial)return;
@@ -317,7 +423,7 @@ async function loadYT(song,start,timing=null){
   player=new YT.Player('player',{width:'100%',height:'100%',...(song.video?{videoId:song.video}:{}),playerVars:vars,events:{
    onReady:e=>{
     if(token!==serial)return;
-    status('YouTube에서 재생을 누르면 밴드가 움직여요.');
+    status('YouTube에서 재생을 누르면 무대가 움직여요.');
     ytReady=true;
     if(song.playlist){
      $('nextSong').hidden=false;
@@ -364,7 +470,7 @@ $('share').onclick=async()=>{
  let song={...selection};
  if(song.playlist&&player?.getVideoData?.()?.video_id)song.video=player.getVideoData().video_id;
  const url=shareURL(song);
- try{await navigator.clipboard.writeText(url);status('곡이 담긴 옥상 무대 링크를 복사했어요.')}
+ try{await navigator.clipboard.writeText(url);status('곡이 담긴 ' +venue.name+' 무대 링크를 복사했어요.')}
  catch{window.prompt('이 주소를 복사해 공유하세요.',url)}
 };
 $('tap').onclick=()=>{
@@ -428,28 +534,35 @@ function setLights(on){
 }
 setLights(lights);
 $('lights').onclick=()=>setLights(!lights);
-function rotate(on){orbit=on;$('orbit').setAttribute('aria-pressed',String(on))}
+function rotate(on){
+ orbit=on;$('orbit').setAttribute('aria-pressed',String(on));
+ if(on)manual()
+}
+function manual(){
+ camera.selectedIndex=camera.length-1
+}
 $('orbit').onclick=()=>rotate(!orbit);
 const pointers=new Map();
 function span(){let [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
 canvas.onpointerdown=e=>{rotate(false);canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})};
 canvas.onpointermove=e=>{
  let a=pointers.get(e.pointerId);if(!a)return;
- let old=pointers.size===2?span():0;
- if(pointers.size===1){angle-=(e.clientX-a.x)*.009;pitch=bound(pitch+(e.clientY-a.y)*.005,-.025,1.31)}
- a.x=e.clientX;a.y=e.clientY;if(old>2)targetZoom=bound(targetZoom*span()/old,.72,3.3)
+ manual();let old=pointers.size===2?span():0;
+ if(pointers.size===1){target[0]-=(e.clientX-a.x)*.009;target[1]=bound(target[1]+(e.clientY-a.y)*.005,-.025,1.31)}
+ a.x=e.clientX;a.y=e.clientY;if(old>2)target[2]=bound(target[2]*span()/old,.72,8)
 };
 canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
-canvas.addEventListener('wheel',e=>{e.preventDefault();targetZoom=bound(targetZoom*Math.exp(-e.deltaY*.001),.72,3.3)},{passive:false});
-$('home').onclick=()=>{rotate(false);angle=.23+Math.round((yaw-.23)/(2*PI))*2*PI;pitch=.31;targetZoom=1};
+canvas.addEventListener('wheel',e=>{e.preventDefault();manual();target[2]=bound(target[2]*Math.exp(-e.deltaY*.001),.72,8)},{passive:false});
+$('home').onclick=()=>{chooseView(0)};
 canvas.ondblclick=$('home').onclick;
 canvas.onkeydown=e=>{
- if(e.key==='ArrowLeft')angle-=.19;
- else if(e.key==='ArrowRight')angle+=.19;
- else if(e.key==='+'||e.key==='=')targetZoom=min(3.3,targetZoom+.12);
- else if(e.key==='-')targetZoom=max(.72,targetZoom-.12);
- else if(e.key==='Home')$('home').click();else return;
- e.preventDefault()
+ if(e.key==='Home')return $('home').click();
+ if(e.key==='ArrowLeft')target[0]-=.19;
+ else if(e.key==='ArrowRight')target[0]+=.19;
+ else if(e.key==='+'||e.key==='=')target[2]=min(8,target[2]+.12);
+ else if(e.key==='-')target[2]=max(.72,target[2]-.12);
+ else return;
+ manual();e.preventDefault()
 };
 let deadline=0,left=1500e3,mode='집중';
 function clock(){
@@ -477,8 +590,9 @@ function frame(now){
  if(last>=0&&now-last<1000/fps-1)return;
  const dt=last<0?0:min(.12,(now-last)/1000);last=now;
  const q=1-exp(-dt*14);
- if(orbit)angle+=dt*(quiet?.066:.144);
- yaw+=(angle-yaw)*q;tilt+=(pitch-tilt)*q;zoom+=(targetZoom-zoom)*q;
+ if(orbit)target[0]+=dt*(quiet?.066:.144);
+ for(let i=0;i<view.length;i++)view[i]+=(target[i]-view[i])*q;
+ const [yaw,tilt,zoom,x,center,z,portrait]=view;
  beat*=exp(-dt*8.7);
  if(activeMode==='yt'&&now>=ytNext){syncYT();ytNext=now+24}
  const youtube=activeMode==='yt'&&ytPlaying;
@@ -503,7 +617,10 @@ function frame(now){
  time+=dt*(quiet?.55:1);
  const demo=activeMode==='demo';
  const bpm=demo?60/.44:motion?.bpm||(youtube&&calibrated?60/pace:0);
- stage.render({yaw,tilt,zoom,dt,time,phase,playing,quiet,lights,spread,place,beat,bass,energy,high,key,
+ const scored=activeMode==='file'&&!blob;
+ stage.render({yaw,tilt,zoom,x,center,z,portrait,dt,time,phase,playing,quiet,lights,spread,place,beat,bass,energy,high,key,
+  live:!scored,songTime:scored?audio.currentTime:time,liveKey:listen||demo?key:-1,
+  sourceId:inputEpoch,attack:demo?floor(phase):lastAttack,
   action:motion?.action,bpm,bands:listen||demo?bands:null})
 }
 document.addEventListener('visibilitychange',()=>{

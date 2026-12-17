@@ -1,0 +1,10 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<title>Rooftop Radio · 청계천</title>
+<a href="../radio/index.html?stage=stream">청계천 무대 열기</a>
+<script>
+const url=new URL('../radio/index.html',location.href)
+url.search=location.search
+url.searchParams.set('stage','stream')
+url.hash=location.hash
+location.replace(url)
+</script></html>

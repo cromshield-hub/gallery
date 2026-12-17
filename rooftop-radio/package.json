@@ -1,0 +1,13 @@
+{
+  "name": "rooftop-radio",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.16" },
+  "scripts": {
+    "start": "node build.mjs --serve",
+    "test": "node --test",
+    "build": "node build.mjs"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

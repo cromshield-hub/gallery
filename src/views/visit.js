@@ -79,7 +79,7 @@ export function bindUI(visit, pictures, exhibition) {
     frame.src=new URL(path,document.baseURI).href
     theatre.showModal()
   }
-  visit.addEventListener('radio',()=>openTheatre('Rooftop Radio · 옥상 위의 크리스마스','radio/index.html'))
+  visit.addEventListener('radio',()=>openTheatre('Rooftop Radio · 옥상 밴드와 청계천','radio/index.html'))
   $('#waltz').onclick=()=>openTheatre('눈 위의 왈츠','waltz.html')
   theatre.addEventListener('close',()=>{
     frame.onload=null

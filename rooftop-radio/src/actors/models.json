@@ -1,0 +1,5 @@
+[
+  {"id":"ruby-v1","label":"빨간 베레모","rig":"person-v1","roles":["piano.bass","band.vocal"],"look":"beret","style":"winter","palette":["ffbf95","502036","e83549","ff6570","931838","ffd163","fff1cc","393050","282037"]},
+  {"id":"mint-v1","label":"초록 코트","look":"beanie","rig":"person-v1","roles":["piano.melody","band.vocal"],"style":"winter","palette":["c4805e","271c2e","12aba4","45dbcc","09686e","ff9844","fff1cc","1a3357","282037"]},
+  {"id":"rose-v1","label":"장미 신사","look":"tuxedo","rig":"person-v1","roles":["piano.melody","band.vocal"],"style":"ink","palette":["#fffaf2","#fffaf2","#fffaf2","#fffaf2","#241f2d","#fffaf2","#fffaf2","#25212d","#171620"]}
+]

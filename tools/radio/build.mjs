@@ -1,10 +1,15 @@
-// Rebuild the standalone player with node tools/radio/build.mjs [output.html]
-import {build} from 'esbuild'
+// Gallery adapter. Keep the standalone player independent of the host.
+import {buildRadio} from '../../rooftop-radio/build.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
+import {basename,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
-const here=fileURLToPath(new URL('./',import.meta.url))
-const read=file=>readFileSync(here+file,'utf8')
-const result=await build({entryPoints:[here+'stage.js'],format:'iife',globalName:'Rooftop',bundle:true,minify:true,write:false,legalComments:'none'})
-const inline=s=>s.replaceAll('</script','<\\/script')
-const html=read('page.html').replace('/*STAGE*/',()=>inline(result.outputFiles[0].text)).replace('/*RADIO*/',()=>inline(read('player.js')))
-writeFileSync(process.argv[2]||here+'../../public/radio/index.html',html+'\n<!-- Three.js\n'+read('../../node_modules/three/LICENSE')+' -->\n')
+
+const out=fileURLToPath(new URL('../../public/radio/',import.meta.url))
+const html=await buildRadio(out)
+if(process.argv[2]){
+ const music=readFileSync(out+'deck.ogg','base64')
+ const standalone=html.replace('./deck.ogg','data:audio/ogg;base64,'+music)
+  .replace('<body>','<body data-web="https://cromshield-hub.github.io/gallery/radio/"'+
+    (basename(dirname(process.argv[1]))==='big'?' data-start="stream"':'')+'>')
+ writeFileSync(process.argv[2],standalone)
+}

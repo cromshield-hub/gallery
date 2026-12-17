@@ -19,3 +19,6 @@ tools/**/obj/
 
 # New player builds belong in GitHub Releases. Keep the checksum manifest in Git.
 /release/Unity/Unity.*
+
+# npm run build:radio creates the gallery copy from the standalone package.
+/public/radio/

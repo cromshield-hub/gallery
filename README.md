@@ -6,6 +6,8 @@
 
 [다른 전시 고르기](https://cromshield-hub.github.io/gallery/?exhibitions) · [루프탑 라디오 듣기](https://cromshield-hub.github.io/gallery/radio/) · [내 전시 만들기](https://cromshield-hub.github.io/gallery/?edit)
 
+[**Rooftop Radio**](rooftop-radio/)는 독립 실행할 수 있는 음악 플레이어입니다. [옥상 밴드](https://cromshield-hub.github.io/gallery/radio/)와 [청계천 건반 듀엣](https://cromshield-hub.github.io/gallery/radio/?stage=stream)을 바로 열 수 있습니다. 갤러리는 시작 및 빌드 시 `npm run build:radio`로 두 배포 파일을 `public/radio/`에 가져옵니다.
+
 ## 전시 소개
 
 [**눈이 내리면, 그림이 깨어난다**](doc/project/christmas.md)에서는 여덟 점의 그림을 확대하면 음악과 함께 장면이 움직입니다. [전시실 입구](doc/project/screenshots/christmas-hall.jpg) 왼쪽의 [〈크리스마스이브〉](https://cromshield-hub.github.io/gallery/eve.html)로 들어가 식탁 옆 아이들에게 다가가 보세요. 인사를 건네는 아이들과 쿵쿵따를 할 수 있습니다. [〈얼음 위의 풍경〉](https://cromshield-hub.github.io/gallery/skating.html)에서는 얼어붙은 강을 가로지르는 남매를 따라가 보세요.
