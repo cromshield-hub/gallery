@@ -43,17 +43,25 @@ export function cuffs(s,actor){
  }
 }
 export function knit(s,chest,spine){
- rib(s,chest,.491,.07,.252,.237,46,'da3934','ae3037')
- loop(s,chest,.569,.233,.217,.011,'fff0c8')
- rib(s,spine,-.019,.103,.369,.368,62,'d7373d','a72c2f')
- loop(s,spine,.011,.376,.375,.006,'fff3d2')
+ // Rounded rib knit with the roll folded in toward the neck.
+ surface(s,chest,240,22,(u,t)=>{
+  const a=tau*u,roll=Math.sin(Math.PI*t)
+  const rib=.0038*cos(40*a)*roll
+  const r=.19+.043*(1-t)**3+.009*roll+rib
+  return [r*sin(a),.452+.109*t-.013*cos(a)*(1-t),.9*r*cos(a)]
+ },'d93b37')
+ s.cyl(chest,0,.548,0,.168,.023,.167,'ba3033',56)
+ loop(s,chest,.561,.188,.171,.009,'fff0c8')
+ loop(s,chest,.544,.193,.174,.003,'a52530')
+ rib(s,spine,-.102,.104,.404,.404,62,'d7373d','a72c2f')
+ loop(s,spine,-.072,.41,.41,.006,'fff3d2')
  // A tiny chain-stitched star over the heart.
  const star=(x,y,size,c)=>{
   const points=[]
   for(let j=0;j<=10;j++){
    const a=j*PI/5,r=j%2?size*.51:size
    const X=x+r*sin(a),Y=y+r*cos(a)
-   points.push([X,Y,.346*Math.sqrt(1-(X/.38)**2)-Math.max(0,Y-.215)*.18])
+   points.push([X,Y,(.365+.066*(Y-.195))*Math.sqrt(1-(X/.38)**2)+.005])
   }
   thread(s,chest,points,.006,c,44)
  }
@@ -126,7 +134,6 @@ export function boots(s,{calf,ankle,oval,k},m){
  const {suede,shearling,welt}=m.boots
  const pants=m.palette[7]
  // The local calf axis runs from the ankle up toward the knee.
- oval(calf,0,.477,0,.124,.149,.124,pants)
  const denim=[[-.258,.163,.161],[-.237,.164,.163],[-.186,.157,.156],
   [-.06,.132,.138],[.081,.116,.119],[.23,.117,.12],[.417,.123,.124],[.486,.121,.121]]
  loft(s,calf,denim,pants)

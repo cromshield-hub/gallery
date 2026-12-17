@@ -1,59 +1,91 @@
 import * as T from 'three'
 import {person} from '../../../src/actors/person.js'
 import {workshop} from '../../../src/workshop.js'
-import {bob,boots,cuffs,knit,thread as arc} from './needlework.js'
+import {bob,boots,cuffs,knit,surface,thread as arc} from './needlework.js'
+import bodies from '../../../src/actors/models.json' with {type:'json'}
 import model from './na-radio.json' with {type:'json'}
 
-const {sin,cos,PI}=Math
 const circle=new T.TorusGeometry(1,.139,16,72)
 const frame=new T.TorusGeometry(1,.085,16,80)
 const smooth=new T.SphereGeometry(1,48,32)
 const small=new T.SphereGeometry(1,28,18)
-// The four panels meet on the curved pullover. No floating decal.
-function pullover(s,chest,m){
- const rows=[[-.257,.355,.352],[-.15,.357,.351],[.04,.371,.335],[.215,.38,.34],
-  [.32,.389,.321],[.394,.391,.283],[.45,.349,.243],[.51,.228,.212],[.545,.157,.157]]
- const seam=[-1,-.174,.121,.154,1]
- for(const front of [1,-1])for(let j=0;j<4;j++){
-  const coords=[],indices=[],n=22
-  for(const [y,w,d] of rows){
-   const cut=i=>Math.asin(i===0||i===4?seam[i]:seam[i]+.32-y*1.27)
-   for(let l=0;l<=n;l++){
-    const a=T.MathUtils.lerp(cut(j),cut(j+1),l/n),i=coords.length/3
-    coords.push(w*sin(a),y,front*d*cos(a))
-    if(l&&i>n){
-     const faces=[i-n-2,i-n-1,i,i-n-2,i,i-1]
-     indices.push(...(front===1?faces:faces.reverse()))
-    }
-   }
-  }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(coords,3))
-  geo.setIndex(indices)
-  geo.computeVertexNormals()
-  s.build(chest,geo,0,0,0,1,1,1,[m.sleeves[0],m.stripe,'ffe597',m.sleeves[1]][j])
+// Map the diagonal stripe directly onto Ruby's coat, across the waist joint.
+// The final, white texel leaves separately coloured trim unchanged.
+function stripeTexture(m){
+ const colors=[m.sleeves[0],m.stripe,'ffe597',m.sleeves[1],'ffffff']
+ const rgba=new Uint8Array(256*4)
+ for(let i=0;i<256;i++){
+  const col=parseInt(colors[i<111?0:i<137?1:i<140?2:i<255?3:4],16)
+  rgba.set([col>>16,(col>>8)&255,col&255,255],4*i)
  }
+ const tex=new T.DataTexture(rgba,256,1)
+ tex.colorSpace=T.SRGBColorSpace
+ tex.magFilter=T.LinearFilter
+ tex.minFilter=T.LinearFilter
+ tex.needsUpdate=true
+ return tex
 }
 
-function top(s,{hips,spine,chest,neck,head},m){
+function paint(g,texture,frame){
+ const {p,printEnd}=g.userData
+ const positions=new Float32Array(p.slice(0,printEnd))
+ const uv=new T.BufferAttribute(new Float32Array(2*p.length/3),2)
+ for(let i=printEnd/3;i<uv.count;i++)uv.setXY(i,1,.5)
+ g.userData.uv=uv
+ g.userData.map=texture
+ // Keep both halves in chest space when she turns at the waist.
+ const inverse=new T.Matrix4(),point=new T.Vector3()
+ const update=()=>{
+  if(frame){
+   frame.updateMatrix()
+   inverse.copy(frame.matrix).invert()
+  }
+  for(let i=0;i<positions.length;i+=3){
+   point.fromArray(positions,i)
+   if(frame)point.applyMatrix4(inverse)
+   const value=point.x+.49*point.y-.107
+   uv.setXY(i/3,T.MathUtils.clamp(.5+value*.48,0,.96),.5)
+  }
+  uv.needsUpdate=true
+ }
+ update()
+ return update
+}
+
+function top(s,{spine,chest,head,oval:baseOval},m){
  const oval=(g,x,y,z,w,h,d,...a)=>s.build(g,Math.max(w,h,d)>.15?smooth:small,x,y,z,w,h,d,...a)
- const [skin,hair,red,,,,cream,pants]=m.palette
- const {part,cyl,build}=s
- oval(hips,0,.088,0,.33,.229,.205,pants)
- cyl(spine,0,.005,0,.366,.065,.368,'ac363b',28)
- cyl(spine,0,.018,0,.369,.012,.369,cream,28)
- pullover(s,chest,m)
- cyl(neck,0,0,0,.139,.279,.16,skin,24)
+ const [skin,hair]=m.palette
+ const {part,build}=s
+ // Lower only the part of the winter coat that was hidden by Ruby's scarf.
+ // Preserve its original shoulder, torso and waist vertices below the neckline.
+ const shell=chest.userData.p
+ chest.userData.baseLength=shell.length
+ for(let i=1;i<shell.length;i+=3){
+  if(shell[i]>.421)shell[i]=.421+(shell[i]-.421)*.405
+ }
+ // Ease the top of the coat into the narrower roll without a ledge at the shoulder.
+ const yoke=new T.CatmullRomCurve3([
+  [-.068,.351,.344],[.07,.366,.355],[.195,.384,.365],[.29,.38,.373],[.345,.37,.364],[.405,.351,.305],
+  [.447,.305,.245],[.479,.245,.2],[.49,.184,.15]
+ ].map(p=>new T.Vector3(...p)))
+ surface(s,chest,80,32,(u,t)=>{
+  const {x:y,y:w,z:d}=yoke.getPoint(t)
+  const a=2*Math.PI*u
+  return [w*Math.sin(a),y,d*Math.cos(a)]
+ },'ffffff')
+ chest.userData.printEnd=shell.length
  knit(s,chest,spine)
- oval(chest,0,.539,0,.233,.074,.221,red)
- oval(chest,0,.557,0,.199,.062,.195,cream)
+ s.cyl(chest,0,.601,0,.117,.146,.136,skin,48)
+ const texture=stripeTexture(m)
+ paint(chest,texture)
+ const alignStripe=paint(spine,texture,chest)
 
  // Round cheeks, a blunt fringe and a curved bob, on Ruby's original neck.
  const eyes=part(head,0,.001,0),laugh=part(head),rest=part(head)
  const hoops=[]
  oval(head,0,.048,-.055,.315,.339,.302,hair)
  oval(head,0,-.098,-.14,.342,.255,.232,hair)
- oval(head,0,-.01,.04,.266,.304,.271,skin)
+ baseOval(head,0,-.015,.042,.257,.313,.266,skin)
  const ink='#321d2b'
  for(const k of [-1,1]){
   oval(head,k*.26,-.055,.05,.055,.073,.051,skin)
@@ -93,8 +125,9 @@ function top(s,{hips,spine,chest,neck,head},m){
  rest.name='rest-smile'
  laugh.visible=false
  return {eyes,react({time,sway,listen}){
+  alignStripe()
   const grin=T.MathUtils.smoothstep(listen,.13,.54)
-  for(const hoop of hoops)hoop.rotation.z=.08*sin(time*2.31)+.19*sway
+  for(const hoop of hoops)hoop.rotation.z=.08*Math.sin(time*2.31)+.19*sway
   eyes.scale.y*=1-grin
   eyes.visible=grin<.94
   rest.visible=grin<.48
@@ -105,15 +138,18 @@ function top(s,{hips,spine,chest,neck,head},m){
 }
 
 export function fitHead(actor,percent){
- const scale=T.MathUtils.clamp(Number(percent)||100,90,110)/100
+ const scale=T.MathUtils.clamp(Number(percent)||model.headPercent,90,110)/100
  actor.head.scale.setScalar(scale)
- actor.head.position.y=.239+(scale-1)*.28
+ actor.head.position.y=actor.restHeadY+(scale-1)*.28
 }
 
 export function naRadio(percent){
  const s=workshop({indexed:true})
- const actor=person(s,model,{outfit:{top,boots}})
+ const body=bodies.find(item=>item.id===model.body)
+ const actor=person(s,body,{outfit:{skin:model,top,boots,fabric:'ffffff'}})
  cuffs(s,actor)
+ actor.restHeadY=actor.head.position.y
+ actor.neck.position.y+=model.neckLift
  fitHead(actor,percent)
  actor.root.name=model.id
  return actor

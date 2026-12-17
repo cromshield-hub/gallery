@@ -14,7 +14,13 @@ export function dress(root){
   geo.setAttribute('color',new T.Float32BufferAttribute(c.map(x=>palette[x]),3))
   if(g.userData.indices)geo.setIndex(g.userData.indices)
   if(g.userData.pucker)geo.morphAttributes.position=[new T.Float32BufferAttribute(g.userData.pucker,3)]
-  g.add(new T.Mesh(geo,pearl))
+  let material=pearl
+  if(g.userData.map){
+   geo.setAttribute('uv',g.userData.uv)
+   material=pearl.clone()
+   material.map=g.userData.map
+  }
+  g.add(new T.Mesh(geo,material))
   if(edge){
    const shell=new T.BufferGeometry(),vertices=[]
    for(let j=0;j<edge.positions.length;j+=9)for(const i of [0,6,3]){

@@ -1,5 +1,6 @@
 {
- "id":"na-radio-v1","label":"나긍정","rig":"person-v1","style":"autumn","look":"bob",
+ "id":"na-radio-v1","label":"나긍정","rig":"person-v1","body":"ruby-v1","style":"autumn","look":"bob",
+ "headPercent":90,"neckLift":0.074,
  "roles":["origin.duo"],
  "palette":["ffcca5","182337","e64a46","fff3bf","8d3c32","ffcea9","fff0c8","373c60","77422e"],
  "sleeves":["ef4943","ffcb50"],
